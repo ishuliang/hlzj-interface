@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hjk.init.hems.hemsinterface.mapper.tr.DictTempThirdConclusionMapper">
+
+    <insert id="insertReturnId" useGeneratedKeys="true"  keyColumn="id" keyProperty="id" >
+
+        INSERT INTO DictTempThirdConclusion
+        ( conclusionName, creator, createTime, updater,updateTime,isDeleted)
+        VALUES
+        ( #{conclusionName,jdbcType=VARCHAR}, #{creator}, #{createTime}, #{updater}, #{updateTime}, #{isDeleted,jdbcType=BIT}
+        )
+
+    </insert>
+    <insert id="insertWithId">
+        set identity_insert DictTempThirdConclusion ON;
+        INSERT INTO DictTempThirdConclusion
+        ( id, conclusionName, creator, createTime, updater,updateTime,isDeleted,isMerge)
+        VALUES
+        ( #{id}, #{conclusionName,jdbcType=VARCHAR}, #{creator}, #{createTime}, #{updater}, #{updateTime}, #{isDeleted,jdbcType=BIT},#{isMerge}
+        );
+        set identity_insert DictTempThirdConclusion OFF;
+    </insert>
+</mapper>

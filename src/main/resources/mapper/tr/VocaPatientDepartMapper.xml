@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hjk.init.hems.hemsinterface.mapper.tr.VocaPatientDepartMapper">
+
+    <select id="selectByIdPatientWithOrder"
+            resultType="com.hjk.init.hems.hemsinterface.domain.tr.VocaPatientDepart">
+
+        select
+            VocaPatientDepart.ID_Depart as idDepart,
+            VocaPatientDepart.DepartName as departName,
+            VocaPatientDepart.Summary as summary
+        from VocaPatientDepart
+                 left join DictDepart on VocaPatientDepart.ID_Depart = DictDepart.ID_Depart
+        where ID_Patient = #{idPatient}
+        order by CAST(COALESCE(DictDepart.DisplayOrder,9999) AS SIGNED) asc
+
+    </select>
+
+    <!-- 综述拼装用：仅已小结/已审核科室，排序与主检分科小结一致 -->
+    <select id="selectDepartSummaryForReview"
+            resultType="com.hjk.init.hems.hemsinterface.domain.tr.VocaPatientDepart">
+        select
+            VocaPatientDepart.ID_Depart as idDepart,
+            VocaPatientDepart.DepartName as departName,
+            VocaPatientDepart.Summary as summary
+        from VocaPatientDepart
+                 left join DictDepart on VocaPatientDepart.ID_Depart = DictDepart.ID_Depart
+        where VocaPatientDepart.ID_Patient = #{idPatient}
+          and VocaPatientDepart.IS_State in ('1', '2')
+        order by COALESCE(DictDepart.DisplayOrder, '99999'), VocaPatientDepart.ID_Depart
+    </select>
+</mapper>

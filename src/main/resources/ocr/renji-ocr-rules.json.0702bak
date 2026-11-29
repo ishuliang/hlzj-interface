@@ -1,0 +1,698 @@
+[
+  {
+    "matchItems": [
+      {
+        "deptName": "B超",
+        "feeItemName": "超声弹性成像定量检测",
+        "examItemName": "超声弹性成像定量检测"
+      }
+    ],
+    "imageName": "肝脏瞬时弹性硬度值及脂肪变检测",
+    "examItemName": "CAP值",
+    "category": "检查结果",
+    "summaryText": "",
+    "resultText": "247",
+    "expectedResult": "247",
+    "unit": "dB/m",
+    "referenceRange": ""
+  },
+  {
+    "matchItems": [
+      {
+        "deptName": "B超",
+        "feeItemName": "超声弹性成像定量检测",
+        "examItemName": "超声弹性成像定量检测"
+      }
+    ],
+    "imageName": "肝脏瞬时弹性硬度值及脂肪变检测",
+    "examItemName": "E值",
+    "category": "检查结果",
+    "summaryText": "",
+    "resultText": "5",
+    "expectedResult": "5",
+    "unit": "kPa",
+    "referenceRange": ""
+  },
+  {
+    "matchItems": [
+      {
+        "deptName": "健康管理中心",
+        "feeItemName": "血液动力学监测(新)",
+        "examItemName": "血液动力学监测(新)早期动脉硬化检测"
+      }
+    ],
+    "imageName": "动脉血管健康状况评估",
+    "examItemName": "血管硬度(baPWV)",
+    "category": "检查结论",
+    "summaryText": "与健康的47岁男性相比标准范围内",
+    "resultText": "",
+    "expectedResult": "与健康的47岁男性相比标准范围内",
+    "unit": "",
+    "referenceRange": ""
+  },
+  {
+    "matchItems": [
+      {
+        "deptName": "健康管理中心",
+        "feeItemName": "血液动力学监测(新)",
+        "examItemName": "血液动力学监测(新)早期动脉硬化检测"
+      }
+    ],
+    "imageName": "动脉血管健康状况评估",
+    "examItemName": "下肢血管堵塞状况(ABI)",
+    "category": "检查结论",
+    "summaryText": "本次检查结果在正常范围内",
+    "resultText": "",
+    "expectedResult": "本次检查结果在正常范围内",
+    "unit": "",
+    "referenceRange": ""
+  },
+  {
+    "matchItems": [
+      {
+        "deptName": "病理科",
+        "feeItemName": "BRCA1和BRCA2基因检测（拓展）",
+        "examItemName": "BRCA1和BRCA2基因检测（拓展）"
+      }
+    ],
+    "imageName": "基因检测",
+    "examItemName": "BRCA1(致病性/疑似致病性胚系变异)",
+    "category": "临床意义",
+    "summaryText": "未检测到与表型相关的致病性或疑似致病性变异",
+    "resultText": "",
+    "expectedResult": "未检测到与表型相关的致病性或疑似致病性变异",
+    "unit": "",
+    "referenceRange": ""
+  },
+  {
+    "matchItems": [
+      {
+        "deptName": "病理科",
+        "feeItemName": "BRCA1和BRCA3基因检测（拓展）",
+        "examItemName": "BRCA1和BRCA3基因检测（拓展）"
+      }
+    ],
+    "imageName": "基因检测",
+    "examItemName": "BRCA2(致病性/疑似致病性胚系变异)",
+    "category": "临床意义",
+    "summaryText": "未检测到与表型相关的致病性或疑似致病性变异",
+    "resultText": "",
+    "expectedResult": "未检测到与表型相关的致病性或疑似致病性变异",
+    "unit": "",
+    "referenceRange": ""
+  },
+  {
+    "matchItems": [
+      {
+        "deptName": "病理科",
+        "feeItemName": "BRCA1和BRCA4基因检测（拓展）",
+        "examItemName": "BRCA1和BRCA4基因检测（拓展）"
+      }
+    ],
+    "imageName": "基因检测",
+    "examItemName": "BRCA1(可报告意义不明确变异)",
+    "category": "临床意义",
+    "summaryText": "未检测到与表型相关的可报告意义不明确变异",
+    "resultText": "",
+    "expectedResult": "未检测到与表型相关的可报告意义不明确变异",
+    "unit": "",
+    "referenceRange": ""
+  },
+  {
+    "matchItems": [
+      {
+        "deptName": "病理科",
+        "feeItemName": "BRCA1和BRCA5基因检测（拓展）",
+        "examItemName": "BRCA1和BRCA5基因检测（拓展）"
+      }
+    ],
+    "imageName": "基因检测",
+    "examItemName": "BRCA2(可报告意义不明确变异)",
+    "category": "临床意义",
+    "summaryText": "未检测到与表型相关的可报告意义不明确变异",
+    "resultText": "",
+    "expectedResult": "未检测到与表型相关的可报告意义不明确变异",
+    "unit": "",
+    "referenceRange": ""
+  },
+  {
+    "matchItems": [
+      {
+        "deptName": "病理科",
+        "feeItemName": "BRCA1和BRCA6基因检测（拓展）",
+        "examItemName": "BRCA1和BRCA6基因检测（拓展）"
+      }
+    ],
+    "imageName": "基因检测",
+    "examItemName": "ELAC2(可报告意义不明确变异)",
+    "category": "临床意义",
+    "summaryText": "3-意义不明确",
+    "resultText": "",
+    "expectedResult": "3-意义不明确",
+    "unit": "",
+    "referenceRange": ""
+  },
+  {
+    "matchItems": [
+      {
+        "deptName": "病理科",
+        "feeItemName": "BRCA1和BRCA7基因检测（拓展）",
+        "examItemName": "BRCA1和BRCA7基因检测（拓展）"
+      }
+    ],
+    "imageName": "基因检测",
+    "examItemName": "KIT(可报告意义不明确变异)",
+    "category": "临床意义",
+    "summaryText": "3-意义不明确",
+    "resultText": "",
+    "expectedResult": "3-意义不明确",
+    "unit": "",
+    "referenceRange": ""
+  },
+  {
+    "matchItems": [
+      {
+        "deptName": "病理科",
+        "feeItemName": "BRCA1和BRCA8基因检测（拓展）",
+        "examItemName": "BRCA1和BRCA8基因检测（拓展）"
+      }
+    ],
+    "imageName": "基因检测",
+    "examItemName": "MUTYH(可报告意义不明确变异)",
+    "category": "临床意义",
+    "summaryText": "3-意义不明确",
+    "resultText": "",
+    "expectedResult": "3-意义不明确",
+    "unit": "",
+    "referenceRange": ""
+  },
+  {
+    "matchItems": [
+      {
+        "deptName": "病理科",
+        "feeItemName": "BRCA1和BRCA9基因检测（拓展）",
+        "examItemName": "BRCA1和BRCA9基因检测（拓展）"
+      }
+    ],
+    "imageName": "基因检测",
+    "examItemName": "PTCH1(可报告意义不明确变异)",
+    "category": "临床意义",
+    "summaryText": "3-意义不明确",
+    "resultText": "",
+    "expectedResult": "3-意义不明确",
+    "unit": "",
+    "referenceRange": ""
+  },
+  {
+    "matchItems": [
+      {
+        "deptName": "健康管理中心",
+        "feeItemName": "眼底照相（新）",
+        "examItemName": "眼底照相（新）"
+      }
+    ],
+    "imageName": "眼底检测",
+    "examItemName": "眼底检测",
+    "category": "疾病名称",
+    "summaryText": "",
+    "resultText": "",
+    "expectedResult": "",
+    "unit": "",
+    "referenceRange": ""
+  },
+  {
+    "matchItems": [
+      {
+        "deptName": "健康管理中心",
+        "feeItemName": "骨密度（新）",
+        "examItemName": "骨密度（新）"
+      }
+    ],
+    "imageName": "骨密度检测",
+    "examItemName": "T值",
+    "category": "检查结论/检查结果",
+    "summaryText": "骨量减少，请注意预防。",
+    "resultText": "-1.7",
+    "expectedResult": "-1.7",
+    "unit": "",
+    "referenceRange": ""
+  },
+  {
+    "matchItems": [
+      {
+        "deptName": "内窥镜室",
+        "feeItemName": "超声内镜（胃）",
+        "examItemName": "超声内镜（胃）"
+      }
+    ],
+    "imageName": "电子内镜检查",
+    "examItemName": "电子胃镜检查",
+    "category": "诊断",
+    "summaryText": "",
+    "resultText": "",
+    "expectedResult": "",
+    "unit": "",
+    "referenceRange": ""
+  },
+  {
+    "matchItems": [
+      {
+        "deptName": "内窥镜室",
+        "feeItemName": "超声内镜（肠）",
+        "examItemName": "超声内镜（肠）"
+      }
+    ],
+    "imageName": "电子内镜检查",
+    "examItemName": "电子结肠镜检查",
+    "category": "诊断",
+    "summaryText": "结肠、直肠未见异常",
+    "resultText": "",
+    "expectedResult": "结肠、直肠未见异常",
+    "unit": "",
+    "referenceRange": ""
+  },
+  {
+    "matchItems": [
+      {
+        "deptName": "内窥镜室",
+        "feeItemName": "无痛胃肠镜",
+        "examItemName": "无痛胃肠镜"
+      }
+    ],
+    "imageName": "电子内镜检查",
+    "examItemName": "慢性炎症",
+    "category": "诊断/检查结果",
+    "summaryText": "慢性萎缩性胃窦炎",
+    "resultText": "+",
+    "expectedResult": "+",
+    "unit": "",
+    "referenceRange": ""
+  }, {
+    "matchItems": [
+      {
+        "deptName": "内窥镜室",
+        "feeItemName": "无痛胃肠镜",
+        "examItemName": "无痛胃肠镜"
+      }
+    ],
+    "imageName": "电子内镜检查",
+    "examItemName": "镜下诊断",
+    "category": "诊断/检查结果",
+    "summaryText": "慢性萎缩性胃窦炎",
+    "resultText": "+",
+    "expectedResult": "+",
+    "unit": "",
+    "referenceRange": ""
+  },
+  {
+    "matchItems": [
+      {
+        "deptName": "内窥镜室",
+        "feeItemName": "无痛胃肠镜",
+        "examItemName": "无痛胃肠镜"
+      }
+    ],
+    "imageName": "消化疾病研究所病理",
+    "examItemName": "活动性",
+    "category": "诊断/检查结果",
+    "summaryText": "慢性萎缩性胃窦炎",
+    "resultText": "",
+    "expectedResult": "慢性萎缩性胃窦炎",
+    "unit": "",
+    "referenceRange": ""
+  },
+  {
+    "matchItems": [
+      {
+        "deptName": "内窥镜室",
+        "feeItemName": "无痛胃肠镜",
+        "examItemName": "无痛胃肠镜"
+      }
+    ],
+    "imageName": "消化疾病研究所病理",
+    "examItemName": "萎缩",
+    "category": "诊断/检查结果",
+    "summaryText": "慢性萎缩性胃窦炎",
+    "resultText": "+",
+    "expectedResult": "+",
+    "unit": "",
+    "referenceRange": ""
+  },
+  {
+    "matchItems": [
+      {
+        "deptName": "内窥镜室",
+        "feeItemName": "无痛胃肠镜",
+        "examItemName": "无痛胃肠镜"
+      }
+    ],
+    "imageName": "消化疾病研究所病理",
+    "examItemName": "肠化",
+    "category": "诊断/检查结果",
+    "summaryText": "慢性萎缩性胃窦炎",
+    "resultText": "",
+    "expectedResult": "慢性萎缩性胃窦炎",
+    "unit": "",
+    "referenceRange": ""
+  },
+  {
+    "matchItems": [
+      {
+        "deptName": "内窥镜室",
+        "feeItemName": "无痛胃肠镜",
+        "examItemName": "无痛胃肠镜"
+      }
+    ],
+    "imageName": "消化疾病研究所病理",
+    "examItemName": "异型增生",
+    "category": "诊断/检查结果",
+    "summaryText": "慢性萎缩性胃窦炎",
+    "resultText": "",
+    "expectedResult": "慢性萎缩性胃窦炎",
+    "unit": "",
+    "referenceRange": ""
+  },
+  {
+    "matchItems": [
+      {
+        "deptName": "内窥镜室",
+        "feeItemName": "无痛胃肠镜",
+        "examItemName": "无痛胃肠镜"
+      }
+    ],
+    "imageName": "消化疾病研究所病理",
+    "examItemName": "其他组织学变化",
+    "category": "诊断/检查结果",
+    "summaryText": "慢性萎缩性胃窦炎",
+    "resultText": "",
+    "expectedResult": "慢性萎缩性胃窦炎",
+    "unit": "",
+    "referenceRange": ""
+  },
+  {
+    "matchItems": [
+      {
+        "deptName": "内窥镜室",
+        "feeItemName": "无痛胃肠镜",
+        "examItemName": "无痛胃肠镜"
+      }
+    ],
+    "imageName": "消化疾病研究所病理",
+    "examItemName": "肠化分型",
+    "category": "诊断/检查结果",
+    "summaryText": "慢性萎缩性胃窦炎",
+    "resultText": "",
+    "expectedResult": "慢性萎缩性胃窦炎",
+    "unit": "",
+    "referenceRange": ""
+  },
+  {
+    "matchItems": [
+      {
+        "deptName": "病理科",
+        "feeItemName": "生殖道分泌物免疫荧光染色诊断",
+        "examItemName": "生殖道分泌物免疫荧光染色诊断"
+      }
+    ],
+    "imageName": "免疫荧光染色诊断",
+    "examItemName": "白细胞",
+    "category": "检查结果",
+    "summaryText": "",
+    "resultText": "++",
+    "expectedResult": "++",
+    "unit": "",
+    "referenceRange": "+一++"
+  },
+  {
+    "matchItems": [
+      {
+        "deptName": "病理科",
+        "feeItemName": "生殖道分泌物免疫荧光染色诊断",
+        "examItemName": "生殖道分泌物免疫荧光染色诊断"
+      }
+    ],
+    "imageName": "免疫荧光染色诊断",
+    "examItemName": "上皮细胞",
+    "category": "检查结果",
+    "summaryText": "",
+    "resultText": "+",
+    "expectedResult": "+",
+    "unit": "",
+    "referenceRange": "++一++++"
+  },
+  {
+    "matchItems": [
+      {
+        "deptName": "病理科",
+        "feeItemName": "生殖道分泌物免疫荧光染色诊断",
+        "examItemName": "生殖道分泌物免疫荧光染色诊断"
+      }
+    ],
+    "imageName": "免疫荧光染色诊断",
+    "examItemName": "线索细胞",
+    "category": "检查结果",
+    "summaryText": "",
+    "resultText": "阴性",
+    "expectedResult": "阴性",
+    "unit": "",
+    "referenceRange": "阴性"
+  },
+  {
+    "matchItems": [
+      {
+        "deptName": "病理科",
+        "feeItemName": "生殖道分泌物免疫荧光染色诊断",
+        "examItemName": "生殖道分泌物免疫荧光染色诊断"
+      }
+    ],
+    "imageName": "免疫荧光染色诊断",
+    "examItemName": "芽生孢子",
+    "category": "检查结果",
+    "summaryText": "",
+    "resultText": "阴性",
+    "expectedResult": "阴性",
+    "unit": "",
+    "referenceRange": "阴性"
+  },
+  {
+    "matchItems": [
+      {
+        "deptName": "病理科",
+        "feeItemName": "生殖道分泌物免疫荧光染色诊断",
+        "examItemName": "生殖道分泌物免疫荧光染色诊断"
+      }
+    ],
+    "imageName": "免疫荧光染色诊断",
+    "examItemName": "孢子",
+    "category": "检查结果",
+    "summaryText": "",
+    "resultText": "阴性",
+    "expectedResult": "阴性",
+    "unit": "",
+    "referenceRange": "阴性"
+  },
+  {
+    "matchItems": [
+      {
+        "deptName": "病理科",
+        "feeItemName": "生殖道分泌物免疫荧光染色诊断",
+        "examItemName": "生殖道分泌物免疫荧光染色诊断"
+      }
+    ],
+    "imageName": "免疫荧光染色诊断",
+    "examItemName": "菌丝",
+    "category": "检查结果",
+    "summaryText": "",
+    "resultText": "阴性",
+    "expectedResult": "阴性",
+    "unit": "",
+    "referenceRange": "阴性"
+  },
+  {
+    "matchItems": [
+      {
+        "deptName": "病理科",
+        "feeItemName": "生殖道分泌物免疫荧光染色诊断",
+        "examItemName": "生殖道分泌物免疫荧光染色诊断"
+      }
+    ],
+    "imageName": "免疫荧光染色诊断",
+    "examItemName": "滴虫",
+    "category": "检查结果",
+    "summaryText": "",
+    "resultText": "阴性",
+    "expectedResult": "阴性",
+    "unit": "",
+    "referenceRange": "阴性"
+  },
+  {
+    "matchItems": [
+      {
+        "deptName": "病理科",
+        "feeItemName": "生殖道分泌物免疫荧光染色诊断",
+        "examItemName": "生殖道分泌物免疫荧光染色诊断"
+      }
+    ],
+    "imageName": "免疫荧光染色诊断",
+    "examItemName": "链球菌",
+    "category": "检查结果",
+    "summaryText": "",
+    "resultText": "阴性",
+    "expectedResult": "阴性",
+    "unit": "",
+    "referenceRange": "阴性"
+  },
+  {
+    "matchItems": [
+      {
+        "deptName": "病理科",
+        "feeItemName": "生殖道分泌物免疫荧光染色诊断",
+        "examItemName": "生殖道分泌物免疫荧光染色诊断"
+      }
+    ],
+    "imageName": "免疫荧光染色诊断",
+    "examItemName": "乳酸杆菌比例",
+    "category": "检查结果",
+    "summaryText": "",
+    "resultText": "0.3",
+    "expectedResult": "0.3",
+    "unit": "",
+    "referenceRange": "70%-100%"
+  },
+  {
+    "matchItems": [
+      {
+        "deptName": "病理科",
+        "feeItemName": "生殖道分泌物免疫荧光染色诊断",
+        "examItemName": "生殖道分泌物免疫荧光染色诊断"
+      }
+    ],
+    "imageName": "免疫荧光染色诊断",
+    "examItemName": "杂菌比例",
+    "category": "检查结果",
+    "summaryText": "",
+    "resultText": "0.7",
+    "expectedResult": "0.7",
+    "unit": "",
+    "referenceRange": "0-30%"
+  },
+  {
+    "matchItems": [
+      {
+        "deptName": "病理科",
+        "feeItemName": "生殖道分泌物免疫荧光染色诊断",
+        "examItemName": "生殖道分泌物免疫荧光染色诊断"
+      }
+    ],
+    "imageName": "免疫荧光染色诊断",
+    "examItemName": "Nugent评分",
+    "category": "检查结果",
+    "summaryText": "",
+    "resultText": "2",
+    "expectedResult": "2",
+    "unit": "",
+    "referenceRange": "0-3"
+  },
+  {
+    "matchItems": [
+      {
+        "deptName": "病理科",
+        "feeItemName": "生殖道分泌物免疫荧光染色诊断",
+        "examItemName": "生殖道分泌物免疫荧光染色诊断"
+      }
+    ],
+    "imageName": "免疫荧光染色诊断",
+    "examItemName": "菌群多样性",
+    "category": "检查结果",
+    "summaryText": "",
+    "resultText": "Ⅱ级",
+    "expectedResult": "Ⅱ级",
+    "unit": "",
+    "referenceRange": "I-Ⅳ级"
+  },
+  {
+    "matchItems": [
+      {
+        "deptName": "病理科",
+        "feeItemName": "生殖道分泌物免疫荧光染色诊断",
+        "examItemName": "生殖道分泌物免疫荧光染色诊断"
+      }
+    ],
+    "imageName": "免疫荧光染色诊断",
+    "examItemName": "菌群密集度",
+    "category": "检查结果",
+    "summaryText": "",
+    "resultText": "Ⅱ级",
+    "expectedResult": "Ⅱ级",
+    "unit": "",
+    "referenceRange": "I-Ⅳ级"
+  },
+  {
+    "matchItems": [
+      {
+        "deptName": "病理科",
+        "feeItemName": "生殖道分泌物免疫荧光染色诊断",
+        "examItemName": "生殖道分泌物免疫荧光染色诊断"
+      }
+    ],
+    "imageName": "免疫荧光染色诊断",
+    "examItemName": "阴道清洁度",
+    "category": "检查结果",
+    "summaryText": "",
+    "resultText": "Ⅱ级",
+    "expectedResult": "Ⅱ级",
+    "unit": "",
+    "referenceRange": "I-Ⅳ级"
+  },
+  {
+    "matchItems": [
+      {
+        "deptName": "病理科",
+        "feeItemName": "生殖道分泌物免疫荧光染色诊断",
+        "examItemName": "生殖道分泌物免疫荧光染色诊断"
+      }
+    ],
+    "imageName": "免疫荧光染色诊断",
+    "examItemName": "AV评分",
+    "category": "检查结果",
+    "summaryText": "",
+    "resultText": "3",
+    "expectedResult": "3",
+    "unit": "",
+    "referenceRange": "0-3"
+  },
+  {
+    "matchItems": [
+      {
+        "deptName": "病理科",
+        "feeItemName": "尿荧光原位杂交检测(FISH)",
+        "examItemName": "尿荧光原位杂交检测(FISH)"
+      }
+    ],
+    "imageName": "原位杂交诊断",
+    "examItemName": "原位杂交",
+    "category": "检查结论",
+    "summaryText": "该样本尿液分子细胞遗传学检测结果为阴性，请结合临床和其他检测结果综合判断。",
+    "resultText": "",
+    "expectedResult": "该样本尿液分子细胞遗传学检测结果为阴性，请结合临床和其他检测结果综合判断。",
+    "unit": "",
+    "referenceRange": ""
+  },
+  {
+    "matchItems": [
+      {
+        "deptName": "同位素室",
+        "feeItemName": "PET/MR全身检查",
+        "examItemName": "PET/MR全身检查"
+      }
+    ],
+    "imageName": "核医学科PET-MR",
+    "examItemName": "核医学科PET-MR",
+    "category": "检查结论",
+    "summaryText": "1.多发脑白质变性(改良版Fazekas=2分)。\n2.右侧扁桃体息肉术后，口咽腔形态欠规则，建议五官科随诊。\n3.左侧上颌窦炎症。甲状腺双叶信号不均匀，建议结合超声检查及穿刺病理明确。双侧颈部多发淋巴结炎性增生。\n4.肝左叶微小囊肿。右肾微小囊肿。左侧肾上腺良性增生。降乙结肠及直肠腔内生理性FDG摄取或炎症可能。\n5.L4/5、L5/S1左侧椎小关节炎症：L3椎体脂肪变性可能",
+    "resultText": "",
+    "expectedResult": "1.多发脑白质变性(改良版Fazekas=2分)。\n2.右侧扁桃体息肉术后，口咽腔形态欠规则，建议五官科随诊。\n3.左侧上颌窦炎症。甲状腺双叶信号不均匀，建议结合超声检查及穿刺病理明确。双侧颈部多发淋巴结炎性增生。\n4.肝左叶微小囊肿。右肾微小囊肿。左侧肾上腺良性增生。降乙结肠及直肠腔内生理性FDG摄取或炎症可能。\n5.L4/5、L5/S1左侧椎小关节炎症：L3椎体脂肪变性可能",
+    "unit": "",
+    "referenceRange": ""
+  }
+]

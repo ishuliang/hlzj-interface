@@ -1,0 +1,83 @@
+integration-security:
+  enabled: ${INTEGRATION_SECURITY_ENABLED:false}
+  environment: ${INTEGRATION_SECURITY_ENVIRONMENT:}
+  data-source-bean: trDatasource
+  token-service:
+    # Fill in the actual signing key (at least 32 UTF-8 bytes) before enabling Token authentication.
+    signing-key: ""
+  clients:
+    - client-id: ${MAIN_EXAM_INBOUND_CLIENT_ID:main-exam-client}
+      client-secret: ""
+      permissions: [mainExam.latestQuestionnaire]
+    - client-id: ${THIRD_PARTY_INBOUND_CLIENT_ID:third-party-client}
+      client-secret: ""
+      permissions: [thirdParty.reportPreviewPatientId]
+  crypto-defaults:
+    allowed-clock-skew-seconds: 300
+    replay-retention-seconds: 660
+    max-plaintext-bytes: 10485760
+  partners:
+    mainExam:
+      operations: [mainExam.latestQuestionnaire]
+      inbound:
+        crypto:
+          enabled: ${MAIN_EXAM_INBOUND_SM4_ENABLED:false}
+          key-hex: ""
+          nonce-context-ref: mainExamInboundCrypto
+      outbound:
+        base-url: ${MAIN_EXAM_BASE_URL:}
+        token:
+          enabled: ${MAIN_EXAM_OUTBOUND_TOKEN_ENABLED:false}
+          endpoint-url: ${MAIN_EXAM_TOKEN_URL:}
+          client-id: ${MAIN_EXAM_OUTBOUND_CLIENT_ID:}
+          client-secret: ""
+          refresh-before-expiry-seconds: 60
+        crypto:
+          enabled: ${MAIN_EXAM_OUTBOUND_SM4_ENABLED:false}
+          key-hex: ""
+          nonce-context-ref: mainExamOutboundCrypto
+    thirdParty:
+      operations: [thirdParty.reportPreviewPatientId]
+      inbound:
+        crypto:
+          enabled: ${THIRD_PARTY_INBOUND_SM4_ENABLED:false}
+          key-hex: ""
+          nonce-context-ref: thirdPartyInboundCrypto
+      outbound:
+        base-url: ${THIRD_PARTY_BASE_URL:}
+        token:
+          enabled: ${THIRD_PARTY_OUTBOUND_TOKEN_ENABLED:false}
+          endpoint-url: ${THIRD_PARTY_TOKEN_URL:}
+          client-id: ${THIRD_PARTY_OUTBOUND_CLIENT_ID:}
+          client-secret: ""
+          refresh-before-expiry-seconds: 60
+        crypto:
+          enabled: ${THIRD_PARTY_OUTBOUND_SM4_ENABLED:false}
+          key-hex: ""
+          nonce-context-ref: thirdPartyOutboundCrypto
+  nonce-contexts:
+    mainExamInboundCrypto:
+      local-instance-id: ${MAIN_EXAM_INBOUND_LOCAL_INSTANCE_ID:1}
+      peer-instance-ids: ${MAIN_EXAM_INBOUND_PEER_INSTANCE_IDS:2}
+      state-namespace: ${MAIN_EXAM_INBOUND_STATE_NAMESPACE:main-exam-inbound}
+    mainExamOutboundCrypto:
+      local-instance-id: ${MAIN_EXAM_OUTBOUND_LOCAL_INSTANCE_ID:3}
+      peer-instance-ids: ${MAIN_EXAM_OUTBOUND_PEER_INSTANCE_IDS:4}
+      state-namespace: ${MAIN_EXAM_OUTBOUND_STATE_NAMESPACE:main-exam-outbound}
+    thirdPartyInboundCrypto:
+      local-instance-id: ${THIRD_PARTY_INBOUND_LOCAL_INSTANCE_ID:5}
+      peer-instance-ids: ${THIRD_PARTY_INBOUND_PEER_INSTANCE_IDS:6}
+      state-namespace: ${THIRD_PARTY_INBOUND_STATE_NAMESPACE:third-party-inbound}
+    thirdPartyOutboundCrypto:
+      local-instance-id: ${THIRD_PARTY_OUTBOUND_LOCAL_INSTANCE_ID:7}
+      peer-instance-ids: ${THIRD_PARTY_OUTBOUND_PEER_INSTANCE_IDS:8}
+      state-namespace: ${THIRD_PARTY_OUTBOUND_STATE_NAMESPACE:third-party-outbound}
+  routes:
+    - handler: com.hjk.init.hems.hemsinterface.controller.common.GeneralController#latestQuestionnaire
+      partner: mainExam
+      operation: mainExam.latestQuestionnaire
+      crypto: true
+    - handler: com.hjk.init.hems.hemsinterface.controller.common.GeneralController#reportPreviewPatientId
+      partner: thirdParty
+      operation: thirdParty.reportPreviewPatientId
+      crypto: true

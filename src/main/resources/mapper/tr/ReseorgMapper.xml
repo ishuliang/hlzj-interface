@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hjk.init.hems.hemsinterface.mapper.tr.ReseorgMapper">
+    <resultMap id="BaseResultMap" type="com.hjk.init.hems.hemsinterface.domain.tr.Reseorg">
+        <!--
+          WARNING - @mbg.generated
+        -->
+        <id column="ID_Org" jdbcType="INTEGER" property="idOrg"/>
+        <result column="OrgName" jdbcType="VARCHAR" property="orgname"/>
+        <result column="BriefCode" jdbcType="VARCHAR" property="briefcode"/>
+        <result column="ContactsPhone" jdbcType="VARCHAR" property="contactsphone"/>
+        <result column="ContactsName" jdbcType="VARCHAR" property="contactsname"/>
+        <result column="ContactsAddress" jdbcType="VARCHAR" property="contactsaddress"/>
+        <result column="AddressDetail" jdbcType="VARCHAR" property="addressdetail"/>
+        <result column="EnterpriseNature" jdbcType="VARCHAR" property="enterprisenature"/>
+        <result column="EnterpriseScale" jdbcType="VARCHAR" property="enterprisescale"/>
+        <result column="BusinessScope" jdbcType="VARCHAR" property="businessscope"/>
+        <result column="ID_Bank" jdbcType="INTEGER" property="idBank"/>
+        <result column="BankName" jdbcType="VARCHAR" property="bankname"/>
+        <result column="BankAccount" jdbcType="VARCHAR" property="bankaccount"/>
+        <result column="IS_State" jdbcType="VARCHAR" property="isState"/>
+        <result column="PrePrice" jdbcType="NUMERIC" property="preprice"/>
+        <result column="ID_Operate" jdbcType="INTEGER" property="idOperate"/>
+        <result column="OperateName" jdbcType="VARCHAR" property="operatename"/>
+        <result column="OperateTime" jdbcType="VARCHAR" property="operatetime"/>
+        <result column="Note" jdbcType="VARCHAR" property="note"/>
+        <result column="SocialCode" jdbcType="VARCHAR" property="socialCode"/>
+        <result column="IndustryType" jdbcType="VARCHAR" property="industryType"/>
+        <result column="EconomyType" jdbcType="VARCHAR" property="economyType"/>
+        <result column="PostCode" jdbcType="VARCHAR" property="postCode"/>
+        <result column="IsSubsidiary" jdbcType="VARCHAR" property="isSubsidiary"/>
+        <result column="ParentCompany" jdbcType="VARCHAR" property="parentCompany"/>
+        <result column="Regulator" jdbcType="VARCHAR" property="regulator"/>
+        <result column="InvoiceTitle" jdbcType="VARCHAR" property="invoiceTitle"/>
+        <result column="FlatDiscount" jdbcType="VARCHAR" property="flatDiscount"/>
+        <result column="DisplayOrder" jdbcType="FLOAT" property="displayOrder"/>
+    </resultMap>
+
+</mapper>

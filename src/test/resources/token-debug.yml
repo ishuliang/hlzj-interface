@@ -1,0 +1,24 @@
+# Local debugging only; this file is not included in the production artifact.
+server:
+  address: 127.0.0.1
+  port: 10005
+  servlet:
+    context-path: /
+
+integration-security:
+  enabled: true
+  token-service:
+    signing-key: "local-token-debug-signing-key-at-least-32-bytes"
+    issuer: hems-token-debug
+    audience: hems-token-debug-api
+    default-expires-in-seconds: 7200
+  clients:
+    - client-id: hl
+      client-secret: "123456"
+      permissions: [hl, mainExam.latestQuestionnaire]
+    - client-id: his
+      client-secret: "his123"
+      permissions: [his, thirdParty.reportPreviewPatientId]
+
+
+

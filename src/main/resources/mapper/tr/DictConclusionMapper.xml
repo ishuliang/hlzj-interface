@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hjk.init.hems.hemsinterface.mapper.tr.DictConclusionMapper">
+    <resultMap id="BaseResultMap" type="com.hjk.init.hems.hemsinterface.domain.tr.DictConclusion">
+        <!--
+          WARNING - @mbg.generated
+        -->
+        <id column="ID_Conclusion" jdbcType="INTEGER" property="idConclusion"/>
+        <result column="ConclusionName" jdbcType="VARCHAR" property="conclusionName"/>
+        <result column="Suggest" jdbcType="VARCHAR" property="suggest"/>
+        <result column="ID_SevereLevel" jdbcType="INTEGER" property="idSeverelevel"/>
+        <result column="InterfaceCode1" jdbcType="VARCHAR" property="interfacecode1"/>
+        <result column="InterfaceCode2" jdbcType="VARCHAR" property="interfacecode2"/>
+        <result column="IS_MergeLevel" jdbcType="DOUBLE" property="isMergelevel"/>
+        <result column="IS_State" jdbcType="DOUBLE" property="isState"/>
+        <result column="ID_Operate" jdbcType="INTEGER" property="idOperate"/>
+        <result column="OperateName" jdbcType="VARCHAR" property="operatename"/>
+        <result column="OperateTime" jdbcType="VARCHAR" property="operatetime"/>
+        <result column="Note" jdbcType="VARCHAR" property="note"/>
+        <result column="BriefCode" jdbcType="VARCHAR" property="briefcode"/>
+        <result column="ID_Severelevel" jdbcType="VARCHAR" property="idSeverelevel"/>
+        <result column="ID_Disease" jdbcType="VARCHAR" property="idDisease"/>
+        <result column="BodyPart" jdbcType="VARCHAR" property="bodyPart"/>
+        <result column="ConclusionType" jdbcType="INTEGER" property="conclusionType"/>
+        <result column="ICDCode" jdbcType="INTEGER" property="ICDCode"/>
+        <result column="IS_Ocd" jdbcType="INTEGER" property="isOcd"/>
+        <result column="IS_ShowNumer" jdbcType="VARCHAR" property="isShowNumer"/>
+        <result column="analysis" jdbcType="INTEGER" property="analysis"/>
+        <result column="human_system" jdbcType="INTEGER" property="humanSystem"/>
+        <result column="healthProblemType" jdbcType="INTEGER" property="healthProblemType"/>
+        <result column="conditionNumForMerge" jdbcType="INTEGER" property="conditionNumForMerge"/>
+        <result column="conditionNumForMasterMerge" jdbcType="INTEGER" property="conditionNumForMasterMerge"/>
+        <result column="hospital" jdbcType="VARCHAR" property="hospital"/>
+        <result column="assistanceInfo" jdbcType="VARCHAR" property="assistanceInfo"/>
+    </resultMap>
+    <update id="updateSingle" parameterType="com.hjk.init.hems.hemsinterface.domain.tr.DictConclusion">
+        update DictConclusion
+        <set>
+            <if test="conclusionName != null and conclusionName != ''">
+                ConclusionName = #{conclusionName},
+            </if>
+            <if test="suggest != null and suggest != ''">
+                Suggest = #{suggest},
+            </if>
+            <if test="idSeverelevel != null and idSeverelevel != ''">
+                ID_SevereLevel = #{idSeverelevel},
+            </if>
+            <if test="analysis != null and analysis != ''">
+                analysis = #{analysis},
+            </if>
+            <if test="isMaster != null and isMaster != ''">
+                isMaster = #{isMaster},
+            </if>
+            <if test="isState != null and isState != ''">
+                IS_State = #{isState},
+            </if>
+            <if test="idOperate != null and idOperate != ''">
+                ID_Operate = #{idOperate},
+            </if>
+            <if test="operatename != null and operatename != ''">
+                OperateName = #{operatename},
+            </if>
+            <if test="operatetime != null and operatetime != ''">
+                OperateTime = #{operatetime},
+            </if>
+            <if test="note != null and note != ''">
+                Note = #{note},
+            </if>
+            <if test="briefcode != null and briefcode != ''">
+                BriefCode = #{briefcode},
+            </if>
+            <!-- 天方达视图结论同步：第三方结论编码、建议拼音，均为非空才更新 -->
+            <if test="thirdIdConclusion != null and thirdIdConclusion != ''">
+                thirdIdConclusion = #{thirdIdConclusion},
+            </if>
+            <if test="suggestPinyin != null and suggestPinyin != ''">
+                suggestPinyin = #{suggestPinyin},
+            </if>
+            <if test="healthProblemType != null and healthProblemType != ''">
+                healthProblemType = #{healthProblemType},
+            </if>
+        </set>
+        where ID_Conclusion = #{idConclusion}
+    </update>
+
+    <!-- OceanBase/MySQL兼容；专用于重症级别同步，禁止修改其他字段。 -->
+    <update id="updateSevereLevel" parameterType="com.hjk.init.hems.hemsinterface.domain.tr.DictConclusion">
+        update DictConclusion
+        set ID_SevereLevel = #{idSeverelevel}
+        where ID_Conclusion = #{idConclusion}
+    </update>
+
+    <!-- @deprecated 使用 ExecutorType.BATCH + updateSingle 替代 -->
+    <update id="updateBatch">
+        <foreach collection="updateDictConclusions" item="dictConclusion" separator=";">
+            update DictConclusion
+            <set>
+                <if test="dictConclusion.conclusionName != null and dictConclusion.conclusionName != ''">
+                    ConclusionName = #{dictConclusion.conclusionName},
+                </if>
+                <if test="dictConclusion.suggest != null and dictConclusion.suggest != ''">
+                    Suggest = #{dictConclusion.suggest},
+                </if>
+                <if test="dictConclusion.idSeverelevel != null and dictConclusion.idSeverelevel != ''">
+                    ID_SevereLevel = #{dictConclusion.idSeverelevel},
+                </if>
+                <if test="dictConclusion.analysis != null and dictConclusion.analysis != ''">
+                    analysis = #{dictConclusion.analysis},
+                </if>
+                <if test="dictConclusion.isMaster != null and dictConclusion.isMaster != ''">
+                    isMaster = #{dictConclusion.isMaster},
+                </if>
+                <if test="dictConclusion.isState != null and dictConclusion.isState != ''">
+                    IS_State = #{dictConclusion.isState},
+                </if>
+                <if test="dictConclusion.idOperate != null and dictConclusion.idOperate != ''">
+                    ID_Operate = #{dictConclusion.idOperate},
+                </if>
+                <if test="dictConclusion.operatename != null and dictConclusion.operatename != ''">
+                    OperateName = #{dictConclusion.operatename},
+                </if>
+                <if test="dictConclusion.operatetime != null and dictConclusion.operatetime != ''">
+                    OperateTime = #{dictConclusion.operatetime},
+                </if>
+                <if test="dictConclusion.note != null and dictConclusion.note != ''">
+                    Note = #{dictConclusion.note},
+                </if>
+                <if test="dictConclusion.briefcode != null and dictConclusion.briefcode != ''">
+                    BriefCode = #{dictConclusion.briefcode},
+                </if>
+                <if test="dictConclusion.healthProblemType != null and dictConclusion.healthProblemType != ''">
+                    healthProblemType = #{dictConclusion.healthProblemType},
+                </if>
+            </set>
+                <where>
+                    ID_Conclusion = #{dictConclusion.idConclusion}
+                </where>
+
+        </foreach>
+
+    </update>
+
+
+</mapper>

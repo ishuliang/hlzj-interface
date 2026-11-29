@@ -1,0 +1,38 @@
+package com.hjk.init.hems.hemsinterface.controller.token.test;
+
+import com.hjk.init.hems.hemsinterface.common.ResultData;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.stream.Collectors;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController("integrationTokenTestController")
+@RequestMapping("/api/token/test")
+@ConditionalOnProperty(name = "integration-security.enabled", havingValue = "true")
+public class TokenTestController {
+    @GetMapping("/main-exam")
+    @PreAuthorize("hasAuthority('mainExam.latestQuestionnaire')")
+    public ResultData<Map<String, Object>> mainExam(Authentication authentication) {
+        return currentClient(authentication);
+    }
+
+    @GetMapping("/third-party")
+    @PreAuthorize("hasAuthority('thirdParty.reportPreviewPatientId')")
+    public ResultData<Map<String, Object>> thirdParty(Authentication authentication) {
+        return currentClient(authentication);
+    }
+
+    private ResultData<Map<String, Object>> currentClient(Authentication authentication) {
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("client_id", authentication.getName());
+        data.put("permissions", authentication.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority).sorted().collect(Collectors.toList()));
+        return new ResultData<>(data);
+    }
+}

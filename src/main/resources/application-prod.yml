@@ -1,0 +1,86 @@
+server:
+  port: 10004
+  servlet:
+    context-path: /
+  tomcat:
+    uri-encoding: UTF-8
+
+hospital:
+  name: common
+  api:
+    url: https://apifoxmock.com/m1/2994398-0-default
+  # 体软档案号sql查询字段配置 archivesCode/hisPatientId
+  thirdIdColumn: archivesCode
+  # 问卷查询方式，默认：空，sqlServerQuestionnaireQueryStrategy,oceanBaseQuestionnaireQueryStrategy
+  questionnaire:
+    strategy: defaultQuestionnaireQueryStrategy
+  # 启动历年任务，确认完数据同步没问题后在开启
+  CalendarTask: 0
+  wj:
+    db-type: common   # WJ 体软数据库类型：common（SQL Server，默认）| oceanbase（OceanBase MySQL 兼容）
+
+
+hems:
+  ocr:
+    model-url: http://172.28.18.248:3000/v1/chat/completions
+    model-name: Qwen/Qwen3.5-27B-3
+    api-key: ${OCR_MODEL_API_KEY:}
+    timeout-ms: 30000
+    max-tokens: 2048
+    max-images-per-patient: 20
+    rule-version: renji-20260603
+    image-mode: url
+    max-image-bytes: 5242880
+
+spring:
+  profiles: prod
+  datasource:
+    tr:
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      url: jdbc:mysql://172.16.6.70:2881/hlzj?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai
+      username: root@hlzj
+      password: helian@2026
+      # druid pool
+      type: com.alibaba.druid.pool.DruidDataSource
+      druid:
+        initial-size: 10
+        min-idle: 10
+        max-active: 50
+        max-wait: 60000
+        connection-timeout: 30000
+        read-timeout: 30000
+    wj:
+      # 是否加载体软(wj)数据源，false时跳过该数据源初始化，适用于体软数据库地址未知的场景
+      enabled: true
+      driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+      url: jdbc:sqlserver://172.16.6.66:1433;DatabaseName=hems_hxyy
+      username: sa
+      password: Hjktjgl123.
+      type: com.alibaba.druid.pool.DruidDataSource
+      druid:
+        initial-size: 10
+        min-idle: 10
+        max-active: 100
+        max-wait: 6000
+        connection-timeout: 3000
+        break-after-acquire-failure: true
+        connection-error-retry-attempts: 1
+  #        read-timeout: 30000
+
+
+  redis:
+    database: 8
+    host: 172.16.6.70
+    port: 6379
+    timeout: 5000
+    password: Helian@2022
+    jedis:
+      pool:
+        max-active: 100
+        max-idle: 10
+        max-wait: -1
+        min-idle: 0
+
+sync:
+  pageNum: 1
+  pageSize: 20

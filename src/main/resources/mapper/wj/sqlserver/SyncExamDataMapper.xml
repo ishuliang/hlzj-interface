@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hjk.init.hems.hemsinterface.mapper.wj.sqlserver.SyncExamDataMapper">
+
+    <select id="queryCanPullPatientCodes" parameterType="com.hjk.init.hems.hemsinterface.domain.bo.QueryPatientCodeRequest"
+            resultType="com.hjk.init.hems.hemsinterface.domain.bo.PatientCodeResponse">
+        select ID_Patient as patientId,
+               PatientCode as patientCode
+        from VocaPatient
+        where
+        ((RegisterTime >= #{startTime} and RegisterTime <![CDATA[ <= ]]> #{endTime})
+        or (PreFinalExamTime >= #{startTime} and PreFinalExamTime <![CDATA[ <= ]]> #{endTime}))
+        and IS_State in ('4', '5')
+        and PreFinalExam = 1
+        and ISNULL(Deleted,0) = 0
+    </select>
+
+    <select id="queryExamResultDataByPatientCodes" parameterType="java.util.List"
+            resultType="com.hjk.init.hems.hemsinterface.domain.dto.view.ReportViewExamData">
+        select vp.ID_Patient as patientId,
+            vp.PatientCode as patientCode,
+            vp.PatientName as patientName,
+            vp.Phone as phone,
+            vp.Sex as sex,
+            vp.Age as age,
+            vp.Marriage as married,
+            vp.IdentityCard as idCard,
+            vp.CardType as cardType,
+            vpe.PhysicalTypes as physicalTypes,
+            vpe.PhysicalTypeName as physicalTypeName,
+            case when vpe.ID_Patient is null then 0 else 1 end as physicalInfoPresent,
+            vp.TaskName as taskName,
+            vp.ID_Register as registerUserId,
+            vp.RegisterName as registerName,
+            vp.RegisterTime as registerTime,
+            vpd.ID_Depart as deptCode,
+            dd.DepartName as deptName,
+            dd.DepartType as deptType,
+            CAST(ISNULL(dd.DisplayOrder, '999') AS INT) as deptDisplayOrder,
+            vpd.Summary as deptSummary,
+            vpd.SummaryTime as deptSummaryTime,
+            vpfi.ID_FeeItem as feeItemCode,
+            dfi.FeeItemName as feeItemName,
+            CAST(ISNULL(dfi.DisplayOrder, '999') AS INT) as feeItemDisplayOrder,
+            vpei.ID_ExamItem as examItemCode,
+            COALESCE(NULLIF(LTRIM(RTRIM(vpei.ExamItemName)), ''),
+                     NULLIF(LTRIM(RTRIM(dei.ExamItemName)), '')) as examItemName,
+            CAST(ISNULL(dei.DisplayOrder, '999') AS INT) as examItemDisplayOrder,
+            vpei.ExamItemValue as examItemValue,
+            vpei.isAbnormal as exceptionFlag,
+            ISNULL(vpei.Unit, dei.Unit) as unit,
+            vpei.RangeValue as [range],
+            vpei.LisTag as lisTag
+<!--        &#45;&#45;               vpep.FileType as examCheckFileType,-->
+<!--        &#45;&#45;               vpep.PictureUrl as examCheckFileUrl-->
+        from VocaPatientExamItem vpei
+        left join VocaPatient vp on vpei.ID_Patient =vp.ID_Patient
+        left join VocaPatientExtend vpe on vpe.ID_Patient = vp.ID_Patient
+        left join VocaPatientDepart vpd on vpei.ID_Depart=vpd.ID_Depart  and vpd.ID_Patient=vp.ID_Patient
+        left join DictDepart dd on dd.ID_Depart = vpei.ID_Depart
+        left join VocaPatientFeeItem vpfi on vpei.ID_PatientFeeItem = vpfi.ID_PatientFeeItem
+        left join DictFeeItem dfi on dfi.ID_FeeItem = vpfi.ID_FeeItem
+        left join DictExamItem dei on dei.ID_ExamItem = vpei.ID_ExamItem
+<!--        &#45;&#45;        left join VocaPatientExamItemPicture vpep on vpep.ID_PatientExamItem = vpei.ID_PatientExamItem-->
+        <where>
+            <foreach collection="patientCodes" item="patientCode" open="vp.PatientCode in (" close=")" separator=",">
+                #{patientCode}
+            </foreach>
+        </where>
+    </select>
+
+    <select id="queryPatientPicsByPatientCodes" parameterType="java.util.List"
+            resultType="com.hjk.init.hems.hemsinterface.domain.dto.view.ReportViewPatientPic">
+        select PatientCode as patientCode,
+               Pic as pic
+        from VocaPatient
+        <where>
+            ISNULL(Deleted, 0) = 0
+            <foreach collection="patientCodes" item="patientCode" open="and PatientCode in (" close=")" separator=",">
+                #{patientCode}
+            </foreach>
+        </where>
+    </select>
+
+    <select id="queryExamConclusionDataByPatientCodes" parameterType="java.util.List"
+            resultType="com.hjk.init.hems.hemsinterface.domain.dto.view.ReportViewConclusionData">
+
+        select vp.PatientCode as patientCode,
+               vpc.ID_Conclusion as conclusionCode,
+               vpc.Conclusion_Name as conclusionName,
+               vpc.DisplayOrder as conclusionOrder,
+               vpc.Suggest as conclusionSuggest,
+               vpc.analysis as diseaseExplain
+        from VocaPatient vp
+        left join VocaPatientConclusion vpc on vpc.ID_Patient = vp.ID_Patient
+        <where>
+            <foreach collection="patientCodes" item="patientCode" open="PatientCode in (" close=")" separator=",">
+                #{patientCode}
+            </foreach>
+            and vpc.IS_State = '1' and vpc.Deleted = 0
+        </where>
+
+    </select>
+
+    <select id="queryConclusionDictList" resultType="com.hjk.init.hems.hemsinterface.domain.dto.SyncConclusionDetailDTO">
+        select ID_Conclusion as conclusionCode,
+               ConclusionName as conclusionName,
+               Suggest as conclusionSuggest,
+               analysis as conclusionExplain,
+               ConclusionType as advType,
+               ID_SevereLevel as priority
+        from DictConclusion
+        where ISNULL(IS_State,1) = 1
+    </select>
+
+    <select id="queryPatientExamItemPicture" resultType="com.hjk.init.hems.hemsinterface.domain.dto.view.ReportViewExamItemPicture">
+        select vpep.FileType as examCheckFileType,
+        vpep.PictureUrl as examCheckFile
+        from VocaPatientExamItemPicture vpep
+        where vpep.ID_Depart = #{departId} and vpep.ID_PatientExamItem in (SELECT ID_PatientExamItem FROM VocaPatientExamItem WHERE ID_Patient=#{patientId} and ID_ExamItem=#{examItemId});
+    </select>
+
+    <select id="queryPatientExamItemSign" resultType="String">
+        select vpeis.SignValue as signValue
+        from VocaPatientExamItemSign vpeis
+        join VocaPatientExamItem vpei on vpei.ID_PatientExamItem=vpeis.ID_PatientExamItem
+        where vpeis.ID_Patient =#{patientId} and vpei.ID_ExamItem=#{examItemId} and vpeis.SignValue is not null and vpeis.SignValue != '';
+    </select>
+
+    <select id="queryUserDictList" resultType="com.hjk.init.hems.hemsinterface.domain.vo.UserDictVO">
+        select ID_User as userCode,
+        UserName as userName,
+        LoginName as loginName,
+        IS_State as state,
+        PositionType as positionType
+        from DictUser
+    </select>
+
+</mapper>

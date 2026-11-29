@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hjk.init.hems.hemsinterface.mapper.tr.CalendarDepartUpdateTaskMapper">
+
+    <resultMap id="BaseResultMap" type="com.hjk.init.hems.hemsinterface.domain.tr.CalendarDepartUpdateTask">
+        <id     column="Id"          property="id"         javaType="java.lang.Integer" jdbcType="INTEGER"/>
+        <result column="IdPatient"   property="idPatient"  javaType="java.lang.Integer" jdbcType="INTEGER"/>
+        <result column="PatientCode" property="patientCode" javaType="java.lang.String" jdbcType="VARCHAR"/>
+        <result column="IsUpdated"   property="isUpdated"  javaType="java.lang.Integer" jdbcType="INTEGER"/>
+        <result column="FailCount"   property="failCount"  javaType="java.lang.Integer" jdbcType="INTEGER"/>
+        <result column="Message"     property="message"    javaType="java.lang.String"  jdbcType="VARCHAR"/>
+        <result column="UpdateTime"  property="updateTime" javaType="java.lang.String"  jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <!-- 分页取未更新过的体检号：Id > 上一批最后一条（游标分页），按 Id 升序。
+         用游标而不是 offset：中途有记录被置为 IsUpdated=1 时，offset 会漏行；游标只前进、不漏行 -->
+    <select id="selectUnupdatedList" resultMap="BaseResultMap">
+        SELECT Id, IdPatient, PatientCode, IsUpdated, FailCount, Message, UpdateTime
+        FROM CalendarDepartUpdateTask
+        WHERE IsUpdated = 0
+          AND Id &gt; #{lastId}
+        ORDER BY Id ASC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 剩余待更新数量 -->
+    <select id="countUnupdated" resultType="int">
+        SELECT COUNT(1) FROM CalendarDepartUpdateTask WHERE IsUpdated = 0
+    </select>
+
+    <!-- 更新成功：标记已更新 + 失败次数清零 -->
+    <update id="updateSuccess">
+        UPDATE CalendarDepartUpdateTask
+        SET IsUpdated = 1,
+            FailCount = 0,
+            Message = #{message},
+            UpdateTime = NOW()
+        WHERE Id = #{id}
+    </update>
+
+    <!-- 更新失败：FailCount+1 并直接标记为已处理（每个体检号只执行一遍，失败也不重试，原因记在 Message） -->
+    <update id="updateFail">
+        UPDATE CalendarDepartUpdateTask
+        SET IsUpdated = 1,
+            FailCount = FailCount + 1,
+            Message = #{message},
+            UpdateTime = NOW()
+        WHERE Id = #{id}
+    </update>
+
+    <!-- 跳过：直接标记为已处理 -->
+    <update id="updateSkip">
+        UPDATE CalendarDepartUpdateTask
+        SET IsUpdated = 1,
+            Message = #{message},
+            UpdateTime = NOW()
+        WHERE Id = #{id}
+    </update>
+
+</mapper>
