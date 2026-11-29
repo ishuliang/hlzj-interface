@@ -72,7 +72,8 @@ public final class IntegrationTokenService {
         response.put("access_token", token);
         response.put("token_type", "Bearer");
         response.put("expires_in", settings.getDefaultExpiresInSeconds());
-        response.put("expires_at", expiry.toString());
+        response.put("expires_at", DateTimeFormatter.ISO_OFFSET_DATE_TIME
+                .format(expiry.atZone(ZoneId.of("Asia/Shanghai"))));
         response.put("expires_at_local", DateTimeFormatter.ISO_OFFSET_DATE_TIME
                 .format(expiry.atZone(ZoneId.of(settings.getExpiresAtLocalTimeZone()))));
         return response;
