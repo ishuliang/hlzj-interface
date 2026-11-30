@@ -1,0 +1,13 @@
+# Token settings shared by profiles that include token.
+integration-security:
+  enabled: true
+  token-service:
+    signing-key: WH281oA1TnJZwZUSGd6lH2BjuLFS5XIZ
+    default-expires-in-seconds: 600
+  clients:
+    - client-id: hl_zj
+      client-secret: "1zM655IN"
+      permissions: [hl]
+    - client-id: sjt_tr
+      client-secret: "tXVkxKuK"
+      permissions: [tr]

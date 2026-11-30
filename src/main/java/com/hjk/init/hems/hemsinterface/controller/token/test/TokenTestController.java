@@ -32,14 +32,14 @@ public class TokenTestController {
         return new ResultData<>(data);
     }
 
-    @GetMapping("/main-exam")
-    @PreAuthorize("hasAuthority('mainExam.latestQuestionnaire')")
+    @GetMapping("/hl")
+    @PreAuthorize("hasAuthority('hl')")
     public ResultData<Map<String, Object>> mainExam(Authentication authentication) {
         return currentClient(authentication);
     }
 
     @GetMapping("/third-party")
-    @PreAuthorize("hasAuthority('thirdParty.reportPreviewPatientId')")
+    @PreAuthorize("hasAuthority('tr')")
     public ResultData<Map<String, Object>> thirdParty(Authentication authentication) {
         return currentClient(authentication);
     }
