@@ -1,8 +1,11 @@
-# Token settings shared by profiles that include token.
-integration-security:
-  enabled: true
+# Token 统一配置；需要此功能的环境通过 spring.profiles.include: token 引入。
+api-token:
+  # 引入 token Profile 后默认启用，可通过环境变量关闭。
+  enabled: ${API_TOKEN_ENABLED:true}
   token-service:
+    # JWT 签名及验签密钥，UTF-8 编码后至少 32 字节；不得与客户端或 SM4 密钥复用。
     signing-key: WH281oA1TnJZwZUSGd6lH2BjuLFS5XIZ
+    # Token 有效期，单位：秒，允许范围 1～86400。
     default-expires-in-seconds: 600
   clients:
     - client-id: hl_zj
@@ -11,3 +14,16 @@ integration-security:
     - client-id: sjt_tr
       client-secret: "tXVkxKuK"
       permissions: [tr]
+  outbound:
+    mainExam:
+      enabled: ${MAIN_EXAM_OUTBOUND_TOKEN_ENABLED:false}
+      endpoint-url: ${MAIN_EXAM_TOKEN_URL:}
+      client-id: ${MAIN_EXAM_OUTBOUND_CLIENT_ID:}
+      client-secret: ""
+      refresh-before-expiry-seconds: 60
+    thirdParty:
+      enabled: ${THIRD_PARTY_OUTBOUND_TOKEN_ENABLED:false}
+      endpoint-url: ${THIRD_PARTY_TOKEN_URL:}
+      client-id: ${THIRD_PARTY_OUTBOUND_CLIENT_ID:}
+      client-secret: ""
+      refresh-before-expiry-seconds: 60

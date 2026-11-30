@@ -1,0 +1,59 @@
+api-security:
+  # 报文加密及对接模块开关；Token 鉴权由 api-token.enabled 独立控制。
+  enabled: ${API_SECURITY_ENABLED:false}
+  # 安全状态的环境标识，用于隔离加密计数器、防重放等状态，不是 Spring Profile。
+  # 读取环境变量 API_SECURITY_ENVIRONMENT，默认空；启用报文加密时必填。
+  # 最长 60 字符，使用小写字母、数字及单个连字符分隔，例如 dev、test、prod。
+  environment: ${API_SECURITY_ENVIRONMENT:}
+  # 保存加密计数器、防重放记录的数据源 Bean 名称；启用报文加密时使用。
+  # 必须对应项目中已注册的 DataSource Bean，仅使用 Token 鉴权时不使用此配置。
+  data-source-bean: trDatasource
+  crypto-defaults:
+    allowed-clock-skew-seconds: 300
+    replay-retention-seconds: 660
+    max-plaintext-bytes: 10485760
+  partners:
+    mainExam:
+      operations: [mainExam.latestQuestionnaire]
+      inbound:
+        crypto:
+          enabled: ${MAIN_EXAM_INBOUND_SM4_ENABLED:false}
+          key-hex: ""
+          nonce-context-ref: mainExamInboundCrypto
+      outbound:
+        base-url: ${MAIN_EXAM_BASE_URL:}
+        crypto:
+          enabled: ${MAIN_EXAM_OUTBOUND_SM4_ENABLED:false}
+          key-hex: ""
+          nonce-context-ref: mainExamOutboundCrypto
+    thirdParty:
+      operations: [thirdParty.reportPreviewPatientId]
+      inbound:
+        crypto:
+          enabled: ${THIRD_PARTY_INBOUND_SM4_ENABLED:false}
+          key-hex: ""
+          nonce-context-ref: thirdPartyInboundCrypto
+      outbound:
+        base-url: ${THIRD_PARTY_BASE_URL:}
+        crypto:
+          enabled: ${THIRD_PARTY_OUTBOUND_SM4_ENABLED:false}
+          key-hex: ""
+          nonce-context-ref: thirdPartyOutboundCrypto
+  nonce-contexts:
+    mainExamInboundCrypto:
+      local-instance-id: ${MAIN_EXAM_INBOUND_LOCAL_INSTANCE_ID:1}
+      peer-instance-ids: ${MAIN_EXAM_INBOUND_PEER_INSTANCE_IDS:2}
+      state-namespace: ${MAIN_EXAM_INBOUND_STATE_NAMESPACE:main-exam-inbound}
+    mainExamOutboundCrypto:
+      local-instance-id: ${MAIN_EXAM_OUTBOUND_LOCAL_INSTANCE_ID:3}
+      peer-instance-ids: ${MAIN_EXAM_OUTBOUND_PEER_INSTANCE_IDS:4}
+      state-namespace: ${MAIN_EXAM_OUTBOUND_STATE_NAMESPACE:main-exam-outbound}
+    thirdPartyInboundCrypto:
+      local-instance-id: ${THIRD_PARTY_INBOUND_LOCAL_INSTANCE_ID:5}
+      peer-instance-ids: ${THIRD_PARTY_INBOUND_PEER_INSTANCE_IDS:6}
+      state-namespace: ${THIRD_PARTY_INBOUND_STATE_NAMESPACE:third-party-inbound}
+    thirdPartyOutboundCrypto:
+      local-instance-id: ${THIRD_PARTY_OUTBOUND_LOCAL_INSTANCE_ID:7}
+      peer-instance-ids: ${THIRD_PARTY_OUTBOUND_PEER_INSTANCE_IDS:8}
+      state-namespace: ${THIRD_PARTY_OUTBOUND_STATE_NAMESPACE:third-party-outbound}
+  routes: []

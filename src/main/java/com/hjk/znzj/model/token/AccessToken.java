@@ -1,0 +1,17 @@
+package com.hjk.znzj.model.token;
+
+import com.hjk.znzj.util.integration.SecurityChecks;
+
+public final class AccessToken {
+    public final String value;
+    public final String type;
+    public final long expiresAtMillis;
+
+    public AccessToken(String value, String type, long expiresAtMillis) {
+        SecurityChecks.require(value != null && value.matches("[A-Za-z0-9._~+/-]+=*")
+                && "Bearer".equals(type), "目标系统返回了无效 Token");
+        this.value = value;
+        this.type = type;
+        this.expiresAtMillis = expiresAtMillis;
+    }
+}

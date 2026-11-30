@@ -1,0 +1,48 @@
+package com.hjk.znzj.config.token;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.LinkedHashMap;
+import lombok.Getter;
+import lombok.Setter;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+
+@Getter
+@Setter
+@ConfigurationProperties(prefix = "api-token")
+public class TokenProperties {
+    private boolean enabled;
+    private TokenService tokenService = new TokenService();
+    private List<IssuedClient> clients = new ArrayList<>();
+    private Map<String, Token> outbound = new LinkedHashMap<>();
+
+    @Getter @Setter
+    public static class TokenService {
+        private long defaultExpiresInSeconds = 7200;
+        private String expiresAtLocalTimeZone = "Asia/Shanghai";
+        private String signingKey;
+        private String issuer = "hems-interface";
+        private String audience = "hems-integration";
+        // 一个ip一分钟最多请求次数
+        private int requestsPerMinute = 60;
+    }
+
+    @Getter @Setter
+    public static class Token {
+        private boolean enabled;
+        private String endpointUrl;
+        private String clientId;
+        private String clientSecret;
+        private long refreshBeforeExpirySeconds = 60;
+    }
+
+    @Getter @Setter
+    public static class IssuedClient {
+        private List<String> permissions = new ArrayList<>();
+        private String clientId;
+        private String clientSecret;
+        private boolean enabled = true;
+    }
+
+}
