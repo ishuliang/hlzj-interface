@@ -18,6 +18,8 @@ import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.security.web.util.matcher.OrRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 
 @Configuration
 @EnableWebSecurity
@@ -49,12 +51,14 @@ public class GlobalTokenSecurityConfiguration extends WebSecurityConfigurerAdapt
             http.authorizeRequests().anyRequest().permitAll();
             return;
         }
-        AntPathRequestMatcher tokenEndpoint = new AntPathRequestMatcher(Constants.TOKEN_ENDPOINT, "POST");
+        RequestMatcher tokenOptionalEndpoints = new OrRequestMatcher(
+                new AntPathRequestMatcher(Constants.TOKEN_ENDPOINT, "POST"),
+                new AntPathRequestMatcher(Constants.HJK, "POST"));
         TokenSecurityErrorHandler errors = new TokenSecurityErrorHandler();
         http.exceptionHandling().authenticationEntryPoint(errors).accessDeniedHandler(errors);
-        http.authorizeRequests().requestMatchers(tokenEndpoint).permitAll().anyRequest().authenticated();
+        http.authorizeRequests().requestMatchers(tokenOptionalEndpoints).permitAll().anyRequest().authenticated();
         http.oauth2ResourceServer().authenticationEntryPoint(errors).accessDeniedHandler(errors)
-                .bearerTokenResolver(request -> tokenEndpoint.matches(request) ? null : resolve(request))
+                .bearerTokenResolver(request -> tokenOptionalEndpoints.matches(request) ? null : resolve(request))
                 .jwt().decoder(codecs.getObject())
                 .jwtAuthenticationConverter(new RegisteredClientJwtConverter(registries.getObject()));
     }

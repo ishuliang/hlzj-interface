@@ -1,7 +1,7 @@
 # Token 统一配置；需要此功能的环境通过 spring.profiles.include: token 引入。
 api-token:
   # 引入 token Profile 后默认启用，可通过环境变量关闭。
-  enabled: ${API_TOKEN_ENABLED:true}
+  enabled: ${API_TOKEN_ENABLED:false}
   token-service:
     # JWT 签名及验签密钥，UTF-8 编码后至少 32 字节；不得与客户端或 SM4 密钥复用。
     signing-key: WH281oA1TnJZwZUSGd6lH2BjuLFS5XIZ

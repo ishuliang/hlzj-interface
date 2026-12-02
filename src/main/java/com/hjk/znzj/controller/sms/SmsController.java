@@ -1,0 +1,71 @@
+package com.hjk.znzj.controller.sms;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.hjk.znzj.common.Constants;
+import com.hjk.znzj.dto.Hjk.HjkResponse;
+import com.hjk.znzj.dto.Hjk.MessageData;
+import com.hjk.znzj.dto.Hjk.ReqWrapperDTO;
+import com.hjk.znzj.dto.sms.SendSmsResponse;
+import com.hjk.znzj.exception.SecurityFailure;
+import com.hjk.znzj.service.sms.SmsService;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.util.StringUtils;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+
+@Slf4j
+@RestController
+public class SmsController {
+    private final SmsService smsService;
+    private final ObjectMapper objectMapper;
+
+    public SmsController(SmsService smsService, ObjectMapper objectMapper) {
+        this.smsService = smsService;
+        this.objectMapper = objectMapper;
+    }
+
+    @PostMapping(value = Constants.HJK, consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<HjkResponse<?>> dispatch(@RequestBody ReqWrapperDTO<JsonNode> input) {
+
+        String businessMethod = input.getBusinessMethod();
+        if (!StringUtils.hasText(businessMethod)) {
+            throw new SecurityFailure(400, "MISSING_BUSINESS_METHOD", "BusinessMethod 不能为空");
+        }
+        switch (businessMethod) {
+            case "Message":
+                MessageData data = readMessageData(input.getData());
+                return sendMessage(data);
+            default:
+                throw new SecurityFailure(400, "UNSUPPORTED_BUSINESS_METHOD", "不支持的 BusinessMethod");
+        }
+
+    }
+
+
+    private ResponseEntity<HjkResponse<?>> sendMessage(MessageData data) {
+        SendSmsResponse response = smsService.sendMessage(data.getPhone(), data.getContent());
+        String message = response.getMessage();
+        return ResponseEntity.ok(new HjkResponse<>("200", StringUtils.hasText(message) ? message : "成功", response, ""));
+    }
+
+
+    private MessageData readMessageData(JsonNode data) {
+        if (data == null || !data.isObject()) {
+            throw new IllegalArgumentException("Message 的 data 必须是 JSON 对象");
+        }
+        try {
+            return objectMapper.treeToValue(data, MessageData.class);
+        } catch (JsonProcessingException failure) {
+            throw new IllegalArgumentException("Message 的 data 格式不正确");
+        }
+    }
+}

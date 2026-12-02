@@ -1,0 +1,11 @@
+sms:
+  account: "znzj"
+  password: "m8my6k6a"
+  userid: "11094"
+  task-id-file: "${SMS_TASK_ID_FILE:./data/sms-task-ids.jsonl}"
+  log-request-curl: ${SMS_LOG_REQUEST_CURL:false}
+  signature: "世纪坛医院"
+
+logging:
+  level:
+    com.hjk.znzj.client.sms.SmsClient: "${SMS_CLIENT_LOG_LEVEL:DEBUG}"
