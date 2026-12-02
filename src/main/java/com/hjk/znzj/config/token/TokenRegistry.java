@@ -21,13 +21,16 @@ public final class TokenRegistry {
     }
 
     private void registerClient(TokenProperties.IssuedClient settings) {
+        // 校验分配的账号密码以及权限配置
         SecurityChecks.require(settings.getPermissions() != null && settings.getPermissions().stream().allMatch(
                 permission -> permission != null && permission.matches("[A-Za-z][A-Za-z0-9_.:-]{0,199}")),
                 "账号权限标识无效");
         SecurityChecks.require(settings.getClientId() != null && !settings.getClientId().trim().isEmpty(), "入站账号未配置");
         String secret = SecretValues.require(settings.getClientSecret());
         SecurityChecks.require(SecretValues.utf8(secret).length <= 72, "客户端凭证不能超过 72 个 UTF-8 字节");
+        // 对密钥做 BCrypt 哈希处理
         String encodedSecret = passwords.encode(secret);
+        // 放到内存RegisteredClient
         RegisteredClient client = new RegisteredClient(settings.getClientId(), settings.isEnabled(),
                 encodedSecret, settings.getPermissions());
         SecurityChecks.require(clients.put(settings.getClientId(), client) == null, "入站 clientId 必须全局唯一");

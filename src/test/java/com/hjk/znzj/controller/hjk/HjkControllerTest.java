@@ -1,4 +1,4 @@
-package com.hjk.znzj.controller.sms;
+package com.hjk.znzj.controller.hjk;
 
 import com.hjk.znzj.client.sms.SmsClient;
 import com.hjk.znzj.common.Constants;
@@ -40,8 +40,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "api-token.token-service.signing-key=01234567890123456789012345678901",
         "api-token.clients[0].client-id=test", "api-token.clients[0].client-secret=test-secret"})
 @AutoConfigureMockMvc
-@ContextConfiguration(initializers = SmsControllerTest.TaskFileConfiguration.class)
-public class SmsControllerTest {
+@ContextConfiguration(initializers = HjkControllerTest.TaskFileConfiguration.class)
+public class HjkControllerTest {
     private static Path taskFile;
 
     @Autowired

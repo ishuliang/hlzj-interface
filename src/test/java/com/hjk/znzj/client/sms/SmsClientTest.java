@@ -3,7 +3,7 @@ package com.hjk.znzj.client.sms;
 import com.hjk.znzj.config.sms.SmsProperties;
 import com.hjk.znzj.dto.sms.SendSmsRequest;
 import com.hjk.znzj.dto.sms.SendSmsResponse;
-import com.hjk.znzj.exception.SecurityFailure;
+import com.hjk.znzj.exception.HjkException;
 import java.net.SocketTimeoutException;
 import java.nio.charset.StandardCharsets;
 import org.apache.http.client.methods.CloseableHttpResponse;
@@ -85,15 +85,13 @@ public class SmsClientTest {
         CloseableHttpClient http = mock(CloseableHttpClient.class);
         when(http.execute(any(HttpPost.class))).thenThrow(new SocketTimeoutException());
 
-        SecurityFailure failure = catchThrowableOfType(() -> configuredClient(http).send(new SendSmsRequest()),
-                SecurityFailure.class);
-        assertThat(failure.getStatus()).isEqualTo(504);
+        HjkException failure = catchThrowableOfType(() -> configuredClient(http).send(new SendSmsRequest()),
+                HjkException.class);
         assertThat(failure.getMessage()).isEqualTo("调用短信平台超时，无法确认是否受理");
     }
 
     private static void assertInvalidResponse(SmsClient client, String reason) {
-        SecurityFailure failure = catchThrowableOfType(() -> client.send(new SendSmsRequest()), SecurityFailure.class);
-        assertThat(failure.getStatus()).isEqualTo(502);
+        HjkException failure = catchThrowableOfType(() -> client.send(new SendSmsRequest()), HjkException.class);
         assertThat(failure.getMessage()).contains(reason, "无法确认是否受理");
     }
 

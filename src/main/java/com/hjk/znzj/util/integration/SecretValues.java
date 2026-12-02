@@ -8,6 +8,11 @@ public final class SecretValues {
     private SecretValues() {
     }
 
+    /**
+     * 判断必要不为空，报错
+     * @param value 密钥
+     * @return 密钥
+     */
     public static String require(String value) {
         SecurityChecks.require(value != null && !value.trim().isEmpty(), "密钥配置不能为空");
         return value;

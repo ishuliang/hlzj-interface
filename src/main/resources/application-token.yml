@@ -11,9 +11,11 @@ api-token:
     - client-id: hl_zj
       client-secret: "1zM655IN"
       permissions: [hl]
+      enabled: true
     - client-id: sjt_tr
       client-secret: "tXVkxKuK"
       permissions: [tr]
+  # 本服务调用其他系统时，向对方申请 Token
   outbound:
     mainExam:
       enabled: ${MAIN_EXAM_OUTBOUND_TOKEN_ENABLED:false}

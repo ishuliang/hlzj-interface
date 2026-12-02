@@ -4,7 +4,7 @@ import com.hjk.znzj.client.sms.SmsClient;
 import com.hjk.znzj.config.sms.SmsProperties;
 import com.hjk.znzj.dto.sms.SendSmsRequest;
 import com.hjk.znzj.dto.sms.SendSmsResponse;
-import com.hjk.znzj.exception.SecurityFailure;
+import com.hjk.znzj.exception.HjkException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -39,7 +39,7 @@ public class SmsService {
         if (!content.endsWith("】") || content.lastIndexOf('【') < 0) {
             String signature = "【" + properties.getSignature() + "】";
             if (!SIGNATURE.matcher(signature).matches()) {
-                throw new SecurityFailure(503, "SMS_SIGNATURE_NOT_CONFIGURED", "请配置 3 至 8 个字的已报备短信签名");
+                throw new HjkException(503, "SMS_SIGNATURE_NOT_CONFIGURED", "请配置 3 至 8 个字的已报备短信签名");
             }
             content += signature;
         }
@@ -88,8 +88,8 @@ public class SmsService {
         }
     }
 
-    private static SecurityFailure invalidRequest(String message) {
-        return new SecurityFailure(400, "SMS_INVALID_REQUEST", message);
+    private static HjkException invalidRequest(String message) {
+        return new HjkException(400, "SMS_INVALID_REQUEST", message);
     }
 
 }

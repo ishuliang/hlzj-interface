@@ -6,6 +6,7 @@ import com.hjk.znzj.config.sms.SmsProperties;
 import com.hjk.znzj.dto.sms.SendSmsRequest;
 import com.hjk.znzj.dto.sms.SendSmsResponse;
 import com.hjk.znzj.exception.SecurityFailure;
+import com.hjk.znzj.exception.HjkException;
 import com.hjk.znzj.util.integration.BoundedBody;
 import com.hjk.znzj.util.integration.StrictJson;
 import java.io.IOException;
@@ -53,10 +54,10 @@ public class SmsClient {
         this.httpClient = httpClient;
     }
 
-    /** 返回已识别的受理或拒绝结果。无法确认结果时抛出 SecurityFailure。 */
+    /** 返回已识别的受理或拒绝结果。无法确认结果时抛出 HjkException。 */
     public SendSmsResponse send(SendSmsRequest input) {
         if (!StringUtils.hasText(properties.getAccount()) || !StringUtils.hasText(properties.getPassword())) {
-            throw new SecurityFailure(503, "SMS_NOT_CONFIGURED", "短信平台账号或密码未配置");
+            throw new HjkException(503, "SMS_NOT_CONFIGURED", "短信平台账号或密码未配置");
         }
 
         String password = DigestUtils.md5DigestAsHex(properties.getPassword().getBytes(StandardCharsets.UTF_8))
@@ -77,16 +78,16 @@ public class SmsClient {
         try (CloseableHttpResponse response = httpClient.execute(request)) {
             int status = response.getStatusLine().getStatusCode();
             if (status < 200 || status >= 300) {
-                throw new SecurityFailure(502, "SMS_UPSTREAM_HTTP_ERROR",
+                throw new HjkException(502, "SMS_UPSTREAM_HTTP_ERROR",
                         "短信平台返回 HTTP " + status + "，无法确认是否受理");
             }
             return readResponse(response.getEntity());
         } catch (ConnectTimeoutException | SocketTimeoutException failure) {
             log.error("调用短信平台超时", failure);
-            throw new SecurityFailure(504, "SMS_UPSTREAM_TIMEOUT", "调用短信平台超时，无法确认是否受理");
+            throw new HjkException(504, "SMS_UPSTREAM_TIMEOUT", "调用短信平台超时，无法确认是否受理", failure);
         } catch (IOException failure) {
             log.error("与短信平台通信失败", failure);
-            throw new SecurityFailure(502, "SMS_UPSTREAM_IO_ERROR", "与短信平台通信失败，无法确认是否受理");
+            throw new HjkException(502, "SMS_UPSTREAM_IO_ERROR", "与短信平台通信失败，无法确认是否受理", failure);
         }
     }
 
@@ -152,8 +153,8 @@ public class SmsClient {
         return value == null ? "" : value;
     }
 
-    private static SecurityFailure invalidResponse(String reason) {
-        return new SecurityFailure(502, "SMS_INVALID_RESPONSE", "短信平台" + reason + "，无法确认是否受理");
+    private static HjkException invalidResponse(String reason) {
+        return new HjkException(502, "SMS_INVALID_RESPONSE", "短信平台" + reason + "，无法确认是否受理");
     }
 
     @PreDestroy

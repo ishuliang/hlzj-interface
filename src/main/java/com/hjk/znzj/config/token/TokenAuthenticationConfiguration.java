@@ -40,8 +40,11 @@ public class TokenAuthenticationConfiguration {
             if (client == null) {
                 throw new UsernameNotFoundException("客户端凭证无效");
             }
-            return User.withUsername(client.getClientId()).password(client.getEncodedSecret())
-                    .disabled(!client.isEnabled()).authorities(client.getPermissions().toArray(new String[0])).build();
+            return User.withUsername(client.getClientId())
+                    .password(client.getEncodedSecret())
+                    .disabled(!client.isEnabled())
+                    .authorities(client.getPermissions()
+                            .toArray(new String[0])).build();
         });
         return new ProviderManager(Collections.singletonList(provider));
     }

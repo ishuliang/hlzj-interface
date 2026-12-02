@@ -16,5 +16,4 @@ public class SmsProperties {
     private String signature = "";
     /** 本地联调开关，开启后日志包含实际凭据、号码和正文。 */
     private boolean logRequestCurl = false;
-    private String taskIdFile = "./data/sms-task-ids.jsonl";
 }

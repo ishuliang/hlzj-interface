@@ -5,6 +5,9 @@ import java.util.Collections;
 import java.util.List;
 import lombok.Getter;
 
+/**
+ * 专门用于内存中存放token分配的账号密码以及权限
+ */
 @Getter
 public final class RegisteredClient {
     private final List<String> permissions;
