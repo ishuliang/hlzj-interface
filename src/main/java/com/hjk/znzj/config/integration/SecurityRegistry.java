@@ -60,11 +60,15 @@ public final class SecurityRegistry {
                 }
                 SecurityChecks.require(previous.getStateNamespace().equals(policy.getStateNamespace()),
                         "相同实际密钥必须共用持久化命名空间");
+                SecurityChecks.require(previous.isRandomNonce() == policy.isRandomNonce(),
+                        "相同实际密钥必须使用相同 nonce 策略");
                 SecurityChecks.require(previous.getClockSkewMillis() == policy.getClockSkewMillis()
                         && previous.getReplayRetentionMillis() == policy.getReplayRetentionMillis(),
                         "相同实际密钥必须共用时间窗与重放保留策略");
-                SecurityChecks.require(!previous.getPeerInstanceIds().contains(policy.getLocalInstanceId())
-                        && !policy.getPeerInstanceIds().contains(previous.getLocalInstanceId()), "共享密钥实例范围冲突");
+                if (!policy.isRandomNonce()) {
+                    SecurityChecks.require(!previous.getPeerInstanceIds().contains(policy.getLocalInstanceId())
+                            && !policy.getPeerInstanceIds().contains(previous.getLocalInstanceId()), "共享密钥实例范围冲突");
+                }
             }
         }
     }

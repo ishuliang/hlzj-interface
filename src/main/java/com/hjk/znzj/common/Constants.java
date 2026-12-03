@@ -8,6 +8,9 @@ public final class Constants {
 
     public static final String HJK = "/HLOpenApi/Hjk";
 
+    public static final String OPEN_SMS = "/HLOpenApi/OpenSms";
+
+
     private Constants() {
     }
 }

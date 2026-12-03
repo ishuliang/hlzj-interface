@@ -1,4 +1,4 @@
-package com.hjk.znzj.controller.hjk;
+package com.hjk.znzj.controller.sms;
 
 import com.hjk.znzj.client.sms.SmsClient;
 import com.hjk.znzj.common.Constants;
@@ -48,6 +48,14 @@ public class HjkControllerTest {
     private MockMvc mvc;
     @MockBean
     private SmsClient client;
+
+    @Test
+    public void allowsSmsStatusCallbackWithoutToken() throws Exception {
+        mvc.perform(post(Constants.OPEN_SMS).contentType(MediaType.APPLICATION_XML)
+                        .content("<returnsms/>"))
+                .andExpect(status().isOk()).andExpect(content().string("1"));
+        mvc.perform(get(Constants.OPEN_SMS)).andExpect(status().isUnauthorized());
+    }
 
     @Test
     public void allowsSmsPostWithoutTokenAndReturnsHjkResponse() throws Exception {

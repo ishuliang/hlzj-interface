@@ -7,6 +7,7 @@ import com.hjk.znzj.config.integration.IntegrationSecurityProperties;
 import com.hjk.znzj.util.integration.SecretValues;
 import com.hjk.znzj.model.integration.DirectionPolicy;
 import com.hjk.znzj.model.token.AccessToken;
+import com.hjk.znzj.exception.SecurityFailure;
 import com.hjk.znzj.service.token.adapter.ClientCredentialsTokenAdapter;
 import com.hjk.znzj.service.token.adapter.OutboundTokenAdapter;
 import java.time.Clock;
@@ -28,15 +29,26 @@ public final class OutboundTokenProvider {
     }
 
     public AccessToken get(DirectionPolicy policy) {
+        return get(policy, transport);
+    }
+
+    /** 使用调用方的 HTTP 传输配置，缓存仍按对接方、地址和凭据共享。 */
+    public AccessToken get(DirectionPolicy policy, PartnerTransport tokenTransport) {
         Slot slot = cache.computeIfAbsent(identity(policy), ignored -> new Slot());
         synchronized (slot) {
             long now = clock.millis();
             if (slot.token == null || slot.refreshAt <= now) {
                 OutboundTokenAdapter adapter = adapters.getOrDefault(policy.getPartner(), defaultAdapter);
-                slot.token = adapter.fetch(policy, transport, now);
+                AccessToken fetched = adapter.fetch(policy, tokenTransport, now);
+                long receivedAt = clock.millis();
+                if (fetched.expiresAtMillis <= receivedAt) {
+                    throw new SecurityFailure(502, "DOWNSTREAM_AUTH_ERROR", "目标系统 Token 已过期");
+                }
+                slot.token = fetched;
                 long lead = Math.min(policy.getTokenSettings().getRefreshBeforeExpirySeconds() * 1000L,
-                        (slot.token.expiresAtMillis - now) / 2);
-                slot.refreshAt = slot.token.expiresAtMillis - lead;
+                        slot.token.expiresAtMillis - receivedAt);
+                slot.refreshAt = slot.token.expiresAtMillis == AccessToken.NEVER_EXPIRES_AT_MILLIS
+                        ? AccessToken.NEVER_EXPIRES_AT_MILLIS : slot.token.expiresAtMillis - lead;
             }
             return slot.token;
         }

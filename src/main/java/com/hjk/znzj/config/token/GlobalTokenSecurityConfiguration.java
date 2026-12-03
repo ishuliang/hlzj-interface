@@ -4,6 +4,7 @@ import com.hjk.znzj.filter.token.TokenSecurityErrorHandler;
 import com.hjk.znzj.service.token.IntegrationJwtCodec;
 import com.hjk.znzj.service.token.RegisteredClientJwtConverter;
 import com.hjk.znzj.common.Constants;
+import com.hjk.znzj.config.ApiDocumentationConfiguration;
 import java.util.Collections;
 import javax.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.ObjectProvider;
@@ -52,8 +53,10 @@ public class GlobalTokenSecurityConfiguration extends WebSecurityConfigurerAdapt
             return;
         }
         RequestMatcher tokenOptionalEndpoints = new OrRequestMatcher(
+                ApiDocumentationConfiguration.documentationRequests(),
                 new AntPathRequestMatcher(Constants.TOKEN_ENDPOINT, "POST"),
-                new AntPathRequestMatcher(Constants.HJK, "POST"));
+                new AntPathRequestMatcher(Constants.HJK, "POST"),
+                new AntPathRequestMatcher(Constants.OPEN_SMS, "POST"));
         TokenSecurityErrorHandler errors = new TokenSecurityErrorHandler();
         http.exceptionHandling().authenticationEntryPoint(errors).accessDeniedHandler(errors);
         http.authorizeRequests().requestMatchers(tokenOptionalEndpoints).permitAll().anyRequest().authenticated();

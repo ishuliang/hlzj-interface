@@ -1,7 +1,22 @@
 server:
   port: 10004
+# 开发联调文档：http://localhost:10004/doc.html；生产环境可设置 API_DOCS_ENABLED=false。
+api-docs:
+  enabled: ${API_DOCS_ENABLED:true}
+springdoc:
+  api-docs:
+    enabled: ${api-docs.enabled}
+  swagger-ui:
+    enabled: ${api-docs.enabled}
+    urls:
+      - name: 业务接口
+        url: /v3/api-docs/business
+  packages-to-scan: com.hjk.znzj.controller
+  paths-to-exclude: /api/token/test/**,/api/crypto/test/**
 spring:
   profiles:
     include:
       - token
       - sms
+      - kangping
+      - api-security

@@ -32,6 +32,13 @@ public final class ClientCredentialsTokenAdapter implements OutboundTokenAdapter
         }
         try {
             JsonNode root = StrictJson.read(response.body);
+            if (root.path("never_expire").isBoolean() && root.path("never_expire").booleanValue()) {
+                SecurityChecks.require(root.path("expires_in").isIntegralNumber()
+                        && root.path("expires_in").longValue() == -1 && !root.hasNonNull("expires_at"),
+                        "目标永久 Token 响应无效");
+                return new AccessToken(root.path("access_token").textValue(), root.path("token_type").textValue(),
+                        AccessToken.NEVER_EXPIRES_AT_MILLIS);
+            }
             SecurityChecks.require(root.path("expires_in").isIntegralNumber(), "目标 Token 有效期无效");
             long lifetime = root.path("expires_in").longValue();
             SecurityChecks.require(lifetime > 0 && lifetime <= 86400, "目标 Token 有效期无效");

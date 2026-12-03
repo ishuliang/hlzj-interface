@@ -3,6 +3,7 @@ package com.hjk.znzj.model.token;
 import com.hjk.znzj.util.integration.SecurityChecks;
 
 public final class AccessToken {
+    public static final long NEVER_EXPIRES_AT_MILLIS = Long.MAX_VALUE;
     public final String value;
     public final String type;
     public final long expiresAtMillis;

@@ -1,15 +1,21 @@
-package com.hjk.znzj.controller.hjk;
+package com.hjk.znzj.controller.sms;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hjk.znzj.common.Constants;
+import com.hjk.znzj.dto.Hjk.BusinessRequestDocumentation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import com.hjk.znzj.dto.Hjk.HjkResponse;
 import com.hjk.znzj.dto.Hjk.MessageData;
 import com.hjk.znzj.dto.Hjk.ReqWrapperDTO;
 import com.hjk.znzj.dto.sms.SendSmsResponse;
-import com.hjk.znzj.exception.HjkException;
-import org.springframework.web.bind.annotation.ExceptionHandler;
+import com.hjk.znzj.exception.SecurityFailure;
 import com.hjk.znzj.service.sms.SmsService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
@@ -21,6 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @Slf4j
 @RestController
+@Tag(name = "业务入口")
 public class HjkController {
     private final SmsService smsService;
     private final ObjectMapper objectMapper;
@@ -30,20 +37,28 @@ public class HjkController {
         this.objectMapper = objectMapper;
     }
 
+    @Operation(summary = "分发业务请求（当前支持短信发送）",
+            requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = BusinessRequestDocumentation.class),
+                            examples = @ExampleObject(name = "Message", summary = "短信发送",
+                                    value = "{\"BusinessMethod\":\"Message\",\"BusinessCode\":\"12345\","
+                                            + "\"DepartType\":\"01\",\"data\":{\"patientName\":\"张三\","
+                                            + "\"phone\":\"13800000000\",\"content\":\"请及时完成上报。\"}}"))))
     @PostMapping(value = Constants.HJK, consumes = MediaType.APPLICATION_JSON_VALUE,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<HjkResponse<?>> dispatch(@RequestBody ReqWrapperDTO<JsonNode> input) {
+    public ResponseEntity<HjkResponse<?>> dispatch(@Parameter(hidden = true) @RequestBody ReqWrapperDTO<JsonNode> input) {
 
         String businessMethod = input.getBusinessMethod();
         if (!StringUtils.hasText(businessMethod)) {
-            throw new HjkException(400, "BusinessMethod 不能为空");
+            throw new SecurityFailure(400, "MISSING_BUSINESS_METHOD", "BusinessMethod 不能为空");
         }
         switch (businessMethod) {
             case "Message":
                 MessageData data = readMessageData(input.getData());
                 return sendMessage(data);
             default:
-                throw new HjkException(400, "不支持的 BusinessMethod");
+                throw new SecurityFailure(400, "UNSUPPORTED_BUSINESS_METHOD", "不支持的 BusinessMethod");
         }
 
     }
@@ -58,19 +73,12 @@ public class HjkController {
 
     private MessageData readMessageData(JsonNode data) {
         if (data == null || !data.isObject()) {
-            throw new HjkException("Message 的 data 必须是 JSON 对象");
+            throw new IllegalArgumentException("Message 的 data 必须是 JSON 对象");
         }
         try {
             return objectMapper.treeToValue(data, MessageData.class);
         } catch (JsonProcessingException failure) {
-            throw new HjkException("Message 的 data 格式不正确");
+            throw new IllegalArgumentException("Message 的 data 格式不正确");
         }
     }
-
-    @ExceptionHandler(HjkException.class)
-    public ResponseEntity<HjkResponse<?>> handleHjkException(HjkException failure) {
-        return ResponseEntity.ok()
-                .body(new HjkResponse<>("-1", failure.getMessage(), "", ""));
-    }
-
 }

@@ -19,6 +19,8 @@ public class TokenProperties {
 
     @Getter @Setter
     public static class TokenService {
+        /** 调试用永久 Token 开关；开启后新签发的 JWT 不包含 exp。 */
+        private boolean neverExpire = false;
         private long defaultExpiresInSeconds = 7200;
         private String expiresAtLocalTimeZone = "Asia/Shanghai";
         private String signingKey;

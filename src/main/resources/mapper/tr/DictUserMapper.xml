@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hjk.znzj.mapper.tr.DictUserMapper">
+    <sql id="Base_Column_List">
+        ID_User,
+        UserName,
+        LoginName,
+        LoginPassword,
+        Email,
+        ID_Role,
+        IS_State,
+        `number`,
+        IS_Super,
+        ID_Operate,
+        OperateName,
+        OperateTime,
+        Note,
+        signPic,
+        thirdIdUser,
+        SignPicUrl
+    </sql>
+    <resultMap id="BaseResultMap" type="com.hjk.znzj.domain.tr.DictUser">
+        <!--
+          WARNING - @mbg.generated
+        -->
+        <id column="ID_User" jdbcType="INTEGER" property="idUser"/>
+        <result column="UserName" jdbcType="VARCHAR" property="username"/>
+        <result column="LoginName" jdbcType="VARCHAR" property="loginName"/>
+        <result column="LoginPassword" jdbcType="VARCHAR" property="loginPassword"/>
+        <result column="Email" jdbcType="VARCHAR" property="email"/>
+        <result column="ID_Role" jdbcType="INTEGER" property="idRole"/>
+        <result column="IS_State" jdbcType="VARCHAR" property="isState"/>
+        <result column="number" jdbcType="VARCHAR" property="number"/>
+        <result column="IS_Super" jdbcType="VARCHAR" property="isSuper"/>
+        <result column="ID_Operate" jdbcType="INTEGER" property="idOperate"/>
+        <result column="OperateName" jdbcType="VARCHAR" property="operatename"/>
+        <result column="OperateTime" jdbcType="VARCHAR" property="operatetime"/>
+        <result column="Note" jdbcType="VARCHAR" property="note"/>
+        <result column="signPic" jdbcType="LONGVARBINARY" property="signPic"/>
+        <result column="thirdIdUser" jdbcType="VARCHAR" property="thirdIdUser"/>
+        <result column="SignPicUrl" jdbcType="VARCHAR" property="signPicUrl"/>
+    </resultMap>
+
+    <select id="queryDictUserByThirdIdUser" parameterType="java.lang.String" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from DictUser
+        where thirdIdUser = #{thirdIdUser}
+    </select>
+
+    <select id="queryUnboundDictUserByLoginName" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from DictUser
+        where LoginName = #{loginName}
+        and (thirdIdUser is null or thirdIdUser = '')
+        order by ID_User
+    </select>
+
+
+</mapper>
