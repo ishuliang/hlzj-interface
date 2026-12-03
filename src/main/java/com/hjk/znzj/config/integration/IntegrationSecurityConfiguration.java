@@ -10,6 +10,7 @@ import com.hjk.znzj.filter.integration.InboundBindings;
 import com.hjk.znzj.filter.integration.IntegrationSecurityFilter;
 import com.hjk.znzj.repository.crypto.JdbcSecurityStateStore;
 import com.hjk.znzj.repository.crypto.SecurityStateStore;
+import com.hjk.znzj.repository.crypto.RoutingSecurityStateStore;
 import com.hjk.znzj.service.crypto.EnvelopeService;
 import com.hjk.znzj.service.token.adapter.OutboundTokenAdapter;
 import com.hjk.znzj.service.token.OutboundTokenProvider;
@@ -38,13 +39,12 @@ public class IntegrationSecurityConfiguration {
 
     @Bean("integrationSecurityStateStore")
     public SecurityStateStore integrationSecurityStateStore(SecurityRegistry registry, BeanFactory beans) {
-        if (usesCrypto(registry)) {
-            return new JdbcSecurityStateStore(beans.getBean(registry.snapshot().getDataSourceBean(), DataSource.class));
-        }
-        return new SecurityStateStore() {
-            @Override public long nextCounter(DirectionPolicy policy) { throw SecurityFailure.unavailable(); }
-            @Override public boolean acceptNonce(DirectionPolicy policy, byte[] nonce, long now) { throw SecurityFailure.unavailable(); }
-        };
+        boolean persistentRequired = registry.snapshot().getPartners().values().stream()
+                .anyMatch(partner -> requiresPersistentState(partner.getInbound().getCrypto())
+                        || requiresPersistentState(partner.getOutbound().getCrypto()));
+        SecurityStateStore persistent = persistentRequired
+                ? new JdbcSecurityStateStore(beans.getBean(registry.snapshot().getDataSourceBean(), DataSource.class)) : null;
+        return new RoutingSecurityStateStore(persistent);
     }
 
     @Bean("integrationSecurityEnvelopeService")
@@ -95,5 +95,9 @@ public class IntegrationSecurityConfiguration {
     private boolean usesCrypto(SecurityRegistry registry) {
         return registry.snapshot().getPartners().values().stream()
                 .anyMatch(partner -> partner.getInbound().getCrypto().isEnabled() || partner.getOutbound().getCrypto().isEnabled());
+    }
+
+    private boolean requiresPersistentState(IntegrationSecurityProperties.Crypto crypto) {
+        return crypto.isEnabled() && !crypto.isRandomNonce();
     }
 }

@@ -18,6 +18,9 @@ public final class DirectionPolicy {
     private final boolean tokenEnabled;
     private final TokenProperties.Token tokenSettings;
     private final boolean cryptoEnabled;
+    private final boolean randomNonce;
+    private final boolean replayProtectionEnabled;
+    private final boolean timestampValidationEnabled;
     private final byte[] key;
     private final String keyNamespace;
     private final String stateNamespace;
@@ -37,6 +40,9 @@ public final class DirectionPolicy {
         tokenEnabled = tokenSettings.isEnabled();
         cryptoEnabled = settings.getCrypto().isEnabled();
         IntegrationSecurityProperties.Crypto crypto = settings.getCrypto();
+        randomNonce = crypto.isRandomNonce();
+        replayProtectionEnabled = crypto.isReplayProtectionEnabled();
+        timestampValidationEnabled = crypto.isTimestampValidationEnabled();
         IntegrationSecurityProperties.CryptoDefaults defaults = properties.getCryptoDefaults();
         clockSkewMillis = 1000L * (crypto.getAllowedClockSkewSeconds() == null
                 ? defaults.getAllowedClockSkewSeconds() : crypto.getAllowedClockSkewSeconds());
@@ -56,9 +62,11 @@ public final class DirectionPolicy {
         peerInstanceIds = context == null ? Collections.emptySet()
                 : Collections.unmodifiableSet(new HashSet<>(context.getPeerInstanceIds()));
         if (cryptoEnabled) {
-            SecurityChecks.require(validInstance(localInstanceId) && !peerInstanceIds.isEmpty(), "实例范围未配置");
-            SecurityChecks.require(!peerInstanceIds.contains(localInstanceId), "本方与对方实例范围冲突");
-            SecurityChecks.require(peerInstanceIds.stream().allMatch(DirectionPolicy::validInstance), "对方实例编号无效");
+            if (!randomNonce) {
+                SecurityChecks.require(validInstance(localInstanceId) && !peerInstanceIds.isEmpty(), "实例范围未配置");
+                SecurityChecks.require(!peerInstanceIds.contains(localInstanceId), "本方与对方实例范围冲突");
+                SecurityChecks.require(peerInstanceIds.stream().allMatch(DirectionPolicy::validInstance), "对方实例编号无效");
+            }
             SecurityChecks.require(stateNamespace != null && stateNamespace.matches("[A-Za-z0-9_.-]{1,100}"), "持久化命名空间无效");
         }
     }

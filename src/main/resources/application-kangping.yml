@@ -1,0 +1,46 @@
+kangping:
+  data-entry:
+    # 配齐 tr 数据库、Redis 和文件服务后开启；关闭时 dataEntry 返回 503。
+    enabled: ${KANGPING_DATA_ENTRY_ENABLED:false}
+  files:
+    # 与文件服务器的 /staticfiles/ 目录共享同一存储，头像及 SMB 文件写入此处。
+    local-dir: ${KANGPING_FILES_LOCAL_DIR:/data/helianHome/staticfiles}
+  api:
+    # 跟随统一出站开关；启用后请求与响应均使用现有 SM4-GCM 信封协议。
+    # 统一加密配置已默认开启，环境 dev，密钥在 application-api-security.yml 中配置。
+    # 可通过 THIRD_PARTY_OUTBOUND_SM4_KEY_HEX、API_SECURITY_ENVIRONMENT 覆盖。
+    # 出站 nonce 使用安全随机数，不记录计数器，无需初始化安全状态表。
+    # 当前关闭响应防重放与时间检查，可重复使用 Mock 密文；业务入库仍需 tr 数据库和 Redis。
+    sm4-enabled: true
+    # 自动获取并缓存康平 Token，剩余有效期不超过 20 秒时刷新。
+    # 地址和凭据在 application-token.yml 的 api-token.outbound.thirdParty 中配置。
+    token-enabled: ${api-token.outbound.thirdParty.enabled:false}
+    # 体软 API 主机地址，可包含服务前缀。
+    url: "http://127.0.0.1:10005"
+    ignore-ssl-verify: ${KANGPING_API_IGNORE_SSL_VERIFY:false}
+    connect-timeout: ${KANGPING_API_CONNECT_TIMEOUT:5000}
+    read-timeout: ${KANGPING_API_READ_TIMEOUT:60000}
+    # 文件服务器基地址（不包含 /staticfiles），例如 https://files.example.com。
+    file-url: ${KANGPING_FILE_URL:}
+    smb-domain: ${KANGPING_SMB_DOMAIN:}
+    smb-user-name: ${KANGPING_SMB_USERNAME:}
+    smb-pass-word: ${KANGPING_SMB_PASSWORD:}
+
+spring:
+  hospital: ${KANGPING_HOSPITAL:kangping}
+  datasource:
+    tr:
+      # 默认使用原项目的 MySQL/OceanBase 兼容主检库，保留原表结构和配置前缀。
+      url: ${KANGPING_TR_JDBC_URL:}
+      username: ${KANGPING_TR_USERNAME:}
+      password: ${KANGPING_TR_PASSWORD:}
+      driver-class-name: ${KANGPING_TR_DRIVER:com.mysql.cj.jdbc.Driver}
+  redis:
+    host: ${KANGPING_REDIS_HOST:localhost}
+    port: ${KANGPING_REDIS_PORT:6379}
+    password: ${KANGPING_REDIS_PASSWORD:}
+    database: ${KANGPING_REDIS_DATABASE:0}
+    timeout: 5s
+
+hospital:
+  operateName: ${KANGPING_OPERATE_NAME:主检系统}

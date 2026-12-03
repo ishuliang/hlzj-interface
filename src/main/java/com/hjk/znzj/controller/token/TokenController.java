@@ -1,6 +1,12 @@
 package com.hjk.znzj.controller.token;
 
 import com.hjk.znzj.common.Constants;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.hjk.znzj.config.token.TokenRegistry;
@@ -27,6 +33,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController("integrationSecurityTokenController")
 @ConditionalOnProperty(name = "api-token.enabled", havingValue = "true")
 @Slf4j
+@Tag(name = "Token 认证")
 public class TokenController {
     private final IntegrationTokenService tokens;
     private final Clock clock;
@@ -46,6 +53,17 @@ public class TokenController {
         SecurityChecks.require(requestsPerMinute > 0, "Token 入口限流配置无效");
     }
 
+    @Operation(summary = "获取访问 Token", description = "仅在 api-token.enabled=true 时启用。无需携带 Token，"
+            + "使用分配的客户端凭据获取 access_token。后续受保护接口的 Authorization 请求头填写 Bearer 加空格再加 access_token。"
+            + "响应包含 code、message、access_token、token_type、never_expire、expires_in（秒）、expires_at、expires_at_local。"
+            + "调试永久模式下 never_expire=true、expires_in=-1、expires_at/expires_at_local=null，JWT 不包含 exp。",
+            requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = TokenRequest.class))))
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "Token 签发成功"),
+            @ApiResponse(responseCode = "400", description = "请求参数不正确"),
+            @ApiResponse(responseCode = "401", description = "客户端凭据无效"),
+            @ApiResponse(responseCode = "429", description = "请求过于频繁"),
+            @ApiResponse(responseCode = "503", description = "签名服务不可用")})
     @PostMapping(value = Constants.TOKEN_ENDPOINT, consumes = "application/json", produces = "application/json")
     public ResponseEntity<?> issue(HttpServletRequest request) throws IOException {
         try {

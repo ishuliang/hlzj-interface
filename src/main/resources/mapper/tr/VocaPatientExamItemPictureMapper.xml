@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hjk.znzj.mapper.tr.VocaPatientExamItemPictureMapper">
+
+    <sql id="Base_Column_List">
+        ID_ExamItemPicture,
+        ID_Depart,
+        ID_Patient,
+        PictureCode,
+        PictureUrl,
+        ID_PatientExamItem,
+        CollectionTime,
+        ID_Collection,
+        CollectionName,
+        ID_Operate,
+        OperateName,
+        OperateTime,
+        IS_State,
+        FileType
+    </sql>
+    <resultMap id="BaseResultMap" type="com.hjk.znzj.domain.tr.VocaPatientExamItemPicture">
+        <result column="ID_ExamItemPicture" property="idExamItemPicture"/>
+        <result column="ID_Depart" property="idDepart"/>
+        <result column="ID_Patient" property="idPatient"/>
+        <result column="PictureCode" property="pictureCode"/>
+        <result column="PictureUrl" property="pictureUrl"/>
+        <result column="ID_PatientExamItem" property="idPatientExamItem"/>
+        <result column="CollectionTime" property="collectionTime"/>
+        <result column="ID_Collection" property="idCollection"/>
+        <result column="CollectionName" property="collectionName"/>
+        <result column="ID_Operate" property="idOperate"/>
+        <result column="OperateName" property="operatename"/>
+        <result column="OperateTime" property="operatetime"/>
+        <result column="IS_State" property="isState"/>
+        <result column="FileType" property="fileType"/>
+        <result column="FileFrom" property="fileFrom"/>
+    </resultMap>
+
+    <insert id="batchInsert" keyColumn="ID_ExamItemPicture" keyProperty="idExamItemPicture" parameterType="com.hjk.znzj.domain.tr.VocaPatientExamItemPicture" useGeneratedKeys="true">
+        insert into VocaPatientExamItemPicture (ID_Depart, ID_Patient, PictureCode,
+          PictureUrl, ID_PatientExamItem, CollectionTime,
+          ID_Collection, CollectionName, ID_Operate,
+          OperateName, OperateTime, IS_State,
+          FileType, FileFrom
+          )
+        values
+        <foreach collection="list" item="item" separator=",">
+        (#{item.idDepart,jdbcType=INTEGER}, #{item.idPatient,jdbcType=INTEGER}, #{item.pictureCode,jdbcType=VARCHAR},
+          #{item.pictureUrl,jdbcType=VARCHAR}, #{item.idPatientExamItem,jdbcType=INTEGER}, #{item.collectionTime,jdbcType=VARCHAR},
+          #{item.idCollection,jdbcType=INTEGER}, #{item.collectionName,jdbcType=VARCHAR}, #{item.idOperate,jdbcType=INTEGER},
+          #{item.operatename,jdbcType=VARCHAR}, #{item.operatetime,jdbcType=VARCHAR}, #{item.isState,jdbcType=VARCHAR},
+          #{item.fileType,jdbcType=INTEGER}, #{item.fileFrom,jdbcType=INTEGER}
+          )
+        </foreach>
+    </insert>
+
+    <select id="selectByPatientCode"
+            resultMap="BaseResultMap">
+        SELECT
+            VocaPatientExamItemPicture.*
+        FROM
+            VocaPatientExamItemPicture
+                LEFT JOIN VocaPatient ON VocaPatientExamItemPicture.ID_Patient = VocaPatient.ID_Patient
+        where PatientCode = #{patientCode}
+    </select>
+</mapper>

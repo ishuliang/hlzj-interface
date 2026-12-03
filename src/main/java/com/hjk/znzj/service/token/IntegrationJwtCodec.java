@@ -43,7 +43,7 @@ public final class IntegrationJwtCodec implements JwtDecoder {
         String signingSecret = SecretValues.require(settings.getSigningKey());
         signingKey = SecretValues.utf8(signingSecret);
         SecurityChecks.require(signingKey.length >= 32, "Token 签名密钥至少需要 32 字节");
-        SecurityChecks.require(settings.getDefaultExpiresInSeconds() > 0
+        SecurityChecks.require(settings.isNeverExpire() || settings.getDefaultExpiresInSeconds() > 0
                 && settings.getDefaultExpiresInSeconds() <= 86400, "Token 有效期必须在 1~86400 秒");
         SecurityChecks.require(settings.getIssuer() != null && !settings.getIssuer().isEmpty()
                 && settings.getAudience() != null && !settings.getAudience().isEmpty(), "Token 签发域未配置");
@@ -85,10 +85,16 @@ public final class IntegrationJwtCodec implements JwtDecoder {
     }
 
     public String issue(RegisteredClient client, Instant issuedAt, Instant expiresAt) {
-        JWTClaimsSet claims = new JWTClaimsSet.Builder().issuer(settings.getIssuer()).audience(settings.getAudience())
+        SecurityChecks.require(expiresAt != null || settings.isNeverExpire(), "未开启永久 Token 模式");
+        JWTClaimsSet.Builder builder = new JWTClaimsSet.Builder().issuer(settings.getIssuer()).audience(settings.getAudience())
                 .subject(client.getClientId())
-                .issueTime(Date.from(issuedAt)).expirationTime(Date.from(expiresAt))
-                .jwtID(UUID.randomUUID().toString()).build();
+                .issueTime(Date.from(issuedAt)).jwtID(UUID.randomUUID().toString());
+        if (expiresAt == null) {
+            builder.claim("never_expire", true);
+        } else {
+            builder.expirationTime(Date.from(expiresAt));
+        }
+        JWTClaimsSet claims = builder.build();
         SignedJWT jwt = new SignedJWT(new JWSHeader.Builder(JWSAlgorithm.HS256).type(JOSEObjectType.JWT).build(), claims);
         try {
             jwt.sign(new MACSigner(signingKey));
@@ -110,7 +116,11 @@ public final class IntegrationJwtCodec implements JwtDecoder {
             Instant expiresAt = parsed.getExpirationTime() == null ? null : parsed.getExpirationTime().toInstant();
             Map<String, Object> claims = new LinkedHashMap<>(parsed.getClaims());
             claims.put("iat", issuedAt);
-            claims.put("exp", expiresAt);
+            if (expiresAt != null) {
+                claims.put("exp", expiresAt);
+            } else {
+                claims.remove("exp");
+            }
             if (parsed.getNotBeforeTime() != null) {
                 claims.put("nbf", parsed.getNotBeforeTime().toInstant());
             }
@@ -124,10 +134,12 @@ public final class IntegrationJwtCodec implements JwtDecoder {
     }
 
     private void validate(Jwt jwt) {
+        boolean permanent = settings.isNeverExpire() && Boolean.TRUE.equals(jwt.getClaims().get("never_expire"))
+                && jwt.getExpiresAt() == null;
         OAuth2TokenValidatorResult timeResult = timestamps.validate(jwt);
-        if (timeResult.hasErrors() || jwt.getIssuedAt() == null || jwt.getExpiresAt() == null
-                || !jwt.getExpiresAt().isAfter(clock.instant()) || jwt.getIssuedAt().isAfter(clock.instant())
-                || !jwt.getExpiresAt().isAfter(jwt.getIssuedAt())
+        if (timeResult.hasErrors() || jwt.getIssuedAt() == null || jwt.getIssuedAt().isAfter(clock.instant())
+                || !permanent && (jwt.getExpiresAt() == null || !jwt.getExpiresAt().isAfter(clock.instant())
+                        || !jwt.getExpiresAt().isAfter(jwt.getIssuedAt()))
                 || !settings.getIssuer().equals(jwt.getClaimAsString("iss"))
                 || jwt.getAudience() == null || !jwt.getAudience().contains(settings.getAudience())) {
             throw new JwtException("访问令牌无效或已过期");

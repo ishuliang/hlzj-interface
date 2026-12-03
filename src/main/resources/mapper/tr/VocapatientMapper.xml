@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hjk.znzj.mapper.tr.VocapatientMapper">
+
+    <insert id="insertWithId" parameterType="com.hjk.znzj.domain.tr.VocaPatient" useGeneratedKeys="true"
+            keyProperty="idPatient" keyColumn="ID_Patient">
+        insert into VocaPatient
+        (PatientName, PatientCode, BriefCode, Age, Marriage, Phone, IdentityCard, Birthday, Address, DetailAddress,
+         ID_ResePatient, ID_Org,
+         OrgName, ID_Task, TaskName, ID_Group, GroupName, FinalExamTime, ID_Suit, SuitName, IS_State, ID_ExamType,
+         ExamTypeName,
+         ID_PatientLevel, ID_Register, RegisterName, RegisterTime, ID_FinalExam,
+         FinalExamName, OperateName, ID_Report, ReportName, ReportTime, StartExamTime, StartFinalExamTime, ID_OrgSheet,
+         Note, Pic, Sex,
+         ID_Operate, OperateTime, CreateTime,ArchivesCode,CardType,Referee,RefereeRelation, PatientRelative, PatientNameRelative,
+         IsReset, ReportMedium ,IS_Replenishment,patientThirdCode,thirdUniquePatientNumber,isCalendarData,generatePriority,
+         OrderCode,CheckFinishTime,DepartMent,reportType,isDisplayTrend,thirdReportMd5,UrgentStatus,InitialReviewStatus,HospitalCode)
+        values (#{patientName}, #{patientCode}, #{briefCode}, #{age}, #{marriage}, #{phone}, #{identityCard},
+                #{birthday},
+                #{address}, #{detailAddress}, #{idResePatient}, #{idOrg}, #{orgName}, #{idTask}, #{taskName},
+                #{idGroup}, #{groupName}, #{finalExamTime}, #{idSuit}, #{suitName}, #{isState}, #{idExamType},
+                #{examTypeName},
+                #{idPatientLevel}, #{idRegister}, #{registerName}, #{registerTime}, #{idFinalExam},
+                #{finalExamName}, #{operateName}, #{idReport}, #{reportName}, #{reportTime}, #{startExamTime},
+                #{startFinalExamTime}, #{idOrgSheet}, #{note}, #{pic}, #{sex},
+                #{idOperate}, #{operateTime}, #{createTime},#{archivesCode},#{cardType},#{referee},#{refereeRelation},
+                #{patientRelative}, #{patientNameRelative},0, #{reportMedium},#{isReplenishment},#{patientThirdCode},
+                #{thirdUniquePatientNumber},#{isCalendarData},#{generatePriority},#{orderCode},#{checkFinishTime},#{department},#{reportType},#{isDisplayTrend},#{thirdReportMd5},
+                #{urgentStatus},#{initialReviewStatus},#{hospitalCode}
+                );
+    </insert>
+    <update id="updateAssignInfoByPatientCode">
+        update VocaPatient set ID_FinalExam = #{idFinalExam},FinalExamName = #{finalExamName},FinalExamTime = #{finalExamTime} where PatientCode = #{patientCode}
+    </update>
+    <update id="updateGeneratePriorityByPatientCode">
+        update VocaPatient set generatePriority = #{generatePriority} where PatientCode = #{patientCode};
+    </update>
+    <select id="listByVisitRegistrationNumberIsNull" resultType="com.hjk.znzj.domain.tr.VocaPatient">
+        select vp.ID_Patient idPatient,vp.PatientCode patientCode
+        from VocaPatient vp
+        left join VocaPatientExtend vpe on vp.ID_Patient = vpe.ID_Patient
+        where vpe.VisitRegistrationNumber is null
+    </select>
+    <select id="listByHospitalCodeIsNull" resultType="com.hjk.znzj.domain.tr.VocaPatient">
+        select vp.ID_Patient idPatient,vp.PatientCode patientCode
+        from VocaPatient vp
+        where vp.HospitalCode is null and isCalendarData = '0'
+    </select>
+    <select id="listByPhysicalTypeNameIsNull"
+            resultType="com.hjk.znzj.domain.tr.VocaPatient">
+        select vp.ID_Patient idPatient,vp.PatientCode patientCode
+        from VocaPatient vp
+                 left join VocaPatientExtend vpe on vp.ID_Patient = vpe.ID_Patient
+        where isCalendarData = '0'
+    </select>
+    <select id="listPatientCodesForOrgGroupCheckFinishTimeCompensation"
+            resultType="com.hjk.znzj.domain.tr.VocaPatient">
+        select vp.PatientCode patientCode
+        from VocaPatient vp
+        where vp.PatientCode is not null and vp.PatientCode != ''
+    </select>
+    <update id="updateOrgGroupCheckFinishTimeByPatientCode"
+            parameterType="com.hjk.znzj.domain.dto.view.ReportViewExamData">
+        update VocaPatient
+        set OrgName = #{orgName},
+            GroupName = #{groupName},
+            CheckFinishTime = #{checkFinishTime}
+        where PatientCode = #{patientCode}
+    </update>
+</mapper>

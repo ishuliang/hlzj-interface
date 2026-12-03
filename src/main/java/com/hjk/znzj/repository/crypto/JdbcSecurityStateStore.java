@@ -117,6 +117,7 @@ public final class JdbcSecurityStateStore implements SecurityStateStore {
         return policy.getStateNamespace() + ":" + policy.getKeyNamespace();
     }
 
+    @Override
     public void cleanupExpired(long nowMillis) {
         try (Connection connection = dataSource.getConnection(); PreparedStatement delete = connection.prepareStatement(
                 "DELETE FROM integration_security_replay WHERE expires_at<?")) {

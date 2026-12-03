@@ -45,6 +45,12 @@ public class IntegrationSecurityProperties {
     @Getter @Setter
     public static class Crypto {
         private boolean enabled;
+        /** 使用 96 位随机 nonce，不分配持久化计数器。 */
+        private boolean randomNonce;
+        /** 是否校验并记录已接收的 nonce；各对接方向可独立开关。 */
+        private boolean replayProtectionEnabled = true;
+        /** 是否检查 timestamp 的时间格式和有效时间窗。 */
+        private boolean timestampValidationEnabled = true;
         private String keyHex;
         private String nonceContextRef;
         private Long allowedClockSkewSeconds;

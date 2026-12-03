@@ -52,10 +52,11 @@ public final class IntegrationTokenService {
             throw SecurityFailure.unauthorized();
         }
         Instant issuedAt = Instant.ofEpochSecond(clock.instant().getEpochSecond());
-        Instant expiresAt = issuedAt.plusSeconds(settings.getDefaultExpiresInSeconds());
+        Instant expiresAt = settings.isNeverExpire() ? null : issuedAt.plusSeconds(settings.getDefaultExpiresInSeconds());
         try {
             Map<String, Object> result = response(codec.issue(client, issuedAt, expiresAt), expiresAt);
-            log.info("Token 签发成功 expiresAt={} expiresInSeconds={}", expiresAt, settings.getDefaultExpiresInSeconds());
+            log.info("Token 签发成功 neverExpire={} expiresAt={} expiresInSeconds={}",
+                    settings.isNeverExpire(), expiresAt, settings.isNeverExpire() ? -1 : settings.getDefaultExpiresInSeconds());
             return result;
         } catch (IllegalStateException failure) {
             log.error("Token 签发失败 reason=签名服务不可用 exceptionType={}", failure.getClass().getSimpleName());
@@ -69,10 +70,11 @@ public final class IntegrationTokenService {
         response.put("message", "成功");
         response.put("access_token", token);
         response.put("token_type", "Bearer");
-        response.put("expires_in", settings.getDefaultExpiresInSeconds());
-        response.put("expires_at", DateTimeFormatter.ISO_OFFSET_DATE_TIME
+        response.put("never_expire", expiry == null);
+        response.put("expires_in", expiry == null ? -1 : settings.getDefaultExpiresInSeconds());
+        response.put("expires_at", expiry == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME
                 .format(expiry.atZone(ZoneId.of("Asia/Shanghai"))));
-        response.put("expires_at_local", DateTimeFormatter.ISO_OFFSET_DATE_TIME
+        response.put("expires_at_local", expiry == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME
                 .format(expiry.atZone(ZoneId.of(settings.getExpiresAtLocalTimeZone()))));
         return response;
     }

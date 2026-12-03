@@ -1,12 +1,11 @@
 api-security:
   # 报文加密及对接模块开关；Token 鉴权由 api-token.enabled 独立控制。
-  enabled: ${API_SECURITY_ENABLED:false}
+  enabled: ${API_SECURITY_ENABLED:true}
   # 安全状态的环境标识，用于隔离加密计数器、防重放等状态，不是 Spring Profile。
-  # 读取环境变量 API_SECURITY_ENVIRONMENT，默认空；启用报文加密时必填。
+  # 当前默认 dev，可通过 API_SECURITY_ENVIRONMENT 覆盖。
   # 最长 60 字符，使用小写字母、数字及单个连字符分隔，例如 dev、test、prod。
-  environment: ${API_SECURITY_ENVIRONMENT:}
-  # 保存加密计数器、防重放记录的数据源 Bean 名称；启用报文加密时使用。
-  # 必须对应项目中已注册的 DataSource Bean，仅使用 Token 鉴权时不使用此配置。
+  environment: ${API_SECURITY_ENVIRONMENT:dev}
+  # 仅持久化计数器模式使用该数据源；康平三方出站使用随机 nonce，无需安全状态表。
   data-source-bean: trDatasource
   crypto-defaults:
     allowed-clock-skew-seconds: 300
@@ -27,17 +26,26 @@ api-security:
           key-hex: ""
           nonce-context-ref: mainExamOutboundCrypto
     thirdParty:
-      operations: [thirdParty.reportPreviewPatientId]
+      operations: [thirdParty.reportPreviewPatientId, thirdParty.queryReportNo, thirdParty.queryPatientExamResult]
       inbound:
         crypto:
           enabled: ${THIRD_PARTY_INBOUND_SM4_ENABLED:false}
           key-hex: ""
           nonce-context-ref: thirdPartyInboundCrypto
       outbound:
-        base-url: ${THIRD_PARTY_BASE_URL:}
+        base-url: ${THIRD_PARTY_BASE_URL:${kangping.api.url:}}
         crypto:
-          enabled: ${THIRD_PARTY_OUTBOUND_SM4_ENABLED:false}
-          key-hex: ""
+          enabled: ${THIRD_PARTY_OUTBOUND_SM4_ENABLED:true}
+          # 12 字节 SecureRandom nonce；不分配计数器，不访问状态库。
+          # 三方需按完整随机 nonce 处理，不能再按“实例号+序号”解析。
+          # 随机模式 GCM 的 UTF-8 AAD（无尾部换行）：
+          # version=1\nalg=SM4-GCM\ntimestamp=<信封timestamp>\ndirection=request
+          # 三方响应使用 direction=response；三方须同步此规则。
+          random-nonce: true
+          # 当前 Mock 联调关闭响应防重放和时间检查；timestamp 原样用于 GCM AAD。
+          replay-protection-enabled: ${THIRD_PARTY_OUTBOUND_REPLAY_PROTECTION_ENABLED:false}
+          timestamp-validation-enabled: ${THIRD_PARTY_OUTBOUND_TIMESTAMP_VALIDATION_ENABLED:false}
+          key-hex: ${THIRD_PARTY_OUTBOUND_SM4_KEY_HEX:59b2a6f77d796fcdad44882c19c452d1}
           nonce-context-ref: thirdPartyOutboundCrypto
   nonce-contexts:
     mainExamInboundCrypto:

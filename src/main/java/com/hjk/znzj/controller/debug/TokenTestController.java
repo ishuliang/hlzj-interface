@@ -26,9 +26,11 @@ public class TokenTestController {
         Instant expiresAt = authentication.getToken().getExpiresAt();
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("client_id", authentication.getName());
-        data.put("expires_at", DateTimeFormatter.ISO_OFFSET_DATE_TIME
+        data.put("never_expire", expiresAt == null);
+        data.put("expires_at", expiresAt == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME
                 .format(expiresAt.atZone(ZoneId.of("Asia/Shanghai"))));
-        data.put("remaining_seconds", Math.max(0L, expiresAt.getEpochSecond() - Instant.now().getEpochSecond()));
+        data.put("remaining_seconds", expiresAt == null ? -1L
+                : Math.max(0L, expiresAt.getEpochSecond() - Instant.now().getEpochSecond()));
         return new ResultData<>(data);
     }
 

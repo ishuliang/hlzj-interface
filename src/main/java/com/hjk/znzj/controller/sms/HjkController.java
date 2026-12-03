@@ -4,6 +4,13 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hjk.znzj.common.Constants;
+import com.hjk.znzj.dto.Hjk.BusinessRequestDocumentation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import com.hjk.znzj.dto.Hjk.HjkResponse;
 import com.hjk.znzj.dto.Hjk.MessageData;
 import com.hjk.znzj.dto.Hjk.ReqWrapperDTO;
@@ -11,30 +18,36 @@ import com.hjk.znzj.dto.sms.SendSmsResponse;
 import com.hjk.znzj.exception.SecurityFailure;
 import com.hjk.znzj.service.sms.SmsService;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.util.StringUtils;
-import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 @Slf4j
 @RestController
-public class SmsController {
+@Tag(name = "业务入口")
+public class HjkController {
     private final SmsService smsService;
     private final ObjectMapper objectMapper;
 
-    public SmsController(SmsService smsService, ObjectMapper objectMapper) {
+    public HjkController(SmsService smsService, ObjectMapper objectMapper) {
         this.smsService = smsService;
         this.objectMapper = objectMapper;
     }
 
+    @Operation(summary = "分发业务请求（当前支持短信发送）",
+            requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = BusinessRequestDocumentation.class),
+                            examples = @ExampleObject(name = "Message", summary = "短信发送",
+                                    value = "{\"BusinessMethod\":\"Message\",\"BusinessCode\":\"12345\","
+                                            + "\"DepartType\":\"01\",\"data\":{\"patientName\":\"张三\","
+                                            + "\"phone\":\"13800000000\",\"content\":\"请及时完成上报。\"}}"))))
     @PostMapping(value = Constants.HJK, consumes = MediaType.APPLICATION_JSON_VALUE,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<HjkResponse<?>> dispatch(@RequestBody ReqWrapperDTO<JsonNode> input) {
+    public ResponseEntity<HjkResponse<?>> dispatch(@Parameter(hidden = true) @RequestBody ReqWrapperDTO<JsonNode> input) {
 
         String businessMethod = input.getBusinessMethod();
         if (!StringUtils.hasText(businessMethod)) {

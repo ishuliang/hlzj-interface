@@ -40,14 +40,22 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "api-token.token-service.signing-key=01234567890123456789012345678901",
         "api-token.clients[0].client-id=test", "api-token.clients[0].client-secret=test-secret"})
 @AutoConfigureMockMvc
-@ContextConfiguration(initializers = SmsControllerTest.TaskFileConfiguration.class)
-public class SmsControllerTest {
+@ContextConfiguration(initializers = HjkControllerTest.TaskFileConfiguration.class)
+public class HjkControllerTest {
     private static Path taskFile;
 
     @Autowired
     private MockMvc mvc;
     @MockBean
     private SmsClient client;
+
+    @Test
+    public void allowsSmsStatusCallbackWithoutToken() throws Exception {
+        mvc.perform(post(Constants.OPEN_SMS).contentType(MediaType.APPLICATION_XML)
+                        .content("<returnsms/>"))
+                .andExpect(status().isOk()).andExpect(content().string("1"));
+        mvc.perform(get(Constants.OPEN_SMS)).andExpect(status().isUnauthorized());
+    }
 
     @Test
     public void allowsSmsPostWithoutTokenAndReturnsHjkResponse() throws Exception {
