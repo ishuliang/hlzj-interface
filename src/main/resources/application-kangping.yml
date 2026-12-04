@@ -12,11 +12,11 @@ kangping:
     # 出站 nonce 使用安全随机数，不记录计数器，无需初始化安全状态表。
     # 当前关闭响应防重放与时间检查，可重复使用 Mock 密文；业务入库仍需 tr 数据库和 Redis。
     sm4-enabled: true
-    # 自动获取并缓存康平 Token，剩余有效期不超过 20 秒时刷新。
+    # 本地 Mock 使用统一固定 Token；具体配置见 application-token.yml。
     # 地址和凭据在 application-token.yml 的 api-token.outbound.thirdParty 中配置。
     token-enabled: ${api-token.outbound.thirdParty.enabled:false}
     # 体软 API 主机地址，可包含服务前缀。
-    url: "http://127.0.0.1:10005"
+    url: ${local-mock.base-url}
     ignore-ssl-verify: ${KANGPING_API_IGNORE_SSL_VERIFY:false}
     connect-timeout: ${KANGPING_API_CONNECT_TIMEOUT:5000}
     read-timeout: ${KANGPING_API_READ_TIMEOUT:60000}

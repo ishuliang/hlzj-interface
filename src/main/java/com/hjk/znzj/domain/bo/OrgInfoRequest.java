@@ -24,6 +24,9 @@ public class OrgInfoRequest {
     @ApiModelProperty(value = "单位名称", required = true)
     private String orgName;
 
+    @ApiModelProperty(value = "单位简称")
+    private String orgShortName;
+
     @ApiModelProperty(value = "单位代码编号，如无单位编码默认取单位标识")
     private String orgCode;
 

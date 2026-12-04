@@ -1,0 +1,44 @@
+{
+  "code": 200,
+  "message": "操作成功",
+  "rsp": {
+    "pageNum": 1,
+    "hasMore": true,
+    "rows": [{
+      "unitDepartName": "国防司", "groupName": "男组", "patientCode": "P001",
+      "patientName": "测试人员", "age": "40", "gender": "1", "married": "1",
+      "idCard": "测试证件", "patientLevel": 1, "medicalHistory": "病史",
+      "registerUserId": "R001", "registerName": "登记员", "registerTime": "2026-12-04 09:00:00",
+      "physicalTypes": "physical:types:A", "phone": "测试手机号", "groupCode": "G001",
+      "isGroupExam": "1", "uniquePatientNumber": "U001", "status": "1", "cardType": "1",
+      "firstExamCode": "D001", "firstExamlTime": "2026-12-04 10:00:00",
+      "finalExamCode": "D002", "fianlExamTime": "2026-12-04 11:00:00",
+      "orgInfo": {"idOrg": 1001, "orgCode": "ORG001", "orgName": "测试单位", "orgShortName": "单位简称"},
+      "orgTaskInfo": {"taskId": "T001", "taskCode": "TC001", "taskName": "年度体检",
+        "taskYear": "2026", "taskStartDate": "2026-01-01", "taskEndDate": "2026-12-31"},
+      "conclusionAndSuggest": [{"conclusionName": "结论", "conclusionOrder": 1, "suggest": "建议", "type": "问题类型"}],
+      "deptInfos": [{
+        "deptItemCheckUrls": [{"deptCheckFileUrl": "/dept.pdf", "deptCheckFileType": "2", "deptCheckFileName": "科室报告"}],
+        "departType": "LIS", "deptCode": "DC001", "deptId": "D001", "deptName": "检验科",
+        "summary": "科室小结", "summaryTime": "2026-12-04 09:30:00", "state": "1",
+        "feeItemInfos": [{
+          "feeItemCode": "FC001", "feeItemId": "F001", "feeItemName": "血常规", "gender": "1",
+          "isState": "1", "sortNo": "1", "describe": "描述",
+          "examItemInfos": [{
+            "examItemId": "E001", "examItemName": "检查项", "examItemValue": "5", "unit": "单位",
+            "rangeMaxValue": "10", "rangeMinValue": "1", "rangeValue": "1-10", "danger": "2",
+            "examItemSummary": "检查项小结", "examItemView": "影像所见", "examItemNote": "备注",
+            "examItemLisTag": "↑", "examItemOperateId": 1001, "examItemOperateName": "操作员",
+            "examItemOperateTime": "2026-12-04 09:20:00", "examItemSevereLevelId": "S001",
+            "examItemSevereLevelName": "重症级别", "examItemSignId": 1002, "examItemSignName": "签名者",
+            "examItemSignPic": "/sign.png",
+            "examItemCheckUrls": [{"examCheckFileUrl": "/exam.pdf", "examCheckFileType": "2", "examCheckFileName": "检查报告"}]
+          }]
+        }]
+      }],
+      "healthGuidance": [{"diseaseName": "疾病", "diseaseOrder": 1, "guidance": "健康指导"}],
+      "healthQuestions": [{"questionnaireTypeId": 1, "questionnaireTypeName": "饮酒与吸烟情况",
+        "questionnaireTopicList": [{"questionnaireTopicId": 1, "questionnaireTopic": "您通常多久饮酒一次", "answer": "C.一周一次"}]}]
+    }]
+  }
+}

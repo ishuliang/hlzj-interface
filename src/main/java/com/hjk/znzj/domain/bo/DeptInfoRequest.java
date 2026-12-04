@@ -1,6 +1,5 @@
 package com.hjk.znzj.domain.bo;
 
-import com.alibaba.fastjson.annotation.JSONField;
 import com.hjk.znzj.util.Md5Exclude;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -89,7 +88,8 @@ public class DeptInfoRequest implements Serializable {
     @ApiModelProperty("小结医生编码")
     private String doctorCode;
 
-    @JSONField(name = "IsCheck")
+    @com.fasterxml.jackson.annotation.JsonProperty("IsCheck")
+    @com.fasterxml.jackson.annotation.JsonAlias("isCheck")
     @ApiModelProperty("仁济，弃检标志：2弃检")
     private String isCheck;
 
@@ -105,6 +105,9 @@ public class DeptInfoRequest implements Serializable {
     @NotEmpty
     @Valid
     private List<FeeItemInfoRequest> feeItemInfos;
+
+    @ApiModelProperty(value = "科室结果文件列表")
+    private List<DeptItemCheckUrl> deptItemCheckUrls;
 
 
 }

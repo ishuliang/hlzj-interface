@@ -1,7 +1,7 @@
 package com.hjk.znzj.client.kangping;
 
-import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.serializer.SerializerFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.hjk.znzj.config.kangping.KangpingApiProperties;
 import com.hjk.znzj.domain.bo.PatientCodeResponse;
 import com.hjk.znzj.domain.bo.QueryPatientCodeRequest;
@@ -44,25 +44,29 @@ import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.client.RestTemplate;
-import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.RestClientResponseException;
+import org.slf4j.MDC;
 
 @Component
+@lombok.extern.slf4j.Slf4j
 public class KangpingClient {
     private static final String QUERY_REPORT_NO_PATH = "/open/patient/exam/id";
     private final KangpingApiProperties properties;
     private final CloseableHttpClient httpClient;
     private final RestTemplate restTemplate;
+    private final ObjectMapper objectMapper;
     private final ObjectProvider<SecurityRegistry> securityRegistries;
     private final ObjectProvider<EnvelopeService> envelopeServices;
     private final ObjectProvider<OutboundTokenProvider> tokenProviders;
 
     public KangpingClient(KangpingApiProperties properties, ObjectProvider<SecurityRegistry> securityRegistries,
                           ObjectProvider<EnvelopeService> envelopeServices,
-                          ObjectProvider<OutboundTokenProvider> tokenProviders) throws Exception {
+                          ObjectProvider<OutboundTokenProvider> tokenProviders, ObjectMapper objectMapper) throws Exception {
         this.properties = properties;
         this.securityRegistries = securityRegistries;
         this.envelopeServices = envelopeServices;
         this.tokenProviders = tokenProviders;
+        this.objectMapper = objectMapper.copy().disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
         HttpClientBuilder builder = HttpClients.custom()
                 .setDefaultRequestConfig(RequestConfig.custom()
                         .setConnectTimeout(properties.getConnectTimeout())
@@ -94,10 +98,19 @@ public class KangpingClient {
         String baseUrl = properties.getUrl().replaceAll("/+$", "");
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(new MediaType("application", "json", StandardCharsets.UTF_8));
-        // 沿用原项目的空字符串序列化及 JSON 解析，兼容体软未声明 JSON Content-Type 的响应。
-        String body = JSON.toJSONString(request, SerializerFeature.WriteMapNullValue,
-                SerializerFeature.WriteNullStringAsEmpty);
-        byte[] requestBody = body.getBytes(StandardCharsets.UTF_8);
+        byte[] requestBody;
+        try {
+            requestBody = objectMapper.writeValueAsBytes(request);
+        } catch (IOException failure) {
+            throw new SecurityFailure(500, "KANGPING_REQUEST_INVALID", "体软请求 JSON 序列化失败");
+        }
+        String body = new String(requestBody, StandardCharsets.UTF_8);
+        String traceId = MDC.get("integrationTraceId");
+        if (traceId == null) {
+            traceId = java.util.UUID.randomUUID().toString();
+        }
+        log.info("traceId={} 接口={} 阶段=调用三方请求明文 请求地址={} 明文={}",
+                traceId, operation, baseUrl + path, body);
         DirectionPolicy policy = securityPolicy(operation, baseUrl);
         EnvelopeService envelopes = null;
         if (properties.isSm4Enabled()) {
@@ -106,6 +119,8 @@ public class KangpingClient {
                 throw new SecurityFailure(503, "KANGPING_SM4_NOT_CONFIGURED", "启用三方 SM4 必须配置并开启 api-security");
             }
             requestBody = envelopes.encrypt(policy, requestBody);
+            log.info("traceId={} 接口={} 阶段=调用三方请求密文 请求地址={} 密文={}",
+                    traceId, operation, baseUrl + path, new String(requestBody, StandardCharsets.UTF_8));
         }
         OutboundTokenProvider tokens = null;
         AccessToken access = null;
@@ -121,22 +136,32 @@ public class KangpingClient {
         try {
             response = restTemplate.exchange(baseUrl + path, HttpMethod.POST,
                     new HttpEntity<>(requestBody, headers), byte[].class);
-        } catch (HttpClientErrorException failure) {
-            if (failure.getStatusCode().value() == 401 && tokens != null) {
+        } catch (RestClientResponseException failure) {
+            log.warn("traceId={} 接口={} 阶段=三方接口返回错误 状态码={} 响应报文={}",
+                    traceId, operation, failure.getRawStatusCode(), failure.getResponseBodyAsString());
+            if (failure.getRawStatusCode() == 401 && tokens != null) {
                 // 对方提前吊销 Token 时丢弃缓存，下一次业务调用重新认证。
                 tokens.invalidate(policy, access);
                 throw new SecurityFailure(502, "DOWNSTREAM_AUTH_ERROR", "康平拒绝访问 Token，缓存已清除");
             }
             throw failure;
         }
+        log.info("traceId={} 接口={} 阶段={} 状态码={} 报文={}", traceId, operation,
+                envelopes != null ? "收到三方响应密文" : "收到三方响应明文",
+                response.getStatusCodeValue(), response.getBody() == null ? null
+                        : new String(response.getBody(), StandardCharsets.UTF_8));
         if (envelopes != null) {
             try {
                 if (response.getBody() == null) {
                     throw SecurityFailure.crypto();
                 }
                 byte[] plaintext = envelopes.decrypt(policy, response.getBody());
-                return JSON.parseObject(new String(plaintext, StandardCharsets.UTF_8), responseType.getType());
+                log.info("traceId={} 接口={} 阶段=三方响应解密完成 明文={}",
+                        traceId, operation, new String(plaintext, StandardCharsets.UTF_8));
+                return readResponse(new String(plaintext, StandardCharsets.UTF_8), responseType);
             } catch (SecurityFailure failure) {
+                log.warn("traceId={} 接口={} 阶段=三方响应解密失败 错误={}",
+                        traceId, operation, failure.body());
                 throw new SecurityFailure(502, "KANGPING_SM4_RESPONSE_INVALID", "三方响应解密或报文校验失败");
             }
         }
@@ -146,7 +171,15 @@ public class KangpingClient {
         MediaType contentType = response.getHeaders().getContentType();
         Charset charset = contentType != null && contentType.getCharset() != null
                 ? contentType.getCharset() : StandardCharsets.UTF_8;
-        return JSON.parseObject(new String(response.getBody(), charset), responseType.getType());
+        return readResponse(new String(response.getBody(), charset), responseType);
+    }
+
+    private <T> T readResponse(String json, ParameterizedTypeReference<T> responseType) {
+        try {
+            return objectMapper.readValue(json, objectMapper.getTypeFactory().constructType(responseType.getType()));
+        } catch (IOException failure) {
+            throw new SecurityFailure(502, "KANGPING_RESPONSE_INVALID", "体软响应 JSON 格式无效");
+        }
     }
 
     private DirectionPolicy securityPolicy(String operation, String baseUrl) {

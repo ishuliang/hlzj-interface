@@ -1,5 +1,10 @@
 server:
   port: 10004
+# 仅用于本地 Mock 联调；入站/出站共用 Token，四个方向共用 SM4 密钥。
+local-mock:
+  token: mock-token-012345678901234567890123456789
+  sm4-key: 59b2a6f77d796fcdad44882c19c452d1
+  base-url: http://127.0.0.1:10005
 # 开发联调文档：http://localhost:10004/doc.html；生产环境可设置 API_DOCS_ENABLED=false。
 api-docs:
   enabled: ${API_DOCS_ENABLED:true}

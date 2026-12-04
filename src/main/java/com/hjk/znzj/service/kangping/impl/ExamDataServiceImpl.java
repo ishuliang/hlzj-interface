@@ -46,6 +46,11 @@ public class ExamDataServiceImpl implements ExamDataService {
 
     @Override
     public PatientInfoDataResponse getPatientInfoRequestList(QueryPatientExamDataRequest request) {
+        return queryPatientExamResult(request).getRsp();
+    }
+
+    @Override
+    public ThirdApiResponse<PatientInfoDataResponse> queryPatientExamResult(QueryPatientExamDataRequest request) {
         PatientExamResultRequestParam param = new PatientExamResultRequestParam();
         param.setPageSize(request.getPageSize());
         param.setPageNum(request.getPageNum());
@@ -57,7 +62,7 @@ public class ExamDataServiceImpl implements ExamDataService {
         if (response == null || !Integer.valueOf(200).equals(response.getCode()) || response.getRsp() == null) {
             throw new SecurityFailure(502, "KANGPING_QUERY_FAILED", "查询体检人列表失败");
         }
-        return response.getRsp();
+        return response;
     }
 
     @Override

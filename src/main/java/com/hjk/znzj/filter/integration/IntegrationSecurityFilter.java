@@ -7,6 +7,9 @@ import com.hjk.znzj.service.crypto.EnvelopeService;
 import com.hjk.znzj.util.integration.BoundedBody;
 import com.hjk.znzj.util.integration.StrictJson;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.UUID;
+import org.slf4j.MDC;
 import javax.servlet.FilterChain;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -47,10 +50,20 @@ public final class IntegrationSecurityFilter extends OncePerRequestFilter {
             chain.doFilter(request, response);
             return;
         }
+        String previousTraceId = MDC.get("integrationTraceId");
+        MDC.put("integrationTraceId", UUID.randomUUID().toString());
         try {
             executeEncrypted(request, response, chain, binding);
         } catch (SecurityFailure failure) {
+            log.warn("traceId={} 接口={} 阶段=入站请求处理失败 内容类型={} 错误={}",
+                    MDC.get("integrationTraceId"), binding.getOperation(), request.getContentType(), failure.body());
             write(response, failure.getStatus(), StrictJson.write(failure.body()));
+        } finally {
+            if (previousTraceId == null) {
+                MDC.remove("integrationTraceId");
+            } else {
+                MDC.put("integrationTraceId", previousTraceId);
+            }
         }
     }
 
@@ -62,8 +75,12 @@ public final class IntegrationSecurityFilter extends OncePerRequestFilter {
         }
         DirectionPolicy policy = binding.getPolicy();
         byte[] encrypted = BoundedBody.read(request.getInputStream(), policy.maxEnvelopeBytes());
+        log.info("traceId={} 接口={} 阶段=收到入参密文 请求路径={} 报文={}",
+                MDC.get("integrationTraceId"), binding.getOperation(), request.getRequestURI(),
+                new String(encrypted, StandardCharsets.UTF_8));
         byte[] plaintext = envelopes.decrypt(policy, encrypted);
-        log.debug("module=crypto operation={} phase=requestDecrypted", binding.getOperation());
+        log.info("traceId={} 接口={} 阶段=入参解密完成 明文={}",
+                MDC.get("integrationTraceId"), binding.getOperation(), new String(plaintext, StandardCharsets.UTF_8));
         JsonResponse buffered = new JsonResponse(response, policy.getMaxPlaintextBytes());
         try {
             chain.doFilter(new JsonRequest(request, plaintext), buffered);
@@ -77,7 +94,7 @@ public final class IntegrationSecurityFilter extends OncePerRequestFilter {
                 }
                 cause = cause.getCause();
             }
-            log.warn("对接业务处理失败 partner={} operation={} exceptionType={}",
+            log.warn("对接业务处理失败 对接方={} 接口={} 异常类型={}",
                     policy.getPartner(), binding.getOperation(), failure.getClass().getSimpleName());
             buffered.resetBuffer();
             buffered.setStatus(500);
@@ -88,9 +105,14 @@ public final class IntegrationSecurityFilter extends OncePerRequestFilter {
         if (buffered.getContentType() == null || !buffered.getContentType().contains("json")) {
             throw SecurityFailure.unavailable();
         }
-        write(response, buffered.getStatus(), envelopes.encrypt(policy, body));
-        log.debug("module=crypto operation={} phase=responseEncrypted status={}",
-                binding.getOperation(), buffered.getStatus());
+        log.info("traceId={} 接口={} 阶段=接口最终响应明文 状态码={} 明文={}",
+                MDC.get("integrationTraceId"), binding.getOperation(), buffered.getStatus(),
+                new String(body, StandardCharsets.UTF_8));
+        byte[] responseEnvelope = envelopes.encrypt(policy, body);
+        log.info("traceId={} 接口={} 阶段=接口实际返回密文 状态码={} 密文={}",
+                MDC.get("integrationTraceId"), binding.getOperation(), buffered.getStatus(),
+                new String(responseEnvelope, StandardCharsets.UTF_8));
+        write(response, buffered.getStatus(), responseEnvelope);
     }
 
     private void write(HttpServletResponse response, int status, byte[] body) throws IOException {

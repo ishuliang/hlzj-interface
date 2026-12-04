@@ -11,7 +11,8 @@ import jcifs.smb.SmbFile;
 import jcifs.smb.SmbFileInputStream;
 import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.StrUtil;
-import com.alibaba.fastjson.JSON;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.google.common.collect.Lists;
 import com.hjk.znzj.domain.bo.*;
 import com.hjk.znzj.domain.dto.Operate;
@@ -46,6 +47,16 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 @Service("kangpingPatientExamDataEntry")
 @ConditionalOnProperty(name = "kangping.data-entry.enabled", havingValue = "true")
 public class PatientExamDataEntry {
+    @Resource
+    private ObjectMapper objectMapper;
+
+    private String toJson(Object value) {
+        try {
+            return objectMapper.writeValueAsString(value);
+        } catch (JsonProcessingException failure) {
+            throw new IllegalStateException("体检数据 JSON 序列化失败", failure);
+        }
+    }
     @Resource
     private VocapatientconclusionMapper vocapatientconclusionMapper;
     @Resource
@@ -143,7 +154,7 @@ public class PatientExamDataEntry {
             log.info("体检编号[{}]正在重跑或已在重跑队列，跳过同步", oldVocaPatient.getPatientCode());
             return;
         }
-        String md5 = MD5Util.getMD5(JSON.toJSONString(patientInfoRequest.getDeptInfos()));
+        String md5 = MD5Util.getMD5(toJson(patientInfoRequest.getDeptInfos()));
         patientInfoRequest.setThirdReportMd5(md5);
         if (oldVocaPatient != null && !needReImport(oldVocaPatient, patientInfoRequest)){
             // 分科数据不需要修改：综述为空时补生成一次
@@ -158,7 +169,6 @@ public class PatientExamDataEntry {
         setPatientInfo(patientInfoRequest, examinationFormImportBO);
         examinationFormImportBO.setThirdReportMd5(md5);
 
-        // log.info("体检报告对象：" + JSON.toJSONString(examinationFormImportBO));
         VocaPatient vocapatient = null;
         try {
             vocapatient = importPatientResult(examinationFormImportBO);
@@ -294,7 +304,7 @@ public class PatientExamDataEntry {
         log.info("身份信息入录耗时：{}秒", (end - start) / 1000);
         // 科室、检查项入录
         Set<Integer> departIds = saveDepart(vocapatient.getIdPatient(), examinationFormImportBO);
-        log.info("成功录入科室ID集合：" + JSON.toJSONString(departIds));
+        log.info("成功录入科室ID集合：{}", toJson(departIds));
         // 更新体检人报告状态
         VocaPatient newVocapatient = new VocaPatient();
         newVocapatient.setIdPatient(vocapatient.getIdPatient());
@@ -511,7 +521,7 @@ public class PatientExamDataEntry {
         vocapatient.setHospitalCode(examinationFormImportBO.getHospitalCode());
         int insert = vocapatientMapper.insertWithId(vocapatient);
         if (insert <= 0) {
-            throw new RuntimeException("身份信息入录失败：" + JSON.toJSONString(vocapatient));
+            throw new RuntimeException("身份信息入录失败：" + toJson(vocapatient));
         }
 
         vocaPatientExtend.setIdPatient(vocapatient.getIdPatient());
@@ -522,7 +532,7 @@ public class PatientExamDataEntry {
         vocaPatientExtend.setPhysicalTypeName(examinationFormImportBO.getPhysicalTypesName());
         int insertExtend = vocaPatientExtendMapper.insertSelective(vocaPatientExtend);
         if (insertExtend <= 0) {
-            throw new RuntimeException("身份扩展信息入录失败：" + JSON.toJSONString(vocaPatientExtend));
+            throw new RuntimeException("身份扩展信息入录失败：" + toJson(vocaPatientExtend));
         }
         return vocapatient;
     }
@@ -616,7 +626,7 @@ public class PatientExamDataEntry {
                     List<ExaminationFormFeeItemImportBO> examinationFormFeeItemImportBOList = examinationFormDepartImportBO.getExaminationFormFeeItemImportBOList();
                     saveFeeItem(idPatient,dictdepart.getIdDepart(), examinationFormFeeItemImportBOList, examinationFormDepartImportBO);
                 }catch (Exception e) {
-                    log.error("科室录入异常：{}", JSON.toJSONString(e));
+                    log.error("科室录入异常", e);
                 } finally {
                     countDownLatch.countDown();
                 }

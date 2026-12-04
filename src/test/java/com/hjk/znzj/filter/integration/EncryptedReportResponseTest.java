@@ -28,7 +28,7 @@ public class EncryptedReportResponseTest {
         IntegrationSecurityProperties config = new IntegrationSecurityProperties();
         config.setEnvironment("test");
         IntegrationSecurityProperties.Partner partner = new IntegrationSecurityProperties.Partner();
-        partner.setOperations(Collections.singletonList("mainExam.queryReportNo"));
+        partner.setOperations(java.util.Arrays.asList("mainExam.queryReportNo", "mainExam.queryPatientExamResult"));
         partner.getOutbound().setBaseUrl("http://localhost");
         for (IntegrationSecurityProperties.Direction direction : new IntegrationSecurityProperties.Direction[] {
                 partner.getInbound(), partner.getOutbound() }) {
@@ -50,7 +50,7 @@ public class EncryptedReportResponseTest {
         bindings.afterSingletonsInstantiated();
         MockMvc mvc = MockMvcBuilders.webAppContextSetup(context)
                 .addFilters(new IntegrationSecurityFilter(mappings, bindings, envelopes)).build();
-        byte[] request = envelopes.encrypt(registry.policy("mainExam", false), "{}".getBytes("UTF-8"));
+        byte[] request = envelopes.encryptMockRequest(registry.policy("mainExam", true), "{}".getBytes("UTF-8"));
         byte[] response = mvc.perform(post("/kangping/test/queryReportNo")
                 .contentType(MediaType.APPLICATION_JSON).content(request))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.ciphertext").exists())

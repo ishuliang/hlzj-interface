@@ -89,6 +89,12 @@ public class PatientInfoRequest implements Serializable {
     @ApiModelProperty(value = "部门")
     private String department;
 
+    @ApiModelProperty(value = "单位部门名称")
+    private String unitDepartName;
+
+    @ApiModelProperty(value = "是否团检")
+    private String isGroupExam;
+
     @ApiModelProperty(value = "民族")
     private String nation;
 
@@ -119,7 +125,6 @@ public class PatientInfoRequest implements Serializable {
 
     /** 仅由体软查询转换设置，避免其他导入入口的缺省字段清空已有资料。 */
     @com.fasterxml.jackson.annotation.JsonIgnore
-    @com.alibaba.fastjson.annotation.JSONField(deserialize = false)
     private Boolean patientDisplayInfoFromWj;
 
     /** 区分源扩展记录不存在和记录存在但体检类型为空。 */
@@ -139,6 +144,9 @@ public class PatientInfoRequest implements Serializable {
 
     @ApiModelProperty(value = "单位信息")
     private OrgInfoRequest orgInfo;
+
+    @ApiModelProperty(value = "单位体检任务信息")
+    private OrgTaskInfoRequest orgTaskInfo;
 
     @ApiModelProperty(value = "分科数据", required = true)
     private List<DeptInfoRequest> deptInfos;
@@ -191,6 +199,7 @@ public class PatientInfoRequest implements Serializable {
     /**
      * 初检时间
      */
+    @com.fasterxml.jackson.annotation.JsonAlias("firstExamlTime")
     private String firstExamTime;
 
     /**
@@ -257,7 +266,7 @@ public class PatientInfoRequest implements Serializable {
     private Integer subjectDataUpdateFlag;
 
     // 分组名称
-    private String  GroupName;
+    private String groupName;
 
     // 1=未初审 2=已初审
     private String  initialReviewStatus;

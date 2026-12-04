@@ -22,19 +22,39 @@ public class MockCryptoServiceImpl implements MockCryptoService {
     }
 
     @Override
-    public JsonNode encryptResponse(JsonNode result) {
-        SecurityRegistry registry = registries.getIfAvailable();
-        EnvelopeService envelopeService = envelopes.getIfAvailable();
-        if (registry == null || envelopeService == null) {
-            throw new SecurityFailure(503, "MOCK_CRYPTO_UNAVAILABLE", "请先开启并配置 api-security 三方出站加密");
-        }
-        DirectionPolicy policy;
-        try {
-            policy = registry.policy("thirdParty", false);
-        } catch (IllegalArgumentException missingPartner) {
-            throw new SecurityFailure(503, "MOCK_CRYPTO_UNAVAILABLE", "未配置 thirdParty 三方出站加密策略");
-        }
-        // 直接返回完整信封，不添加业务包装，也不提前解密消耗防重放记录。
-        return StrictJson.read(envelopeService.encryptMockResponse(policy, StrictJson.write(result)));
+    public JsonNode encrypt(String partner, String direction, JsonNode body) {
+        boolean request = isRequest(direction);
+        DirectionPolicy policy = policy(partner, request);
+        EnvelopeService service = envelopeService();
+        byte[] plaintext = StrictJson.write(body);
+        return StrictJson.read(request ? service.encryptMockRequest(policy, plaintext)
+                : service.encryptMockResponse(policy, plaintext));
     }
+
+    private boolean isRequest(String direction) {
+        if (!"request".equals(direction) && !"response".equals(direction)) {
+            throw new SecurityFailure(400, "MOCK_CRYPTO_DIRECTION", "direction 只能为 request 或 response");
+        }
+        return "request".equals(direction);
+    }
+
+    private EnvelopeService envelopeService() {
+        EnvelopeService service = envelopes.getIfAvailable();
+        if (service == null) {
+            throw new SecurityFailure(503, "MOCK_CRYPTO_UNAVAILABLE", "请先开启并配置 api-security");
+        }
+        return service;
+    }
+
+    private DirectionPolicy policy(String partner, boolean inbound) {
+        SecurityRegistry registry = registries.getIfAvailable();
+        if (registry == null) {
+            throw new SecurityFailure(503, "MOCK_CRYPTO_UNAVAILABLE", "请先开启并配置 api-security");
+        }
+        if (!registry.snapshot().getPartners().containsKey(partner)) {
+            throw new SecurityFailure(400, "MOCK_CRYPTO_PARTNER", "未配置指定对接方");
+        }
+        return registry.policy(partner, inbound);
+    }
+
 }

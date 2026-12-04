@@ -64,6 +64,33 @@ public final class EnvelopeService {
         return encryptAt(policy, plaintext, nonce, Long.toString(clock.millis()), false);
     }
 
+    /** 模拟对方发来的请求，使用入站密钥和 request AAD。 */
+    public byte[] encryptMockRequest(DirectionPolicy policy, byte[] plaintext) {
+        requireMockPolicy(policy);
+        if (!policy.isInbound()) {
+            throw new SecurityFailure(400, "MOCK_CRYPTO_DIRECTION", "生成请求信封需要入站策略");
+        }
+        if (plaintext.length > policy.getMaxPlaintextBytes()) {
+            throw SecurityFailure.tooLarge();
+        }
+        StrictJson.read(plaintext);
+        byte[] nonce = new byte[12];
+        random.nextBytes(nonce);
+        return encryptAt(policy, plaintext, nonce, Long.toString(clock.millis()), false);
+    }
+
+    /** 调试解密不消耗业务防重放记录，也不检查时间窗；仍完整校验认证标签。 */
+    public byte[] decryptMock(DirectionPolicy policy, byte[] envelope) {
+        requireMockPolicy(policy);
+        return decrypt(policy, envelope, false);
+    }
+
+    private void requireMockPolicy(DirectionPolicy policy) {
+        if (!policy.isCryptoEnabled() || !policy.isRandomNonce()) {
+            throw new SecurityFailure(503, "MOCK_CRYPTO_UNAVAILABLE", "Mock 加解密需要启用随机 nonce 加密模式");
+        }
+    }
+
     private byte[] encryptAt(DirectionPolicy policy, byte[] plaintext, byte[] nonce, String timestamp,
                              boolean localEncryptionDirection) {
         byte[] encrypted = cipher.transform(true, policy.getKey(), nonce,
@@ -79,6 +106,10 @@ public final class EnvelopeService {
     }
 
     public byte[] decrypt(DirectionPolicy policy, byte[] envelope) {
+        return decrypt(policy, envelope, true);
+    }
+
+    private byte[] decrypt(DirectionPolicy policy, byte[] envelope, boolean validateState) {
         if (envelope.length > policy.maxEnvelopeBytes()) {
             throw SecurityFailure.tooLarge();
         }
@@ -100,11 +131,11 @@ public final class EnvelopeService {
         byte[] input = ByteBuffer.allocate(ciphertext.length + tag.length).put(ciphertext).put(tag).array();
         byte[] plaintext = cipher.transform(false, policy.getKey(), nonce, aad(policy, timestamp, false), input);
         long now = clock.millis();
-        if (policy.isTimestampValidationEnabled()
+        if (validateState && policy.isTimestampValidationEnabled()
                 && Math.abs(now - Long.parseLong(timestamp)) > policy.getClockSkewMillis()) {
             throw new SecurityFailure(400, "REQUEST_EXPIRED", "请求已超出有效时间窗");
         }
-        if (policy.isReplayProtectionEnabled() && !state.acceptNonce(policy, nonce, now)) {
+        if (validateState && policy.isReplayProtectionEnabled() && !state.acceptNonce(policy, nonce, now)) {
             throw new SecurityFailure(409, "REPLAY_DETECTED", "请求已被处理");
         }
         StrictJson.read(plaintext);
