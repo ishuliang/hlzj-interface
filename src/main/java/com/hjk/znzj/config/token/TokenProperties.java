@@ -34,6 +34,8 @@ public class TokenProperties {
     @Getter @Setter
     public static class Token {
         private boolean enabled;
+        /** 非空时直接使用固定 Bearer Token，不调用 Token 接口。 */
+        private String fixedToken;
         private String endpointUrl;
         private String clientId;
         private String clientSecret;

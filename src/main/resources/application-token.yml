@@ -3,7 +3,7 @@ api-token:
   # 引入 token Profile 后默认启用，可通过环境变量关闭。
   enabled: ${API_TOKEN_ENABLED:true}
   # 仅测试环境开启；固定 Token 仍使用所属账户的 permissions，禁用账户后立即拒绝。
-  test-tokens-enabled: ${API_TEST_TOKENS_ENABLED:false}
+  test-tokens-enabled: ${API_TEST_TOKENS_ENABLED:true}
   token-service:
     # 是否通过接口签发永久 JWT；正式环境保持关闭。
     never-expire: ${API_TOKEN_NEVER_EXPIRE:false}
@@ -31,6 +31,8 @@ api-token:
       refresh-before-expiry-seconds: 60
     thirdParty:
       enabled: ${THIRD_PARTY_OUTBOUND_TOKEN_ENABLED:true}
+      # 非空时优先使用固定 Token（只填 Token 值，不带 Bearer），不调用获取接口或自动刷新；留空沿用动态获取。
+      fixed-token: ${THIRD_PARTY_OUTBOUND_FIXED_TOKEN:}
       # 康平 Token 接口同本方协议，默认使用当前三方主机上的同名接口；可独立覆盖完整 URL。
       endpoint-url: ${THIRD_PARTY_TOKEN_URL:${kangping.api.url}/api/auth/token}
       # 按当前“双方参数一致”的约定沿用本方 tr 账号，三方不同可分别覆盖。

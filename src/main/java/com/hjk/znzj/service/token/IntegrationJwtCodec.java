@@ -60,7 +60,7 @@ public final class IntegrationJwtCodec implements JwtDecoder {
             validateClientSecret(SecretValues.require(client.getClientSecret()), signingSecret, null);
         }
         for (TokenProperties.Token outbound : registry.snapshot().getOutbound().values()) {
-            if (outbound.isEnabled()) {
+            if (outbound.isEnabled() && !org.springframework.util.StringUtils.hasText(outbound.getFixedToken())) {
                 validateClientSecret(SecretValues.require(outbound.getClientSecret()), signingSecret, null);
             }
         }
@@ -77,7 +77,9 @@ public final class IntegrationJwtCodec implements JwtDecoder {
                 for (TokenProperties.IssuedClient client : registry.snapshot().getClients()) {
                     validateClientSecret(SecretValues.require(client.getClientSecret()), signingSecret, cryptoSecret);
                 }
-                if (direction == partner.getOutbound() && registry.snapshot().getOutbound().getOrDefault(partnerName, new TokenProperties.Token()).isEnabled()) {
+                TokenProperties.Token outbound = registry.snapshot().getOutbound().getOrDefault(partnerName, new TokenProperties.Token());
+                if (direction == partner.getOutbound() && outbound.isEnabled()
+                        && !org.springframework.util.StringUtils.hasText(outbound.getFixedToken())) {
                     validateClientSecret(SecretValues.require(registry.snapshot().getOutbound().get(partnerName).getClientSecret()), signingSecret, cryptoSecret);
                 }
             }

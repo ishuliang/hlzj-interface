@@ -42,6 +42,13 @@ public class TokenConfigurationTest {
     }
 
     @Test
+    public void outboundFixedTokenDoesNotRequireClientSecret() {
+        runner.withPropertyValues("api-token.outbound.thirdParty.enabled=true",
+                "api-token.outbound.thirdParty.fixed-token=fixed-token")
+                .run(context -> assertThat(context).hasNotFailed().hasSingleBean(IntegrationJwtCodec.class));
+    }
+
+    @Test
     public void tokenWorksWithoutCryptoRegistry() {
         runner.run(context -> {
             assertThat(context).hasNotFailed().hasSingleBean(TokenRegistry.class)

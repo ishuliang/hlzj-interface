@@ -34,6 +34,10 @@ public final class OutboundTokenProvider {
 
     /** 使用调用方的 HTTP 传输配置，缓存仍按对接方、地址和凭据共享。 */
     public AccessToken get(DirectionPolicy policy, PartnerTransport tokenTransport) {
+        String fixedToken = policy.getTokenSettings().getFixedToken();
+        if (org.springframework.util.StringUtils.hasText(fixedToken)) {
+            return new AccessToken(fixedToken, "Bearer", AccessToken.NEVER_EXPIRES_AT_MILLIS);
+        }
         Slot slot = cache.computeIfAbsent(identity(policy), ignored -> new Slot());
         synchronized (slot) {
             long now = clock.millis();
@@ -55,6 +59,9 @@ public final class OutboundTokenProvider {
     }
 
     public void invalidate(DirectionPolicy policy, AccessToken rejected) {
+        if (org.springframework.util.StringUtils.hasText(policy.getTokenSettings().getFixedToken())) {
+            return;
+        }
         Slot slot = cache.get(identity(policy));
         if (slot != null) {
             synchronized (slot) {

@@ -36,9 +36,14 @@ public final class SecurityRegistry {
         policies.put(name + ":inbound", inbound);
         policies.put(name + ":outbound", outbound);
         if (outbound.isTokenEnabled()) {
-            validateHttpUrl(outbound.getTokenSettings().getEndpointUrl());
-            SecurityChecks.require(outbound.getTokenSettings().getClientId() != null, "出站客户端账号未配置");
-            SecretValues.require(outbound.getTokenSettings().getClientSecret());
+            if (org.springframework.util.StringUtils.hasText(outbound.getTokenSettings().getFixedToken())) {
+                new com.hjk.znzj.model.token.AccessToken(outbound.getTokenSettings().getFixedToken(),
+                        "Bearer", com.hjk.znzj.model.token.AccessToken.NEVER_EXPIRES_AT_MILLIS);
+            } else {
+                validateHttpUrl(outbound.getTokenSettings().getEndpointUrl());
+                SecurityChecks.require(outbound.getTokenSettings().getClientId() != null, "出站客户端账号未配置");
+                SecretValues.require(outbound.getTokenSettings().getClientSecret());
+            }
         }
         if (outbound.isCryptoEnabled() || outbound.isTokenEnabled()) {
             validateHttpUrl(outbound.getSettings().getBaseUrl());
