@@ -2,19 +2,23 @@
 api-token:
   # 引入 token Profile 后默认启用，可通过环境变量关闭。
   enabled: ${API_TOKEN_ENABLED:true}
+  # 仅测试环境开启；固定 Token 仍使用所属账户的 permissions，禁用账户后立即拒绝。
+  test-tokens-enabled: ${API_TEST_TOKENS_ENABLED:false}
   token-service:
-    # 当前调试开启：新获取的 Token 永久有效；关闭后恢复按有效期签发/校验。
-    never-expire: ${API_TOKEN_NEVER_EXPIRE:true}
+    # 是否通过接口签发永久 JWT；正式环境保持关闭。
+    never-expire: ${API_TOKEN_NEVER_EXPIRE:false}
     # JWT 签名及验签密钥，UTF-8 编码后至少 32 字节；不得与客户端或 SM4 密钥复用。
     signing-key: WH281oA1TnJZwZUSGd6lH2BjuLFS5XIZ
     # Token 有效期，单位：秒，允许范围 1～86400。
     default-expires-in-seconds: 6000
   clients:
     - client-id: hl_zj
+      test-token: ${HL_TEST_TOKEN:}
       client-secret: "1zM655IN"
       permissions: [hl]
       enabled: true
     - client-id: sjt_tr
+      test-token: ${TR_TEST_TOKEN:}
       client-secret: "tXVkxKuK"
       permissions: [tr]
   # 本服务调用其他系统时，向对方申请 Token

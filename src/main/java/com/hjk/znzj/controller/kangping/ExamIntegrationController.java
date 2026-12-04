@@ -18,21 +18,24 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-@RestController("kangpingTestController")
+/** 主检与体软之间的体检业务入口；保留历史 URL 兼容现有调用方。 */
+@RestController("examIntegrationController")
 @RequestMapping("/kangping/test")
 @Tag(name = "康平体检接口")
-public class TestController {
+public class ExamIntegrationController {
     private final ExamDataService examDataService;
     private final MockCryptoService mockCryptoService;
 
-    public TestController(ExamDataService examDataService, MockCryptoService mockCryptoService) {
+    public ExamIntegrationController(ExamDataService examDataService, MockCryptoService mockCryptoService) {
         this.examDataService = examDataService;
         this.mockCryptoService = mockCryptoService;
     }
 
-    @Operation(summary = "查询体检报告编号", description = "需要 tr 权限")
+    @Operation(summary = "查询体检报告编号", description = "主检调用，需要 hl 权限；启用主检入站加密时，请求和响应均使用 SM4-GCM 信封")
+    @com.hjk.znzj.annotation.integration.IntegrationInbound(partner = "mainExam", operation = "mainExam.queryReportNo")
+    @com.hjk.znzj.annotation.crypto.Sm4Envelope
     @PostMapping("/queryReportNo")
-    @PreAuthorize("hasAuthority('tr')")
+    @PreAuthorize("hasAuthority('hl')")
     public List<PatientCodeResponse> queryReportNo(@RequestBody QueryPatientCodeRequest request) {
         return examDataService.queryReportNo(request);
     }
@@ -40,7 +43,7 @@ public class TestController {
     @Operation(summary = "拉取并录入体检数据", description = "需要 tr 权限；按指定分页拉取并录入主检库，沿用原接口的空响应")
     @PostMapping("/dataEntry")
     @PreAuthorize("hasAuthority('tr')")
-    public void dataEntryWitParam(@RequestBody QueryPatientExamDataRequest queryPatientCodeRequest) {
+    public void importExamData(@RequestBody QueryPatientExamDataRequest queryPatientCodeRequest) {
         examDataService.dataEntry(queryPatientCodeRequest);
     }
 

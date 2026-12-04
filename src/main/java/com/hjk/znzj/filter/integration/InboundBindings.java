@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
+@lombok.extern.slf4j.Slf4j
 public final class InboundBindings implements SmartInitializingSingleton {
     private final SecurityRegistry registry;
     private final RequestMappingHandlerMapping mappings;
@@ -45,6 +46,8 @@ public final class InboundBindings implements SmartInitializingSingleton {
             Binding binding = resolve(handler, route);
             if (binding != null) {
                 bindings.put(handler, binding);
+                log.info("module=crypto handler={} partner={} operation={} encrypted={}",
+                        name, binding.getPolicy().getPartner(), binding.getOperation(), binding.isCrypto());
             }
         });
         SecurityChecks.require(found.containsAll(configured.keySet()), "本地绑定的控制器方法不存在或未启用");

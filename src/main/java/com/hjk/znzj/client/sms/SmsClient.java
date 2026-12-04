@@ -74,7 +74,7 @@ public class SmsClient {
                 new BasicNameValuePair("sendTime", emptyIfNull(input.getSendTime())),
                 new BasicNameValuePair("extno", emptyIfNull(input.getExtno()))), StandardCharsets.UTF_8));
 
-        logPostmanCurl(request, input);
+        log.info("module=sms operation=send phase=request recipientCount={}", input.getMobile() == null ? 0 : input.getMobile().split(",").length);
         try (CloseableHttpResponse response = httpClient.execute(request)) {
             int status = response.getStatusLine().getStatusCode();
             if (status < 200 || status >= 300) {
@@ -89,27 +89,6 @@ public class SmsClient {
             log.error("与短信平台通信失败", failure);
             throw new HjkException(502, "SMS_UPSTREAM_IO_ERROR", "与短信平台通信失败，无法确认是否受理", failure);
         }
-    }
-
-    private void logPostmanCurl(HttpPost request, SendSmsRequest input) {
-        if (true) {
-            try {
-                log.info("curl --request POST '{}' --header 'Accept: application/json' --header 'Content-Type: {}' --data-raw '{}'",
-                        request.getURI().toASCIIString(), request.getEntity().getContentType().getValue(),
-                        EntityUtils.toString(request.getEntity(), StandardCharsets.UTF_8));
-            } catch (IOException failure) {
-                log.warn("无法生成短信请求 cURL，异常类型={}", failure.getClass().getSimpleName());
-            }
-            return;
-        }
-        String visibleFields = URLEncodedUtils.format(Arrays.asList(
-                new BasicNameValuePair("userid", emptyIfNull(properties.getUserid())),
-                new BasicNameValuePair("sendTime", emptyIfNull(input.getSendTime())),
-                new BasicNameValuePair("extno", emptyIfNull(input.getExtno()))), StandardCharsets.UTF_8);
-        log.info("curl --request POST '{}' --header 'Accept: application/json' --header 'Content-Type: {}' "
-                        + "--data-raw 'action=send&{}&account={{SMS_ACCOUNT}}"
-                        + "&password={{SMS_PASSWORD_MD5}}&mobile={{SMS_MOBILE}}&content={{SMS_CONTENT}}'",
-                request.getURI().toASCIIString(), request.getEntity().getContentType().getValue(), visibleFields);
     }
 
     private SendSmsResponse readResponse(HttpEntity entity) throws IOException {

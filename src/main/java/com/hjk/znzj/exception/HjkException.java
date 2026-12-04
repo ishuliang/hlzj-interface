@@ -6,6 +6,19 @@ import lombok.Getter;
 @Getter
 public class HjkException extends RuntimeException {
 
+    private int status = 500;
+    private String code = "HJK_ERROR";
+
+    public HjkException(int status, String code, String message) {
+        this(status, code, message, null);
+    }
+
+    public HjkException(int status, String code, String message, Throwable cause) {
+        super(message, cause);
+        this.status = status;
+        this.code = code;
+    }
+
     public HjkException(String message) {
         this( message,null);
     }

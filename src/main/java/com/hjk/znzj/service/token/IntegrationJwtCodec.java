@@ -33,11 +33,13 @@ public final class IntegrationJwtCodec implements JwtDecoder {
     private final TokenProperties.TokenService settings;
     private final byte[] signingKey;
     private final Clock clock;
+    private final TokenRegistry registry;
     private final JwtTimestampValidator timestamps;
 
     public IntegrationJwtCodec(TokenRegistry registry, IntegrationSecurityProperties crypto, Clock clock) {
         settings = registry.snapshot().getTokenService();
         this.clock = clock;
+        this.registry = registry;
         SecurityChecks.require(registry.clients().values().stream().anyMatch(RegisteredClient::isEnabled),
                 "全局鉴权开启时必须登记至少一个启用的客户端");
         String signingSecret = SecretValues.require(settings.getSigningKey());
@@ -61,6 +63,9 @@ public final class IntegrationJwtCodec implements JwtDecoder {
             if (outbound.isEnabled()) {
                 validateClientSecret(SecretValues.require(outbound.getClientSecret()), signingSecret, null);
             }
+        }
+        if (!crypto.isEnabled()) {
+            return;
         }
         for (String partnerName : crypto.getPartners().keySet()) {
             IntegrationSecurityProperties.Partner partner = crypto.getPartners().get(partnerName);
@@ -106,6 +111,13 @@ public final class IntegrationJwtCodec implements JwtDecoder {
 
     @Override
     public Jwt decode(String token) throws JwtException {
+        String testClient = registry.testTokenClient(token);
+        if (testClient != null) {
+            // 后续仍由 RegisteredClientJwtConverter 校验账户状态并加载权限。
+            return new Jwt(token, null, null,
+                    java.util.Collections.singletonMap("alg", "test-token"),
+                    java.util.Collections.singletonMap("sub", testClient));
+        }
         try {
             SignedJWT signed = SignedJWT.parse(token);
             if (!JWSAlgorithm.HS256.equals(signed.getHeader().getAlgorithm()) || !signed.verify(new MACVerifier(signingKey))) {

@@ -17,6 +17,31 @@ public class TokenConfigurationTest {
                     "api-token.clients[0].client-secret=test-secret");
 
     @Test
+    public void fixedTestTokenUsesAccountPermissions() {
+        String token = "test-token-012345678901234567890123456789";
+        runner.withPropertyValues("api-token.test-tokens-enabled=true",
+                "api-token.clients[0].test-token=" + token,
+                "api-token.clients[0].permissions[0]=hl").run(context -> {
+            IntegrationJwtCodec codec = context.getBean(IntegrationJwtCodec.class);
+            org.springframework.security.oauth2.jwt.Jwt jwt = codec.decode(token);
+            assertThat(jwt.getExpiresAt()).isNull();
+            assertThat(new com.hjk.znzj.service.token.RegisteredClientJwtConverter(
+                    context.getBean(TokenRegistry.class)).convert(jwt).getAuthorities())
+                    .extracting("authority").containsExactly("hl");
+        });
+    }
+
+    @Test
+    public void fixedTestTokenIsRejectedByDefault() {
+        String token = "test-token-012345678901234567890123456789";
+        runner.withPropertyValues("api-token.clients[0].test-token=" + token).run(context -> {
+            org.assertj.core.api.Assertions.assertThatThrownBy(() ->
+                    context.getBean(IntegrationJwtCodec.class).decode(token))
+                    .isInstanceOf(org.springframework.security.oauth2.jwt.JwtException.class);
+        });
+    }
+
+    @Test
     public void tokenWorksWithoutCryptoRegistry() {
         runner.run(context -> {
             assertThat(context).hasNotFailed().hasSingleBean(TokenRegistry.class)

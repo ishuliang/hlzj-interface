@@ -4,7 +4,7 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.hjk.znzj.config.kangping.KangpingApiProperties;
 import com.hjk.znzj.domain.bo.PatientCodeResponse;
-import com.hjk.znzj.domain.bo.kangping.QueryReportNoRequestParam;
+import com.hjk.znzj.domain.bo.QueryPatientCodeRequest;
 import com.hjk.znzj.domain.bo.ThirdApiResponse;
 import com.hjk.znzj.domain.bo.PatientInfoDataResponse;
 import com.hjk.znzj.domain.bo.kangping.PatientExamResultRequestParam;
@@ -77,7 +77,7 @@ public class KangpingClient {
         this.restTemplate = new RestTemplate(new HttpComponentsClientHttpRequestFactory(httpClient));
     }
 
-    public ThirdApiResponse<List<PatientCodeResponse>> queryReportNo(QueryReportNoRequestParam request) {
+    public ThirdApiResponse<List<PatientCodeResponse>> queryReportNo(QueryPatientCodeRequest request) {
         return post("thirdParty.queryReportNo", QUERY_REPORT_NO_PATH, request,
                 new ParameterizedTypeReference<ThirdApiResponse<List<PatientCodeResponse>>>() { });
     }

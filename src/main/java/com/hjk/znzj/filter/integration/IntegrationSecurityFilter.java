@@ -63,6 +63,7 @@ public final class IntegrationSecurityFilter extends OncePerRequestFilter {
         DirectionPolicy policy = binding.getPolicy();
         byte[] encrypted = BoundedBody.read(request.getInputStream(), policy.maxEnvelopeBytes());
         byte[] plaintext = envelopes.decrypt(policy, encrypted);
+        log.debug("module=crypto operation={} phase=requestDecrypted", binding.getOperation());
         JsonResponse buffered = new JsonResponse(response, policy.getMaxPlaintextBytes());
         try {
             chain.doFilter(new JsonRequest(request, plaintext), buffered);
@@ -88,6 +89,8 @@ public final class IntegrationSecurityFilter extends OncePerRequestFilter {
             throw SecurityFailure.unavailable();
         }
         write(response, buffered.getStatus(), envelopes.encrypt(policy, body));
+        log.debug("module=crypto operation={} phase=responseEncrypted status={}",
+                binding.getOperation(), buffered.getStatus());
     }
 
     private void write(HttpServletResponse response, int status, byte[] body) throws IOException {

@@ -1,4 +1,4 @@
-package com.hjk.znzj.controller.sms;
+package com.hjk.znzj.controller.hjk;
 
 import com.hjk.znzj.client.sms.SmsClient;
 import com.hjk.znzj.common.Constants;

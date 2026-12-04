@@ -8,7 +8,7 @@ kangping:
   api:
     # 跟随统一出站开关；启用后请求与响应均使用现有 SM4-GCM 信封协议。
     # 统一加密配置已默认开启，环境 dev，密钥在 application-api-security.yml 中配置。
-    # 可通过 THIRD_PARTY_OUTBOUND_SM4_KEY_HEX、API_SECURITY_ENVIRONMENT 覆盖。
+    # 加密密钥和环境直接在 application-api-security.yml 中修改。
     # 出站 nonce 使用安全随机数，不记录计数器，无需初始化安全状态表。
     # 当前关闭响应防重放与时间检查，可重复使用 Mock 密文；业务入库仍需 tr 数据库和 Redis。
     sm4-enabled: true

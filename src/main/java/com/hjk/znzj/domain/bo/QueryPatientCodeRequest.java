@@ -1,10 +1,9 @@
 package com.hjk.znzj.domain.bo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import java.util.List;
 import lombok.Data;
 
-/** 保留原查询接口入参；报告编号查询使用 startTime、endTime 和 state。 */
+/** 保留原查询接口入参；报告编号查询直接使用本对象作为三方接口入参。 */
 @Data
 public class QueryPatientCodeRequest {
     @Schema(description = "开始分科完成时间")

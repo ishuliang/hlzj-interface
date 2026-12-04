@@ -1,4 +1,4 @@
-package com.hjk.znzj.controller.sms;
+package com.hjk.znzj.controller.hjk;
 
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
@@ -37,7 +37,7 @@ public class OpenSmsControllerTest {
     }
 
     @Test
-    public void logsFullBodyAndEachDeliveryResult() throws Exception {
+    public void logsMaskedDeliveryResults() throws Exception {
         String body = "<?xml version=\"1.0\" encoding=\"utf-8\"?><returnsms>"
                 + "<statusbox><mobile>15023239810</mobile><taskid>1212</taskid>-------------"
                 + "<status>10</status><receivetime>2018-02-02 22:12:11</receivetime>"
@@ -50,14 +50,15 @@ public class OpenSmsControllerTest {
                 .andExpect(status().isOk()).andExpect(content().string("1"))
                 .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_PLAIN));
 
-        assertThat(logs.list).hasSize(3);
-        assertThat(logs.list.get(0).getFormattedMessage()).contains(body);
-        assertThat(logs.list.get(1).getLevel()).isEqualTo(Level.INFO);
+        logs.list.removeIf(event -> event.getLevel() == Level.DEBUG);
+        assertThat(logs.list).hasSize(2);
+        assertThat(logs.list).allSatisfy(event -> assertThat(event.getFormattedMessage()).doesNotContain(body, "15023239810", "15023239811"));
+        assertThat(logs.list.get(0).getLevel()).isEqualTo(Level.INFO);
+        assertThat(logs.list.get(0).getFormattedMessage())
+                .contains("发送成功", "150****9810", "2018-02-02 22:12:11", "1212", "DELIVRD");
+        assertThat(logs.list.get(1).getLevel()).isEqualTo(Level.ERROR);
         assertThat(logs.list.get(1).getFormattedMessage())
-                .contains("发送成功", "15023239810", "2018-02-02 22:12:11", "1212", "DELIVRD");
-        assertThat(logs.list.get(2).getLevel()).isEqualTo(Level.ERROR);
-        assertThat(logs.list.get(2).getFormattedMessage())
-                .contains("15023239811", "2018-02-02 22:12:12", "状态=20", "网关返回值=2");
+                .contains("150****9811", "2018-02-02 22:12:12", "状态=20", "网关返回值=2");
     }
 
     @Test
@@ -68,9 +69,10 @@ public class OpenSmsControllerTest {
             logs.list.clear();
             mvc.perform(post(Constants.OPEN_SMS).content(body))
                     .andExpect(status().isOk()).andExpect(content().string("1"));
-            assertThat(logs.list).hasSize(2);
-            assertThat(logs.list.get(1).getLevel()).isEqualTo(Level.ERROR);
-            assertThat(logs.list.get(1).getThrowableProxy()).isNotNull();
+            logs.list.removeIf(event -> event.getLevel() == Level.DEBUG);
+            assertThat(logs.list).hasSize(1);
+            assertThat(logs.list.get(0).getLevel()).isEqualTo(Level.ERROR);
+            assertThat(logs.list.get(0).getThrowableProxy()).isNotNull();
         }
     }
 }

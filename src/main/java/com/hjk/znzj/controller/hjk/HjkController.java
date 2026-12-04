@@ -1,4 +1,4 @@
-package com.hjk.znzj.controller.sms;
+package com.hjk.znzj.controller.hjk;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -67,6 +67,10 @@ public class HjkController {
     private ResponseEntity<HjkResponse<?>> sendMessage(MessageData data) {
         SendSmsResponse response = smsService.sendMessage(data.getPhone(), data.getContent());
         String message = response.getMessage();
+        if (response.hasFailed()) {
+            log.warn("module=sms operation=send result=rejected");
+            return ResponseEntity.status(502).body(new HjkResponse<>("-1", message, response, ""));
+        }
         return ResponseEntity.ok(new HjkResponse<>("200", StringUtils.hasText(message) ? message : "成功", response, ""));
     }
 

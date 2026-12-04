@@ -13,6 +13,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties(prefix = "api-token")
 public class TokenProperties {
     private boolean enabled;
+    private boolean testTokensEnabled = false;
     private TokenService tokenService = new TokenService();
     private List<IssuedClient> clients = new ArrayList<>();
     private Map<String, Token> outbound = new LinkedHashMap<>();
@@ -41,6 +42,8 @@ public class TokenProperties {
 
     @Getter @Setter
     public static class IssuedClient {
+        /** 固定测试 Token，仅 test-tokens-enabled 开启时生效。 */
+        private String testToken;
         private List<String> permissions = new ArrayList<>();
         private String clientId;
         private String clientSecret;

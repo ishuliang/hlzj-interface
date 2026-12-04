@@ -1,67 +1,94 @@
 api-security:
   # 报文加密及对接模块开关；Token 鉴权由 api-token.enabled 独立控制。
-  enabled: ${API_SECURITY_ENABLED:true}
-  # 安全状态的环境标识，用于隔离加密计数器、防重放等状态，不是 Spring Profile。
-  # 当前默认 dev，可通过 API_SECURITY_ENVIRONMENT 覆盖。
+  enabled: true
+  # 安全状态的环境标识，用于隔离内存防重放记录，不是 Spring Profile。
+  # 当前为 dev，切换环境时直接修改此值。
   # 最长 60 字符，使用小写字母、数字及单个连字符分隔，例如 dev、test、prod。
-  environment: ${API_SECURITY_ENVIRONMENT:dev}
-  # 仅持久化计数器模式使用该数据源；康平三方出站使用随机 nonce，无需安全状态表。
-  data-source-bean: trDatasource
+  environment: "dev"
+  # 当前四个方向均使用随机 nonce，不分配持久化计数器，也不访问安全状态表。
   crypto-defaults:
+    # 接收报文允许的时间偏差（秒），仅开启时间校验时生效。
     allowed-clock-skew-seconds: 300
+    # 已接收 nonce 的保留时间（秒），至少为时间偏差的两倍加 60 秒。
+    # 随机模式防重放记录只存本进程内存，重启清空，不跨实例共享。
+    # 每 60 秒清理过期记录，因此记录过期后可能再驻留约 60 秒（取决于调度）。
+    # 单进程随机 nonce 缓存总上限 100000 条；满时先清理，仍满则拒绝新报文（503）。
+    # 不淘汰未过期记录，避免防重放失效；上限由 InMemoryReplayStateStore 控制。
     replay-retention-seconds: 660
+    # 解密后明文大小上限（字节），当前为 10 MiB。
     max-plaintext-bytes: 10485760
+  # inbound：对方调用本服务（请求解密、响应加密）。
+  # outbound：本服务调用对方（请求加密、响应解密），与业务数据流向无关。
   partners:
+    # 主检系统
     mainExam:
-      operations: [mainExam.latestQuestionnaire]
+      operations: [mainExam.latestQuestionnaire, mainExam.queryReportNo]
+      # 对方调用本服务：用本段密钥解密请求，并加密返回对方的响应。
       inbound:
         crypto:
-          enabled: ${MAIN_EXAM_INBOUND_SM4_ENABLED:false}
+          # 此方向的 32 位十六进制 SM4 密钥；同一系统两个方向可填写相同值。
           key-hex: ""
-          nonce-context-ref: mainExamInboundCrypto
+          enabled: true
+          # 每次加密生成 12 字节随机 nonce；不使用实例编号或持久化计数器。
+          random-nonce: true
+          # 拒绝接收重复 nonce：inbound 检查请求，outbound 检查响应；记录在内存。
+          replay-protection-enabled: true
+          # 检查收到的 timestamp 是否在允许时间窗内；关闭后仍参与 AAD 认证。
+          timestamp-validation-enabled: true
+          # 与体软出站相同的 SM4-GCM 信封协议，nonce 为 12 字节随机数。
+          # AAD：version=1\nalg=SM4-GCM\ntimestamp=<信封timestamp>\ndirection=request
+          # 返回主检时 direction=response；每次响应生成新的 nonce。
+      # 本服务调用对方：用本段密钥加密请求，并解密对方的响应。
       outbound:
-        base-url: ${MAIN_EXAM_BASE_URL:}
+        base-url: ""
         crypto:
-          enabled: ${MAIN_EXAM_OUTBOUND_SM4_ENABLED:false}
+          # 此方向的 32 位十六进制 SM4 密钥；同一系统两个方向可填写相同值。
           key-hex: ""
-          nonce-context-ref: mainExamOutboundCrypto
+          enabled: false
+          # 每次加密生成 12 字节随机 nonce；不使用实例编号或持久化计数器。
+          random-nonce: true
+          # 拒绝接收重复 nonce：inbound 检查请求，outbound 检查响应；记录在内存。
+          replay-protection-enabled: true
+          # 检查收到的 timestamp 是否在允许时间窗内；关闭后仍参与 AAD 认证。
+          timestamp-validation-enabled: true
+    # 体软系统
     thirdParty:
       operations: [thirdParty.reportPreviewPatientId, thirdParty.queryReportNo, thirdParty.queryPatientExamResult]
+      # 对方调用本服务：用本段密钥解密请求，并加密返回对方的响应。
       inbound:
         crypto:
-          enabled: ${THIRD_PARTY_INBOUND_SM4_ENABLED:false}
-          key-hex: ""
-          nonce-context-ref: thirdPartyInboundCrypto
+          # 此方向的 32 位十六进制 SM4 密钥；同一系统两个方向可填写相同值。
+          key-hex: "59b2a6f77d796fcdad44882c19c452d1"
+          enabled: false
+          # 每次加密生成 12 字节随机 nonce；不使用实例编号或持久化计数器。
+          random-nonce: true
+          # 拒绝接收重复 nonce：inbound 检查请求，outbound 检查响应；记录在内存。
+          replay-protection-enabled: true
+          # 检查收到的 timestamp 是否在允许时间窗内；关闭后仍参与 AAD 认证。
+          timestamp-validation-enabled: true
+      # 本服务调用对方：用本段密钥加密请求，并解密对方的响应。
       outbound:
-        base-url: ${THIRD_PARTY_BASE_URL:${kangping.api.url:}}
+        # 与 application-kangping.yml 中 kangping.api.url 保持一致。
+        base-url: "http://127.0.0.1:10005"
         crypto:
-          enabled: ${THIRD_PARTY_OUTBOUND_SM4_ENABLED:true}
+          # 此方向的 32 位十六进制 SM4 密钥；同一系统两个方向可填写相同值。
+          key-hex: "59b2a6f77d796fcdad44882c19c452d1"
+          enabled: true
           # 12 字节 SecureRandom nonce；不分配计数器，不访问状态库。
           # 三方需按完整随机 nonce 处理，不能再按“实例号+序号”解析。
           # 随机模式 GCM 的 UTF-8 AAD（无尾部换行）：
           # version=1\nalg=SM4-GCM\ntimestamp=<信封timestamp>\ndirection=request
           # 三方响应使用 direction=response；三方须同步此规则。
+          # 每次加密生成 12 字节随机 nonce；不使用实例编号或持久化计数器。
           random-nonce: true
           # 当前 Mock 联调关闭响应防重放和时间检查；timestamp 原样用于 GCM AAD。
-          replay-protection-enabled: ${THIRD_PARTY_OUTBOUND_REPLAY_PROTECTION_ENABLED:false}
-          timestamp-validation-enabled: ${THIRD_PARTY_OUTBOUND_TIMESTAMP_VALIDATION_ENABLED:false}
-          key-hex: ${THIRD_PARTY_OUTBOUND_SM4_KEY_HEX:59b2a6f77d796fcdad44882c19c452d1}
-          nonce-context-ref: thirdPartyOutboundCrypto
-  nonce-contexts:
-    mainExamInboundCrypto:
-      local-instance-id: ${MAIN_EXAM_INBOUND_LOCAL_INSTANCE_ID:1}
-      peer-instance-ids: ${MAIN_EXAM_INBOUND_PEER_INSTANCE_IDS:2}
-      state-namespace: ${MAIN_EXAM_INBOUND_STATE_NAMESPACE:main-exam-inbound}
-    mainExamOutboundCrypto:
-      local-instance-id: ${MAIN_EXAM_OUTBOUND_LOCAL_INSTANCE_ID:3}
-      peer-instance-ids: ${MAIN_EXAM_OUTBOUND_PEER_INSTANCE_IDS:4}
-      state-namespace: ${MAIN_EXAM_OUTBOUND_STATE_NAMESPACE:main-exam-outbound}
-    thirdPartyInboundCrypto:
-      local-instance-id: ${THIRD_PARTY_INBOUND_LOCAL_INSTANCE_ID:5}
-      peer-instance-ids: ${THIRD_PARTY_INBOUND_PEER_INSTANCE_IDS:6}
-      state-namespace: ${THIRD_PARTY_INBOUND_STATE_NAMESPACE:third-party-inbound}
-    thirdPartyOutboundCrypto:
-      local-instance-id: ${THIRD_PARTY_OUTBOUND_LOCAL_INSTANCE_ID:7}
-      peer-instance-ids: ${THIRD_PARTY_OUTBOUND_PEER_INSTANCE_IDS:8}
-      state-namespace: ${THIRD_PARTY_OUTBOUND_STATE_NAMESPACE:third-party-outbound}
+          # 拒绝接收重复 nonce：inbound 检查请求，outbound 检查响应；记录在内存。
+          replay-protection-enabled: false
+          # 检查收到的 timestamp 是否在允许时间窗内；关闭后仍参与 AAD 认证。
+          timestamp-validation-enabled: false
+  # 所有随机 nonce 方向使用同一种 UTF-8 AAD 格式（无尾部换行）：
+  # version=1\nalg=SM4-GCM\ntimestamp=<信封timestamp>\ndirection=request
+  # 请求使用 request，响应使用 response；这里的 \n 表示实际换行。
+  # 将本地控制器方法绑定到调用方的 inbound 策略。
+  # 接口绑定由控制器上的 IntegrationInbound 和 Sm4Envelope 注解声明。
   routes: []

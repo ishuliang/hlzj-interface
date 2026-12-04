@@ -1,4 +1,4 @@
-package com.hjk.znzj.controller.sms;
+package com.hjk.znzj.controller.hjk;
 
 import com.hjk.znzj.common.Constants;
 import com.hjk.znzj.dto.sms.SmsStatusCallbackDocumentation;
@@ -33,7 +33,7 @@ public class OpenSmsController {
 
     /**
      * 接收短信平台推送的 XML 状态报告，支持一次推送多条 statusbox 记录。
-     * <p>入口记录完整请求体；状态 10 表示发送成功，使用 info 日志记录手机号和状态时间；
+     * <p>入口仅记录报文长度；状态 10 表示发送成功，使用 info 日志记录脱敏手机号和状态时间；
      * 状态 20 表示发送失败，其他状态视为异常，均使用 error 日志记录手机号、状态及状态时间。
      * 当前仅记录日志，不执行业务处理；接收或解析异常时记录 error 日志，仍确认接收成功。</p>
      *
@@ -55,7 +55,7 @@ public class OpenSmsController {
     public String receiveStatus(HttpServletRequest request) {
         try {
             String body = StreamUtils.copyToString(request.getInputStream(), StandardCharsets.UTF_8);
-            log.info("短信状态推送入口，完整请求体：{}", body);
+            log.debug("module=sms operation=statusCallback bodyLength={}", body.length());
 
             DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
             factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
@@ -70,7 +70,7 @@ public class OpenSmsController {
             NodeList reports = document.getElementsByTagName("statusbox");
             for (int i = 0; i < reports.getLength(); i++) {
                 Element report = (Element) reports.item(i);
-                String mobile = text(report, "mobile");
+                String mobile = text(report, "mobile").replaceAll("(?<=.{3}).(?=.{4})", "*");
                 String status = text(report, "status");
                 String receiveTime = text(report, "receivetime");
                 String taskId = text(report, "taskid");

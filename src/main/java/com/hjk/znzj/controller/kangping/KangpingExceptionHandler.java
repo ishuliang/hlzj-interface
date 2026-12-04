@@ -11,8 +11,15 @@ import org.springframework.web.client.RestClientException;
 
 /** 仅处理康平业务异常，沿用当前项目错误响应，不影响其他医院和权限处理。 */
 @Slf4j
-@RestControllerAdvice(basePackageClasses = TestController.class)
+@RestControllerAdvice(basePackageClasses = ExamIntegrationController.class)
 public class KangpingExceptionHandler {
+    /** 非法 JSON 在进入业务前转换为 400；加密入口的业务错误由过滤器加密。 */
+    @ExceptionHandler({org.springframework.http.converter.HttpMessageNotReadableException.class,
+            IllegalArgumentException.class})
+    public ResponseEntity<Map<String, String>> invalidRequest(Exception failure) {
+        return securityFailure(new SecurityFailure(400, "INVALID_REQUEST", "请求参数格式不正确"));
+    }
+
     @ExceptionHandler(SecurityFailure.class)
     public ResponseEntity<Map<String, String>> securityFailure(SecurityFailure failure) {
         return ResponseEntity.status(failure.getStatus()).body(failure.body());
@@ -26,7 +33,7 @@ public class KangpingExceptionHandler {
 
     @ExceptionHandler(MyBusinessException.class)
     public ResponseEntity<Map<String, String>> importFailure(MyBusinessException failure) {
-        log.warn("康平体检数据录入失败：{}", failure.getMessage());
-        return securityFailure(new SecurityFailure(502, "KANGPING_IMPORT_ERROR", failure.getMessage()));
+        log.warn("module=business operation=importExamData exceptionType={}", failure.getClass().getSimpleName());
+        return securityFailure(new SecurityFailure(502, "KANGPING_IMPORT_ERROR", "体检数据录入失败"));
     }
 }

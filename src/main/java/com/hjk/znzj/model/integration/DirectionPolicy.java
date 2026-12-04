@@ -55,10 +55,12 @@ public final class DirectionPolicy {
         SecurityChecks.require(maxPlaintextBytes > 0 && maxPlaintextBytes <= 104857600, "报文上限无效");
         key = cryptoEnabled ? SecretValues.hex(SecretValues.require(crypto.getKeyHex())) : null;
         keyNamespace = cryptoEnabled ? properties.getEnvironment() + ":" + SecretValues.fingerprint(key) : null;
-        IntegrationSecurityProperties.NonceContext context = properties.getNonceContexts().get(crypto.getNonceContextRef());
-        SecurityChecks.require(!cryptoEnabled || context != null, "nonce 上下文不存在");
+        IntegrationSecurityProperties.NonceContext context = randomNonce ? null
+                : properties.getNonceContexts().get(crypto.getNonceContextRef());
+        SecurityChecks.require(!cryptoEnabled || randomNonce || context != null, "nonce 上下文不存在");
         localInstanceId = context == null ? 0 : context.getLocalInstanceId();
-        stateNamespace = context == null ? null : context.getStateNamespace();
+        // 随机模式按环境和密钥指纹隔离内存防重放记录，无需外部上下文。
+        stateNamespace = randomNonce ? "random" : context == null ? null : context.getStateNamespace();
         peerInstanceIds = context == null ? Collections.emptySet()
                 : Collections.unmodifiableSet(new HashSet<>(context.getPeerInstanceIds()));
         if (cryptoEnabled) {

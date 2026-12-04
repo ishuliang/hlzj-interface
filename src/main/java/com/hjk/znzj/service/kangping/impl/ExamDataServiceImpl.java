@@ -6,13 +6,11 @@ import com.hjk.znzj.client.kangping.KangpingClient;
 import com.hjk.znzj.domain.bo.PatientCodeResponse;
 import com.hjk.znzj.domain.bo.QueryPatientCodeRequest;
 import com.hjk.znzj.domain.bo.QueryPatientExamDataRequest;
-import com.hjk.znzj.domain.bo.kangping.QueryReportNoRequestParam;
 import com.hjk.znzj.domain.bo.ThirdApiResponse;
 import com.hjk.znzj.domain.bo.PatientInfoDataResponse;
 import com.hjk.znzj.domain.bo.PatientInfoRequest;
 import com.hjk.znzj.domain.bo.kangping.PatientExamResultRequestParam;
 import com.hjk.znzj.exception.SecurityFailure;
-import java.util.Collections;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -31,24 +29,19 @@ public class ExamDataServiceImpl implements ExamDataService {
 
     @Override
     public List<PatientCodeResponse> queryReportNo(QueryPatientCodeRequest request) {
-        QueryReportNoRequestParam param = new QueryReportNoRequestParam();
-        // 原接口使用 WriteNullStringAsEmpty，未传时间时向体软发送空字符串。
-        param.setStartDate(request.getStartDate() == null ? "" : request.getStartDate());
-        param.setEndDate(request.getEndDate() == null ? "" : request.getEndDate());
-        param.setState(request.getState());
         try {
-            ThirdApiResponse<List<PatientCodeResponse>> response = client.queryReportNo(param);
+            ThirdApiResponse<List<PatientCodeResponse>> response = client.queryReportNo(request);
             if (response != null && Integer.valueOf(200).equals(response.getCode())) {
                 return response.getRsp();
             }
-            log.info("查询体检编号失败");
+            throw new SecurityFailure(502, "KANGPING_QUERY_FAILED", "查询体检编号失败");
         } catch (SecurityFailure failure) {
             // 加密配置、状态持久化或解密错误应明确返回，不能伪装成无报告。
             throw failure;
         } catch (Exception failure) {
-            log.warn("查询体检编号异常，异常类型={}", failure.getClass().getSimpleName());
+            log.warn("module=business operation=queryReportNo exceptionType={}", failure.getClass().getSimpleName());
+            throw new SecurityFailure(502, "KANGPING_UPSTREAM_ERROR", "调用体软查询接口失败");
         }
-        return Collections.emptyList();
     }
 
     @Override
