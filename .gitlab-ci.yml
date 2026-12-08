@@ -1,0 +1,44 @@
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS && $CI_PIPELINE_SOURCE == "push"'
+      when: never
+    - when: always
+
+stages:
+  - validate
+
+commit-message-check:
+  stage: validate
+  image: registry-vpc.cn-hangzhou.aliyuncs.com/zhangjinhui/node:20-alpine
+  cache: []
+  variables:
+    GIT_DEPTH: "0"
+    GIT_STRATEGY: "none"
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: on_success
+    - when: never
+  allow_failure: false
+  before_script:
+    - sed -i 's/dl-cdn.alpinelinux.org/mirrors.aliyun.com/g' /etc/apk/repositories
+    - apk add --no-cache git
+    # The legacy Runner helper cannot fetch partial clones. Use job Git instead.
+    - git init --quiet "$CI_PROJECT_DIR/.commit-message-check-$CI_JOB_ID"
+    - cd "$CI_PROJECT_DIR/.commit-message-check-$CI_JOB_ID"
+    - git remote add origin "$CI_REPOSITORY_URL"
+    - git config remote.origin.promisor true
+    - git config remote.origin.partialclonefilter blob:none
+    - git config pack.threads 1
+    - git sparse-checkout set --no-cone /scripts/check-commit-message.mjs /tests/check-commit-message.test.mjs
+    - git fetch --quiet --no-tags --filter=blob:none origin "${CI_MERGE_REQUEST_SOURCE_BRANCH_SHA:-$CI_COMMIT_SHA}"
+    - git checkout --quiet --detach FETCH_HEAD
+  script:
+    - node --test tests/check-commit-message.test.mjs
+    - node scripts/check-commit-message.mjs --report "$CI_PROJECT_DIR/commit-message-report.json"
+  artifacts:
+    when: always
+    paths:
+      - commit-message-report.json
+    expire_in: 7 days

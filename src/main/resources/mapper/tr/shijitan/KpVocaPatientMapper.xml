@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hjk.init.hems.hemsinterface.mapper.tr.shijitan.KpVocaPatientMapper">
+    <select id="findKangpingPatientId" resultType="int">
+        select ID_Patient from vocapatient where patientThirdCode = #{code}
+    </select>
+
+    <insert id="insertKangpingPatient" useGeneratedKeys="true" keyProperty="row.idPatient" keyColumn="ID_Patient">
+        insert into vocapatient (PatientCode, patientThirdCode, PatientName, Sex, Age, Marriage, Phone,
+            IdentityCard, GroupName, RegisterName, RegisterTime, OrgName, TaskName,
+            StartExamTime, FinalExamTime, DepartMent, UnitDepartName, FirstExamCode, firstExamlTime, FinalExamCode, fianlExamTime, IS_State)
+        values (#{row.patientCode}, #{row.patientThirdCode}, #{row.patientName}, #{row.sex}, #{row.age}, #{row.marriage},
+            #{row.phone}, #{row.identityCard}, #{row.groupName}, #{row.registerName}, #{row.registerTime},
+            #{row.orgName}, #{row.taskName},
+            #{row.startExamTime}, #{row.finalExamTime}, #{row.department}, #{row.unitDepartName}, #{row.firstExamCode}, #{row.firstExamlTime}, #{row.finalExamCode}, #{row.fianlExamTime}, '5')
+    </insert>
+
+    <update id="updateKangpingPatient">
+        update vocapatient set PatientName=#{row.patientName}, Sex=#{row.sex}, Age=#{row.age}, Marriage=#{row.marriage},
+            Phone=#{row.phone}, IdentityCard=#{row.identityCard}, GroupName=#{row.groupName}, RegisterName=#{row.registerName},
+            RegisterTime=#{row.registerTime}, OrgName=#{row.orgName},
+            TaskName=#{row.taskName}, StartExamTime=#{row.startExamTime},
+            FinalExamTime=#{row.finalExamTime}, DepartMent=#{row.department},
+            UnitDepartName=#{row.unitDepartName}, FirstExamCode=#{row.firstExamCode}, firstExamlTime=#{row.firstExamlTime},
+            FinalExamCode=#{row.finalExamCode}, fianlExamTime=#{row.fianlExamTime}
+        where ID_Patient=#{row.idPatient}
+    </update>
+</mapper>

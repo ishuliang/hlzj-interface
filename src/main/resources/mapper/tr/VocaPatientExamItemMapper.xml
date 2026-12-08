@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.hjk.znzj.mapper.tr.VocaPatientExamItemMapper">
+<mapper namespace="com.hjk.init.hems.hemsinterface.mapper.tr.VocaPatientExamItemMapper">
 
 
     <select id="selectCheckDataByPatientCode"
-            resultType="com.hjk.znzj.domain.dto.ExamCheckData">
+            resultType="com.hjk.init.hems.hemsinterface.domain.dto.ExamCheckData">
         select FeeItemName as feeItemName
              ,VocaPatientExamItem.ExamItemName as examItemName
              ,ExamItemValue  as examItemValue

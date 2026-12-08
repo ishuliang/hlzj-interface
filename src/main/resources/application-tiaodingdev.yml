@@ -1,0 +1,44 @@
+server:
+  port: 10004
+  servlet:
+    context-path: /
+  tomcat:
+    uri-encoding: UTF-8
+
+hospital:
+  name: tiaoding # 调鼎-河北二院
+  operateName: 河北医大二
+  api:
+    url: http://1.100.210.38:18838
+    file-url: http://10.10.4.252:8090
+    ignore-ssl-verify: true
+
+spring:
+  profiles: tiaodingdev
+  datasource:
+    tr:
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      # druid pool
+      type: com.alibaba.druid.pool.DruidDataSource
+      url: jdbc:mysql://10.20.254.18:2881/hlzj_hebeiyida2?characterEncoding=utf8&useSSL=false&serverTimezone=GMT%2B8&allowPublicKeyRetrieval=true&allowMultiQueries=true
+      username: hlzj_app@hlzj
+      password: tR73wdfY3yfUa5KkN3Cx
+      druid:
+        initial-size: 10
+        min-idle: 10
+        max-active: 50
+        max-wait: 60000
+        connection-timeout: 30000
+        read-timeout: 30000
+
+  redis:
+    database: 9
+    host: 10.20.6.105
+    password: Helian@2022
+    timeout: 5000
+    jedis:
+      pool:
+        max-active: 100
+        max-idle: 10
+        max-wait: -1
+        min-idle: 0

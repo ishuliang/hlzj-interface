@@ -1,0 +1,55 @@
+server:
+  port: 10004
+  servlet:
+    context-path: /
+  tomcat:
+    uri-encoding: UTF-8
+
+hospital:
+  name: tianfangda
+  operateName: 天方达
+  taskenable: 0
+  CalendarTask: 0
+  api:
+    # 体检系统（体软系统）地址
+    url: http://172.17.1.37:8086
+    # 主检服务地址（仅用于推送分科数据 InsertDeptAI，与体检系统不是同一个 IP）
+    main-inspection-url: http://10.20.4.98:9522
+    file-url: http://172.17.1.27:8090
+    ignore-ssl-verify: false
+
+spring:
+  profiles: tianfangda
+  datasource:
+    tr:
+      # 主库配置 (OceanBase/MySQL)
+      url: jdbc:mysql://172.17.1.27:2881/hlzj?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai
+      username: root@hlzj
+      password: Helianjk@2026!
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      type: com.alibaba.druid.pool.DruidDataSource
+      druid:
+        initial-size: 10
+        min-idle: 10
+        max-active: 50
+        max-wait: 60000
+    # 数据源连接天方达 SQL Server
+    wj:
+      enabled: true
+      url: jdbc:sqlserver://172.17.1.38:1433;DatabaseName=tj_xlms
+      username: HLJK_AI
+      password: Topsky@123
+      driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+      type: com.alibaba.druid.pool.DruidDataSource
+      druid:
+        initial-size: 5
+        min-idle: 5
+        max-active: 20
+        max-wait: 60000
+
+  redis:
+    database: 8
+    host: helian-redis
+    port: 6379
+    timeout: 5000
+    password: Helian@2022

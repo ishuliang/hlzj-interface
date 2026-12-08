@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.hjk.znzj.mapper.tr.VocaPatientExamItemPictureMapper">
+<mapper namespace="com.hjk.init.hems.hemsinterface.mapper.tr.VocaPatientExamItemPictureMapper">
 
     <sql id="Base_Column_List">
         ID_ExamItemPicture,
@@ -18,7 +18,7 @@
         IS_State,
         FileType
     </sql>
-    <resultMap id="BaseResultMap" type="com.hjk.znzj.domain.tr.VocaPatientExamItemPicture">
+    <resultMap id="BaseResultMap" type="com.hjk.init.hems.hemsinterface.domain.tr.VocaPatientExamItemPicture">
         <result column="ID_ExamItemPicture" property="idExamItemPicture"/>
         <result column="ID_Depart" property="idDepart"/>
         <result column="ID_Patient" property="idPatient"/>
@@ -36,7 +36,7 @@
         <result column="FileFrom" property="fileFrom"/>
     </resultMap>
 
-    <insert id="batchInsert" keyColumn="ID_ExamItemPicture" keyProperty="idExamItemPicture" parameterType="com.hjk.znzj.domain.tr.VocaPatientExamItemPicture" useGeneratedKeys="true">
+    <insert id="batchInsert" keyColumn="ID_ExamItemPicture" keyProperty="idExamItemPicture" parameterType="com.hjk.init.hems.hemsinterface.domain.tr.VocaPatientExamItemPicture" useGeneratedKeys="true">
         insert into VocaPatientExamItemPicture (ID_Depart, ID_Patient, PictureCode,
           PictureUrl, ID_PatientExamItem, CollectionTime,
           ID_Collection, CollectionName, ID_Operate,

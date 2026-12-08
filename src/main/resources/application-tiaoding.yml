@@ -1,0 +1,76 @@
+server:
+  port: 10004
+  servlet:
+    context-path: /
+  tomcat:
+    uri-encoding: UTF-8
+
+hospital:
+  name: tiaoding # 调鼎-河北二院
+  operateName: 河北医大二
+  taskenable: 1
+  api:
+    url: http://1.100.210.38:18838
+    file-url: http://10.10.4.252:8090
+    ignore-ssl-verify: true
+
+spring:
+  profiles: tiaoding
+  datasource:
+    tr:
+      url: jdbc:mysql://10.10.4.252:2881/hlzj?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai
+      username: root@hlzj
+      password: Helian@2026
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      # druid pool
+      type: com.alibaba.druid.pool.DruidDataSource
+      druid:
+        initial-size: 10
+        min-idle: 10
+        max-active: 50
+        max-wait: 60000
+        connection-timeout: 30000
+        read-timeout: 30000
+    wj:
+      driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+      url: jdbc:sqlserver://192.168.11.252:1434;DatabaseName=PEIS
+      username: view
+      password: view12345!
+      # druid pool
+      type: com.alibaba.druid.pool.DruidDataSource
+      druid:
+        initial-size: 10
+        max-active: 100
+        max-wait: 60000
+        connection-timeout: 30000
+        socketTimeout: 10000
+        queryTimeout: 10
+        transactionQueryTimeout: 10
+
+        # 连接检测和恢复配置
+        validation-query: SELECT 1
+        test-on-borrow: true      # 获取时检测，确保每次拿到的连接都是好的
+        time-between-eviction-runs-millis: 30000  # 30秒检测一次
+        min-evictable-idle-time-millis: 180000    # 3分钟
+        # 连接泄露检测
+        removeAbandoned: true
+        removeAbandonedTimeoutMillis: 300000
+
+        # 连接重试配置
+        connection-error-retry-attempts: 1
+        break-after-acquire-failure: false
+
+
+
+  redis:
+    database: 8
+    host: 10.10.4.252
+    port: 6379
+    timeout: 5000
+    password: Helian@2022
+    jedis:
+      pool:
+        max-active: 100
+        max-idle: 10
+        max-wait: -1
+        min-idle: 0

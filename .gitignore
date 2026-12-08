@@ -33,7 +33,6 @@ build/
 .vscode/
 .env
 shundelogs/
-/data/sms-task-ids.jsonl
 
 ### Maven Local Repository ###
 ~/.m2/repository/

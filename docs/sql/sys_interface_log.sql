@@ -1,0 +1,23 @@
+CREATE TABLE `sys_interface_log` (
+ `id` int NOT NULL AUTO_INCREMENT COMMENT '主键 ID' PRIMARY KEY,
+ `parent` int DEFAULT NULL COMMENT '父日志 id',
+ `id_patient` int DEFAULT NULL COMMENT '对应体检人 id',
+ `patient_code` varchar(64) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '体检编号',
+ `interface_type` int DEFAULT NULL COMMENT '业务类型',
+ `interface_name` varchar(64) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '业务类型名称',
+ `interface_desc` varchar(64) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '业务类型描述',
+ `third_url` varchar(200) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '三方 url',
+ `third_message_id` varchar(64) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '三方消息 id',
+ `send_count` int DEFAULT NULL COMMENT '发送次数，可配置重试次数',
+ `is_state` int DEFAULT NULL COMMENT '0:默认值；1:发送成功；2:返回成功 3:接口成功；4:接口失败',
+ `error_type` int DEFAULT NULL COMMENT '错误类型 0 jarvis 错误 1 接口程序错误 2 接口调用厂商错误',
+ `log_abstract` mediumtext COLLATE utf8mb4_general_ci COMMENT '摘要信息',
+ `error_msg` mediumtext COLLATE utf8mb4_general_ci COMMENT '失败原因',
+ `send_param` mediumtext COLLATE utf8mb4_general_ci COMMENT 'jarvis 调用接口程序的发送参数',
+ `return_msg` mediumtext COLLATE utf8mb4_general_ci COMMENT 'jarvis 调用接口程序时的返回值',
+ `req_param` mediumtext COLLATE utf8mb4_general_ci COMMENT 'errorType = 2 时，接口调用厂商的入参',
+ `res_param` mediumtext COLLATE utf8mb4_general_ci COMMENT 'errorType = 2 时，接口调用厂商的出参',
+ `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+ `end_time` datetime DEFAULT NULL COMMENT '结束时间',
+ `note` varchar(200) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '备注'
+) COMMENT='系统接口日志表';

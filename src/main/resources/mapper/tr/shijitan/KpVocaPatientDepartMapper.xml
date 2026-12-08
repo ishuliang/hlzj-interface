@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hjk.init.hems.hemsinterface.mapper.tr.shijitan.KpVocaPatientDepartMapper">
+    <select id="findKangpingPatientDepartId" resultType="int">
+        select ID_PatientDepart from vocapatientdepart where ID_Patient=#{patient} and ID_Depart=#{depart}
+    </select>
+
+    <insert id="insertKangpingPatientDepart" useGeneratedKeys="true" keyProperty="row.idPatientDepart" keyColumn="ID_PatientDepart">
+        insert into vocapatientdepart (ID_Patient, ID_Depart, DepartName, thirdIdDepart, IS_State, Summary, SummaryTime, Note)
+        values (#{row.idPatient}, #{row.idDepart}, #{row.departName}, #{row.thirdIdDepart}, #{row.isState}, #{row.summary}, #{row.summaryTime}, #{row.note})
+    </insert>
+
+    <update id="updateKangpingPatientDepart">
+        update vocapatientdepart set DepartName=#{row.departName}, IS_State=#{row.isState}, Summary=#{row.summary},
+            SummaryTime=#{row.summaryTime}, Note=#{row.note}, thirdIdDepart=#{row.thirdIdDepart}
+        where ID_PatientDepart=#{row.idPatientDepart}
+    </update>
+</mapper>

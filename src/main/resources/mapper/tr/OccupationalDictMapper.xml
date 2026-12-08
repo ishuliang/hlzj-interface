@@ -1,0 +1,311 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hjk.init.hems.hemsinterface.mapper.tr.OccupationalDictMapper">
+
+    <!-- ============ 目标库现存主键（统计新增/更新数量，并用于孤儿清理判定） ============ -->
+    <select id="selectFactorTypeIds" resultType="java.lang.Integer">
+        select factor_type_id from ocd_dict_factor_type
+    </select>
+
+    <select id="selectFactorIds" resultType="java.lang.Integer">
+        select factor_id from ocd_dict_factor
+    </select>
+
+    <select id="selectFactorStatusIds" resultType="java.lang.Integer">
+        select factor_status_id from ocd_dict_factor_status
+    </select>
+
+    <select id="selectFactorStatusFeeItemIds" resultType="java.lang.Integer">
+        select factor_status_fee_item_id from ocd_dict_factor_status_fee_item
+    </select>
+
+    <select id="selectConclusionTypeIds" resultType="java.lang.Integer">
+        select concolusion_type_id from ocd_dict_conclusion_type
+    </select>
+
+    <select id="selectDiseaseTypeIds" resultType="java.lang.Integer">
+        select id_disease_type from ocd_dict_disease_type
+    </select>
+
+    <select id="selectConclusionIds" resultType="java.lang.Integer">
+        select conclusion_id from ocd_dict_conclusion
+    </select>
+
+    <select id="selectSysCodeTypesByParentCodes" resultType="com.hjk.init.hems.hemsinterface.domain.tr.SysCodeType">
+        select sys_code_type_id as sysCodeTypeId,
+               type_code as typeCode,
+               type_name as typeName,
+               parent_type_code as parentTypeCode
+        from sys_code_type
+        where parent_type_code in
+        <foreach collection="parentTypeCodes" item="code" open="(" close=")" separator=",">#{code}</foreach>
+        or type_code in
+        <foreach collection="selfTypeCodes" item="code" open="(" close=")" separator=",">#{code}</foreach>
+    </select>
+
+    <select id="selectFeeItemRefs"
+            resultType="com.hjk.init.hems.hemsinterface.domain.dto.occupational.TargetFeeItemRef">
+        select ID_FeeItem as idFeeItem,
+               FeeItemName as feeItemName,
+               ID_Depart as idDepart,
+               InterfaceCode1 as interfaceCode1
+        from DictFeeItem
+    </select>
+
+    <select id="selectDepartmentNameIdPairs"
+            resultType="com.hjk.init.hems.hemsinterface.domain.dto.occupational.DepartNameIdRef">
+        select ID_Depart as idDepart,
+               DepartName as departName
+        from DictDepart
+    </select>
+
+    <select id="selectFeeItemIdByName" resultType="java.lang.Integer">
+        select ID_FeeItem from DictFeeItem where FeeItemName = #{feeItemName} limit 1
+    </select>
+
+    <update id="updateFeeItemInterfaceCode">
+        UPDATE DictFeeItem
+        SET InterfaceCode1 = #{interfaceCode}
+        WHERE ID_FeeItem = #{idFeeItem}
+          AND (InterfaceCode1 IS NULL OR InterfaceCode1 = '')
+    </update>
+
+    <!-- ============================ ocd_dict_factor_type ============================ -->
+    <insert id="upsertFactorTypes">
+        INSERT INTO ocd_dict_factor_type
+        (factor_type_id, type_name, briefcode, display_order, note, id_operate, operate_name, operate_time, is_state, gbz, cdc_code)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.factorTypeId}, #{item.typeName}, #{item.briefcode}, #{item.displayOrder}, #{item.note},
+             #{item.idOperate}, #{item.operateName}, #{item.operateTime}, #{item.isState}, #{item.gbz}, #{item.cdcCode})
+        </foreach>
+        ON DUPLICATE KEY UPDATE
+        type_name = VALUES(type_name),
+        briefcode = VALUES(briefcode),
+        display_order = VALUES(display_order),
+        note = VALUES(note),
+        id_operate = VALUES(id_operate),
+        operate_name = VALUES(operate_name),
+        operate_time = VALUES(operate_time),
+        is_state = VALUES(is_state),
+        gbz = VALUES(gbz),
+        cdc_code = VALUES(cdc_code)
+    </insert>
+
+    <delete id="deleteFactorTypesNotIn">
+        DELETE FROM ocd_dict_factor_type WHERE factor_type_id NOT IN
+        <foreach collection="ids" item="id" open="(" close=")" separator=",">#{id}</foreach>
+    </delete>
+
+    <!-- ============================ ocd_dict_factor ============================ -->
+    <insert id="upsertFactors">
+        INSERT INTO ocd_dict_factor
+        (factor_id, factor_type_id, factor_name, cas_code, factor_name_full, briefcode, display_order, note,
+         id_operate, operate_name, operate_time, is_state, gbz, cdc_code)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.factorId}, #{item.factorTypeId}, #{item.factorName}, #{item.casCode}, #{item.factorNameFull},
+             #{item.briefcode}, #{item.displayOrder}, #{item.note}, #{item.idOperate}, #{item.operateName},
+             #{item.operateTime}, #{item.isState}, #{item.gbz}, #{item.cdcCode})
+        </foreach>
+        ON DUPLICATE KEY UPDATE
+        factor_type_id = VALUES(factor_type_id),
+        factor_name = VALUES(factor_name),
+        cas_code = VALUES(cas_code),
+        factor_name_full = VALUES(factor_name_full),
+        briefcode = VALUES(briefcode),
+        display_order = VALUES(display_order),
+        note = VALUES(note),
+        id_operate = VALUES(id_operate),
+        operate_name = VALUES(operate_name),
+        operate_time = VALUES(operate_time),
+        is_state = VALUES(is_state),
+        gbz = VALUES(gbz),
+        cdc_code = VALUES(cdc_code)
+    </insert>
+
+    <delete id="deleteFactorsNotIn">
+        DELETE FROM ocd_dict_factor WHERE factor_id NOT IN
+        <foreach collection="ids" item="id" open="(" close=")" separator=",">#{id}</foreach>
+    </delete>
+
+    <!-- ============================ ocd_dict_factor_status ============================ -->
+    <insert id="upsertFactorStatuses">
+        INSERT INTO ocd_dict_factor_status
+        (factor_status_id, status_code, factor_id, occu_contrain, occu_disease, inquiry_symptom, physical_exam,
+         lab_etc_exam_req, lab_etc_exam_opt, exam_months, exam_months_text, note,
+         id_operate, operate_name, operate_time)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.factorStatusId}, #{item.statusCode}, #{item.factorId}, #{item.occuContrain}, #{item.occuDisease},
+             #{item.inquirySymptom}, #{item.physicalExam}, #{item.labEtcExamReq}, #{item.labEtcExamOpt},
+             #{item.examMonths}, #{item.examMonthsText}, #{item.note},
+             #{item.idOperate}, #{item.operateName}, #{item.operateTime})
+        </foreach>
+        ON DUPLICATE KEY UPDATE
+        status_code = VALUES(status_code),
+        factor_id = VALUES(factor_id),
+        occu_contrain = VALUES(occu_contrain),
+        occu_disease = VALUES(occu_disease),
+        inquiry_symptom = VALUES(inquiry_symptom),
+        physical_exam = VALUES(physical_exam),
+        lab_etc_exam_req = VALUES(lab_etc_exam_req),
+        lab_etc_exam_opt = VALUES(lab_etc_exam_opt),
+        exam_months = VALUES(exam_months),
+        exam_months_text = VALUES(exam_months_text),
+        note = VALUES(note),
+        id_operate = VALUES(id_operate),
+        operate_name = VALUES(operate_name),
+        operate_time = VALUES(operate_time)
+    </insert>
+
+    <delete id="deleteFactorStatusesNotIn">
+        DELETE FROM ocd_dict_factor_status WHERE factor_status_id NOT IN
+        <foreach collection="ids" item="id" open="(" close=")" separator=",">#{id}</foreach>
+    </delete>
+
+    <!-- ==================== ocd_dict_factor_status_fee_item ==================== -->
+    <insert id="upsertFactorStatusFeeItems">
+        INSERT INTO ocd_dict_factor_status_fee_item
+        (factor_status_fee_item_id, factor_status_id, id_fee_item, id_operate, operate_name, operate_time, is_necessary)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.factorStatusFeeItemId}, #{item.factorStatusId}, #{item.idFeeItem},
+             #{item.idOperate}, #{item.operateName}, #{item.operateTime}, #{item.isNecessary})
+        </foreach>
+        ON DUPLICATE KEY UPDATE
+        factor_status_id = VALUES(factor_status_id),
+        id_fee_item = VALUES(id_fee_item),
+        id_operate = VALUES(id_operate),
+        operate_name = VALUES(operate_name),
+        operate_time = VALUES(operate_time),
+        is_necessary = VALUES(is_necessary)
+    </insert>
+
+    <delete id="deleteFactorStatusFeeItemsNotIn">
+        DELETE FROM ocd_dict_factor_status_fee_item WHERE factor_status_fee_item_id NOT IN
+        <foreach collection="ids" item="id" open="(" close=")" separator=",">#{id}</foreach>
+    </delete>
+
+    <!-- ========================= ocd_dict_conclusion_type ========================= -->
+    <insert id="upsertConclusionTypes">
+        INSERT INTO ocd_dict_conclusion_type
+        (concolusion_type_id, conclusion_type_code, conclusion_type_name, conclusion_type_hint, briefcode,
+         chapter_code, display_order, note, id_operate, operate_name, operate_time, interface_code)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.concolusionTypeId}, #{item.conclusionTypeCode}, #{item.conclusionTypeName},
+             #{item.conclusionTypeHint}, #{item.briefcode}, #{item.chapterCode}, #{item.displayOrder}, #{item.note},
+             #{item.idOperate}, #{item.operateName}, #{item.operateTime}, #{item.interfaceCode})
+        </foreach>
+        ON DUPLICATE KEY UPDATE
+        conclusion_type_code = VALUES(conclusion_type_code),
+        conclusion_type_name = VALUES(conclusion_type_name),
+        conclusion_type_hint = VALUES(conclusion_type_hint),
+        briefcode = VALUES(briefcode),
+        chapter_code = VALUES(chapter_code),
+        display_order = VALUES(display_order),
+        note = VALUES(note),
+        id_operate = VALUES(id_operate),
+        operate_name = VALUES(operate_name),
+        operate_time = VALUES(operate_time),
+        interface_code = VALUES(interface_code)
+    </insert>
+
+    <delete id="deleteConclusionTypesNotIn">
+        DELETE FROM ocd_dict_conclusion_type WHERE concolusion_type_id NOT IN
+        <foreach collection="ids" item="id" open="(" close=")" separator=",">#{id}</foreach>
+    </delete>
+
+    <!-- ========================= ocd_dict_disease_type ========================= -->
+    <insert id="upsertDiseaseTypes">
+        INSERT INTO ocd_dict_disease_type
+        (id_disease_type, disease_type_code, disease_type_name, BriefCode, DisplayOrder, ID_Operate, OperateName, OperateTime)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.idDiseaseType}, #{item.diseaseTypeCode}, #{item.diseaseTypeName}, #{item.briefCode},
+             #{item.displayOrder}, #{item.idOperate}, #{item.operateName}, #{item.operateTime})
+        </foreach>
+        ON DUPLICATE KEY UPDATE
+        disease_type_code = VALUES(disease_type_code),
+        disease_type_name = VALUES(disease_type_name),
+        BriefCode = VALUES(BriefCode),
+        DisplayOrder = VALUES(DisplayOrder),
+        ID_Operate = VALUES(ID_Operate),
+        OperateName = VALUES(OperateName),
+        OperateTime = VALUES(OperateTime)
+    </insert>
+
+    <delete id="deleteDiseaseTypesNotIn">
+        DELETE FROM ocd_dict_disease_type WHERE id_disease_type NOT IN
+        <foreach collection="ids" item="id" open="(" close=")" separator=",">#{id}</foreach>
+    </delete>
+
+    <!-- ========================== ocd_dict_conclusion ========================== -->
+    <insert id="upsertConclusions">
+        INSERT INTO ocd_dict_conclusion
+        (conclusion_id, conclusion_name, conclusion_type_code, diagnostic_criteria, suggestion, briefcode,
+         display_order, note, is_state, disease_type, id_operate, operate_name, operate_time, cdc_code, gbz)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.conclusionId}, #{item.conclusionName}, #{item.conclusionTypeCode}, #{item.diagnosticCriteria},
+             #{item.suggestion}, #{item.briefcode}, #{item.displayOrder}, #{item.note}, #{item.isState},
+             #{item.diseaseType}, #{item.idOperate}, #{item.operateName}, #{item.operateTime},
+             #{item.cdcCode}, #{item.gbz})
+        </foreach>
+        ON DUPLICATE KEY UPDATE
+        conclusion_name = VALUES(conclusion_name),
+        conclusion_type_code = VALUES(conclusion_type_code),
+        diagnostic_criteria = VALUES(diagnostic_criteria),
+        suggestion = VALUES(suggestion),
+        briefcode = VALUES(briefcode),
+        display_order = VALUES(display_order),
+        note = VALUES(note),
+        is_state = VALUES(is_state),
+        disease_type = VALUES(disease_type),
+        id_operate = VALUES(id_operate),
+        operate_name = VALUES(operate_name),
+        operate_time = VALUES(operate_time),
+        cdc_code = VALUES(cdc_code),
+        gbz = VALUES(gbz)
+    </insert>
+
+    <delete id="deleteConclusionsNotIn">
+        DELETE FROM ocd_dict_conclusion WHERE conclusion_id NOT IN
+        <foreach collection="ids" item="id" open="(" close=")" separator=",">#{id}</foreach>
+    </delete>
+
+    <!-- ==================== sys_code_type（physical:types / position:status） ==================== -->
+    <update id="updateSysCodeTypeByCode">
+        UPDATE sys_code_type
+        SET type_name = #{typeName},
+            display_order = #{displayOrder},
+            briefcode = #{briefCode},
+            is_state = #{isState},
+            type_level = #{typeLevel},
+            business_level = #{businessLevel},
+            id_operate = #{idOperate},
+            operate_name = #{operateName},
+            operate_time = #{operateTime},
+            interface_code = #{interfaceCode},
+            BackgroundColor = #{backgroundColor},
+            SubjectColor = #{subjectColor}
+        WHERE type_code = #{typeCode}
+          <!-- radiateEvaluation 父节点的 parent_type_code 为 NULL，普通 = 比较永远不成立，必须用 NULL 安全比较 -->
+          AND parent_type_code &lt;=> #{parentTypeCode}
+    </update>
+
+    <insert id="insertSysCodeTypes">
+        INSERT INTO sys_code_type
+        (sys_code_type_id, type_code, type_name, display_order, briefcode, is_state, type_level, business_level,
+         parent_type_code, id_operate, operate_name, operate_time, interface_code, BackgroundColor, SubjectColor)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.sysCodeTypeId}, #{item.typeCode}, #{item.typeName}, #{item.displayOrder}, #{item.briefCode},
+             #{item.isState}, #{item.typeLevel}, #{item.businessLevel}, #{item.parentTypeCode},
+             #{item.idOperate}, #{item.operateName}, #{item.operateTime}, #{item.interfaceCode},
+             #{item.backgroundColor}, #{item.subjectColor})
+        </foreach>
+    </insert>
+
+</mapper>

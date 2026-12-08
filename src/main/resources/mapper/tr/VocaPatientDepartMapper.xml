@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.hjk.znzj.mapper.tr.VocaPatientDepartMapper">
+<mapper namespace="com.hjk.init.hems.hemsinterface.mapper.tr.VocaPatientDepartMapper">
 
     <select id="selectByIdPatientWithOrder"
-            resultType="com.hjk.znzj.domain.tr.VocaPatientDepart">
+            resultType="com.hjk.init.hems.hemsinterface.domain.tr.VocaPatientDepart">
 
         select
             VocaPatientDepart.ID_Depart as idDepart,
@@ -18,7 +18,7 @@
 
     <!-- 综述拼装用：仅已小结/已审核科室，排序与主检分科小结一致 -->
     <select id="selectDepartSummaryForReview"
-            resultType="com.hjk.znzj.domain.tr.VocaPatientDepart">
+            resultType="com.hjk.init.hems.hemsinterface.domain.tr.VocaPatientDepart">
         select
             VocaPatientDepart.ID_Depart as idDepart,
             VocaPatientDepart.DepartName as departName,

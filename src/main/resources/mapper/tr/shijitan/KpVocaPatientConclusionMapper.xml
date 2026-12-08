@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hjk.init.hems.hemsinterface.mapper.tr.shijitan.KpVocaPatientConclusionMapper">
+    <select id="findKangpingConclusionId" resultType="int">
+        select ID_PatientConclusion from vocapatientconclusion
+        where ID_Patient=#{patient} and Conclusion_Name=#{name}
+          and coalesce(Suggest, '')=coalesce(#{suggest}, '')
+    </select>
+
+    <insert id="insertKangpingConclusion" useGeneratedKeys="true" keyProperty="row.idPatientConclusion" keyColumn="ID_PatientConclusion">
+        insert into vocapatientconclusion (ID_Patient, Conclusion_Name, Suggest, DisplayOrder, healthProblemType, <!-- analysis, --> Deleted)
+        values (#{row.idPatient}, #{row.conclusionName}, #{row.suggest}, #{row.displayOrder}, #{row.healthProblemType}, <!-- #{row.analysis,jdbcType=VARCHAR}, --> 0)
+    </insert>
+
+    <update id="updateKangpingConclusion">
+        update vocapatientconclusion set Suggest=#{row.suggest}, DisplayOrder=#{row.displayOrder},
+            healthProblemType=#{row.healthProblemType}, <!-- analysis=#{row.analysis,jdbcType=VARCHAR}, --> Deleted=0 where ID_PatientConclusion=#{row.idPatientConclusion}
+    </update>
+</mapper>

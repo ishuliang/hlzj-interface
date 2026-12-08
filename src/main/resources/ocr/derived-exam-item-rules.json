@@ -1,0 +1,28 @@
+[
+  {
+    "feeItem": "Fibroscan(新)",
+    "items": [
+      {
+        "name": "CAP值",
+        "unit": "dB/m"
+      },
+      {
+        "name": "E值",
+        "unit": "kPa"
+      }
+    ]
+  },
+  {
+    "feeItem": "Fibroscan检测",
+    "items": [
+      {
+        "name": "CAP值",
+        "unit": "dB/m"
+      },
+      {
+        "name": "E值",
+        "unit": "kPa"
+      }
+    ]
+  }
+]

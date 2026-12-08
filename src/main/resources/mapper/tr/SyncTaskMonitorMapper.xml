@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hjk.init.hems.hemsinterface.mapper.tr.SyncTaskMonitorMapper">
+    <resultMap id="BaseResultMap" type="com.hjk.init.hems.hemsinterface.domain.dto.SyncTaskMonitor">
+        <id column="taskID" jdbcType="INTEGER" property="taskID"/>
+        <result column="taskName" jdbcType="VARCHAR" property="taskName"/>
+        <result column="startTime" jdbcType="VARCHAR" property="startTime"/>
+        <result column="endTime" jdbcType="VARCHAR" property="endTime"/>
+        <result column="status" jdbcType="VARCHAR" property="status"/>
+        <result column="note" jdbcType="VARCHAR" property="note"/>
+        <result column="updateTime" jdbcType="VARCHAR" property="updateTime"/>
+    </resultMap>
+
+    <update id="updateSingle" parameterType="com.hjk.init.hems.hemsinterface.domain.dto.SyncTaskMonitor">
+        update SyncTaskMonitor
+        <set>
+            <if test="startTime!=null and startTime!=''">
+                startTime = #{startTime},
+            </if>
+            <if test="endTime!=null and endTime!=''">
+                endTime = #{endTime},
+            </if>
+            <if test="status!=null and status!=''">
+                status = #{status},
+            </if>
+            <if test="note!=null and note!=''">
+                note = #{note},
+            </if>
+            <if test="updateTime!=null and updateTime!=''">
+                updateTime = #{updateTime},
+            </if>
+        </set>
+        where taskID = #{taskID}
+    </update>
+
+    <insert id="insertSingle" parameterType="com.hjk.init.hems.hemsinterface.domain.dto.SyncTaskMonitor">
+        insert into SyncTaskMonitor (
+        <trim suffixOverrides=",">
+            <if test="taskName!=null and taskName!=''">
+                taskName,
+            </if>
+            <if test="startTime!=null and startTime!=''">
+                startTime,
+            </if>
+            <if test="endTime!=null and endTime!=''">
+                endTime,
+            </if>
+            <if test="status!=null and status!=''">
+                status,
+            </if>
+            <if test="note!=null and note!=''">
+                note,
+            </if>
+            <if test="updateTime!=null and updateTime!=''">
+                updateTime,
+            </if>
+        </trim>
+        ) values (
+        <trim suffixOverrides=",">
+            <if test="taskName!=null and taskName!=''">
+                #{taskName},
+            </if>
+            <if test="startTime!=null and startTime!=''">
+                #{startTime},
+            </if>
+            <if test="endTime!=null and endTime!=''">
+                #{endTime},
+            </if>
+            <if test="status!=null and status!=''">
+                #{status},
+            </if>
+            <if test="note!=null and note!=''">
+                #{note},
+            </if>
+            <if test="updateTime!=null and updateTime!=''">
+                #{updateTime},
+            </if>
+        </trim>
+        )
+    </insert>
+
+    <update id="updateList" parameterType="java.util.List">
+        <foreach collection="list" index="index" item="item" separator="">
+            <if test="item.taskID!=null and item.taskID!=''">
+                update SyncTaskMonitor
+                <set>
+                    <if test="item.startTime!=null and item.startTime!=''">
+                        startTime = #{item.startTime},
+                    </if>
+                    <if test="item.endTime!=null and item.endTime!=''">
+                        endTime = #{item.endTime},
+                    </if>
+                    <if test="item.status!=null and item.status!=''">
+                        status = #{item.status},
+                    </if>
+                    <if test="item.note!=null and item.note!=''">
+                        note = #{item.note},
+                    </if>
+                    <if test="item.updateTime!=null and item.updateTime!=''">
+                        updateTime = #{item.updateTime},
+                    </if>
+                </set>
+                where taskID = #{item.taskID};
+            </if>
+        </foreach>
+    </update>
+
+    <insert id="insertList" parameterType="java.util.List">
+        <foreach collection="list" index="index" item="item" separator=";">
+            insert into SyncTaskMonitor (
+            <trim suffixOverrides=",">
+                <if test="item.taskName!=null and item.taskName!=''">
+                    taskName,
+                </if>
+                <if test="item.startTime!=null and item.startTime!=''">
+                    startTime,
+                </if>
+                <if test="item.endTime!=null and item.endTime!=''">
+                    endTime,
+                </if>
+                <if test="item.status!=null and item.status!=''">
+                    status,
+                </if>
+                <if test="item.note!=null and item.note!=''">
+                    note,
+                </if>
+                <if test="item.updateTime!=null and item.updateTime!=''">
+                    updateTime,
+                </if>
+            </trim>
+            ) values (
+            <trim suffixOverrides=",">
+                <if test="item.taskName!=null and item.taskName!=''">
+                    #{item.taskName},
+                </if>
+                <if test="item.startTime!=null and item.startTime!=''">
+                    #{item.startTime},
+                </if>
+                <if test="item.endTime!=null and item.endTime!=''">
+                    #{item.endTime},
+                </if>
+                <if test="item.status!=null and item.status!=''">
+                    #{item.status},
+                </if>
+                <if test="item.note!=null and item.note!=''">
+                    #{item.note},
+                </if>
+                <if test="item.updateTime!=null and item.updateTime!=''">
+                    #{item.updateTime},
+                </if>
+            </trim>
+            )
+        </foreach>
+    </insert>
+    
+</mapper>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hjk.init.hems.hemsinterface.mapper.tr.shijitan.KpDictDepartMapper">
+    <select id="findKangpingDepartId" resultType="int">
+        select ID_Depart from dictdepart where thirdIdDepart=#{code}
+    </select>
+
+    <insert id="insertKangpingDepart" useGeneratedKeys="true" keyProperty="row.idDepart" keyColumn="ID_Depart">
+        insert into dictdepart (thirdIdDepart, DepartName, DepartType, BriefCode, IS_State, IS_Show,
+            ID_Operate, OperateName, OperateTime)
+        values (#{row.thirdIdDepart}, #{row.departName}, #{row.departType}, #{row.briefCode}, '1', 1, -2, #{row.operateName}, #{row.operateTime})
+    </insert>
+</mapper>

@@ -1,0 +1,213 @@
+# 世纪坛对接参数。固定 Token 可用于联调，生产环境可使用客户端凭据签发 JWT。
+local-mock:
+  token: ${SHIJITAN_FIXED_TOKEN:mock-token-012345678901234567890123456789}
+  sm4-key: ${SHIJITAN_SM4_KEY:0123456789abcdef0123456789abcdef}
+  base-url: ${SHIJITAN_PARTNER_URL:http://127.0.0.1:10005}
+
+server:
+  port: 8102
+  servlet:
+    context-path: /
+  tomcat:
+    uri-encoding: UTF-8
+
+spring:
+  hospital: kangping
+  datasource:
+    tr:
+      driver-class-name: com.p6spy.engine.spy.P6SpyDriver
+      db-type: mysql
+      url: jdbc:p6spy:mysql://172.21.11.56:2881/hlzj?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai
+      username: root
+      password: Helian@2026
+      # druid pool
+      type: com.alibaba.druid.pool.DruidDataSource
+      druid:
+        initial-size: 10
+        min-idle: 10
+        max-active: 50
+        max-wait: 60000
+        connection-timeout: 30000
+        read-timeout: 30000
+  redis:
+    database: 8
+    host: 172.16.6.70
+    port: 6379
+    timeout: 5000
+    password: Helian@2022
+    jedis:
+      pool:
+        max-active: 100
+        max-idle: 10
+        max-wait: -1
+        min-idle: 0
+
+
+hospital:
+  name: shijitan
+  api:
+    url: ${api-security.partners.thirdParty.outbound.base-url}
+  operateName: ${KANGPING_OPERATE_NAME:主检系统}
+
+api-token:
+  inbound:
+    mainExam:
+      required: false
+    thirdParty:
+      required: ${THIRD_PARTY_INBOUND_TOKEN_REQUIRED:true}
+  # 世纪坛接口的 Token 开关。
+  enabled: ${API_TOKEN_ENABLED:true}
+  # 仅测试环境开启；固定 Token 仍使用所属账户的 permissions，禁用账户后立即拒绝。
+  test-tokens-enabled: ${API_TEST_TOKENS_ENABLED:true}
+  token-service:
+    # 是否通过接口签发永久 JWT；正式环境保持关闭。
+    never-expire: ${API_TOKEN_NEVER_EXPIRE:false}
+    # JWT 签名及验签密钥，UTF-8 编码后至少 32 字节；不得与客户端或 SM4 密钥复用。
+    signing-key: ${SHIJITAN_JWT_SIGNING_KEY:mock-token-012345678901234567890123456789}
+    # Token 有效期，单位：秒，允许范围 1～86400。
+    default-expires-in-seconds: 6000
+  clients:
+    - client-id: hl_zj
+      test-token: ${local-mock.token}
+      client-secret: ${SHIJITAN_HL_CLIENT_SECRET:local-hl-secret}
+      # 共用固定 Token 仅在本账号注册，提供 hl、tr 两类权限。
+      permissions: [hl, tr]
+      enabled: true
+    - client-id: sjt_tr
+      # 入站测试 Token 必须唯一；此账号保留账号密码认证，不重复注册共用 Token。
+      test-token: ""
+      client-secret: ${SHIJITAN_TR_CLIENT_SECRET:local-tr-secret}
+      permissions: [tr]
+  # 本服务调用其他系统时，向对方申请 Token
+  outbound:
+    mainExam:
+      enabled: ${MAIN_EXAM_OUTBOUND_TOKEN_ENABLED:false}
+      fixed-token: ${local-mock.token}
+      endpoint-url: ${MAIN_EXAM_TOKEN_URL:}
+      client-id: ${MAIN_EXAM_OUTBOUND_CLIENT_ID:}
+      client-secret: ${MAIN_EXAM_OUTBOUND_CLIENT_SECRET:}
+      refresh-before-expiry-seconds: 60
+    thirdParty:
+      enabled: true
+      # 非空时优先使用固定 Token（只填 Token 值，不带 Bearer），不调用获取接口或自动刷新；留空沿用动态获取。
+      fixed-token:
+      # 康平 Token 接口同本方协议，默认使用当前三方主机上的同名接口；可独立覆盖完整 URL。
+      endpoint-url: ${api-security.partners.thirdParty.outbound.base-url}/auth/token
+      # 固定 Token 模式不使用账号密码；留空固定 Token 时使用以下动态获取凭据。
+      client-id: HLToTJ
+      client-secret: 2A200F7B8C2739EC17C22183BA067F57
+      refresh-before-expiry-seconds: 20
+      # 对方返回 never_expire=true、expires_in=-1 时永久缓存；普通 Token 仍提前 20 秒刷新。
+
+api-security:
+  # 报文加密及对接模块开关；Token 鉴权由 api-token.enabled 独立控制。
+  enabled: true
+  # 安全状态的环境标识，用于隔离内存防重放记录，不是 Spring Profile。
+  # 最长 60 字符，使用小写字母、数字及单个连字符分隔，例如 dev、test、prod。
+  environment: shijitan
+  # 联调默认策略：四个方向均开启 SM4-GCM，第三方出站使用独立密钥。
+  # 使用随机 nonce；关闭防重放和时间检查，方便重复使用 Mock 信封。
+  crypto-defaults:
+    # 接收报文允许的时间偏差（秒），仅开启时间校验时生效。
+    allowed-clock-skew-seconds: 300
+    # 已接收 nonce 的保留时间（秒），至少为时间偏差的两倍加 60 秒。
+    # 随机模式防重放记录只存本进程内存，重启清空，不跨实例共享。
+    # 每 60 秒清理过期记录，因此记录过期后可能再驻留约 60 秒（取决于调度）。
+    # 单进程随机 nonce 缓存总上限 100000 条；满时先清理，仍满则拒绝新报文（503）。
+    # 不淘汰未过期记录，避免防重放失效；上限由 InMemoryReplayStateStore 控制。
+    replay-retention-seconds: 660
+    # 解密后明文大小上限（字节），当前为 10 MiB。
+    max-plaintext-bytes: 10485760
+  # inbound：对方调用本服务（请求解密、响应加密）。
+  # outbound：本服务调用对方（请求加密、响应解密），与业务数据流向无关。
+  partners:
+    # 主检系统
+    mainExam:
+      operations: [mainExam.latestQuestionnaire, mainExam.queryReportNo, mainExam.queryPatientExamResult]
+      # 对方调用本服务：用本段密钥解密请求，并加密返回对方的响应。
+      inbound:
+        crypto:
+          # 此方向的 32 位十六进制 SM4 密钥；同一系统两个方向可填写相同值。
+          key-hex: ${local-mock.sm4-key}
+          enabled: false
+          # 每次加密生成 12 字节随机 nonce；不使用实例编号或持久化计数器。
+          random-nonce: true
+          # 拒绝接收重复 nonce：inbound 检查请求，outbound 检查响应；记录在内存。
+          replay-protection-enabled: false
+          # 检查收到的 timestamp 是否在允许时间窗内；关闭后仍参与 AAD 认证。
+          timestamp-validation-enabled: false
+          # 与体软出站相同的 SM4-GCM 信封协议，nonce 为 12 字节随机数。
+          # AAD：version=1\nalg=SM4-GCM\ntimestamp=<信封timestamp>
+          # 每次响应生成新的 nonce。
+      # 本服务调用对方：用本段密钥加密请求，并解密对方的响应。
+      outbound:
+        base-url: ${local-mock.base-url}
+        crypto:
+          # 此方向的 32 位十六进制 SM4 密钥；同一系统两个方向可填写相同值。
+          key-hex: ${local-mock.sm4-key}
+          enabled: true
+          # 每次加密生成 12 字节随机 nonce；不使用实例编号或持久化计数器。
+          random-nonce: true
+          # 拒绝接收重复 nonce：inbound 检查请求，outbound 检查响应；记录在内存。
+          replay-protection-enabled: false
+          # 检查收到的 timestamp 是否在允许时间窗内；关闭后仍参与 AAD 认证。
+          timestamp-validation-enabled: false
+    # 体软系统
+    thirdParty:
+      operations: [thirdParty.reportPreviewPatientId, thirdParty.queryReportNo, thirdParty.queryPatientExamResult]
+      # 对方调用本服务：用本段密钥解密请求，并加密返回对方的响应。
+      inbound:
+        crypto:
+          # 此方向的 32 位十六进制 SM4 密钥；同一系统两个方向可填写相同值。
+          key-hex: 7D22422FEBB2EB3CB637C756EE86397E
+          enabled: true
+          # 每次加密生成 12 字节随机 nonce；不使用实例编号或持久化计数器。
+          random-nonce: true
+          # 拒绝接收重复 nonce：inbound 检查请求，outbound 检查响应；记录在内存。
+          replay-protection-enabled: false
+          # 检查收到的 timestamp 是否在允许时间窗内；关闭后仍参与 AAD 认证。
+          timestamp-validation-enabled: false
+      # 本服务调用对方体软：用本段密钥加密请求，并解密对方的响应。
+      outbound:
+        base-url: http://172.21.2.25:44388/api
+        connect-timeout-millis: 5000
+        read-timeout-millis: 60000
+        ignore-ssl-verify: false
+        crypto:
+          # 此方向的 32 位十六进制 SM4 密钥；同一系统两个方向可填写相同值。
+          key-hex: 7D22422FEBB2EB3CB637C756EE86397E
+          enabled: true
+          # 12 字节 SecureRandom nonce；不分配计数器，不访问状态库。
+          # 三方需按完整随机 nonce 处理，不能再按“实例号+序号”解析。
+          # 随机模式 GCM 的 UTF-8 AAD（无尾部换行）：
+          # version=1\nalg=SM4-GCM\ntimestamp=<信封timestamp>
+          # 每次加密生成 12 字节随机 nonce；不使用实例编号或持久化计数器。
+          random-nonce: true
+          # 当前 Mock 联调关闭响应防重放和时间检查；timestamp 原样用于 GCM AAD。
+          # 拒绝接收重复 nonce：inbound 检查请求，outbound 检查响应；记录在内存。
+          replay-protection-enabled: false
+          # 检查收到的 timestamp 是否在允许时间窗内；关闭后仍参与 AAD 认证。
+          timestamp-validation-enabled: false
+  # 所有随机 nonce 方向使用同一种 UTF-8 AAD 格式（无尾部换行）：
+  # version=1\nalg=SM4-GCM\ntimestamp=<信封timestamp>
+  # 这里的 \n 表示实际换行。
+  # 将本地控制器方法绑定到调用方的 inbound 策略。
+  # 接口绑定由控制器上的 IntegrationInbound 和 Sm4Envelope 注解声明。
+  crypto-test-enabled: ${SHIJITAN_CRYPTO_TEST_ENABLED:false}
+  routes: []
+
+sms:
+  account: "znzj"
+  password: "m8my6k6a"
+  userid: "11094"
+  signature: "世纪坛医院"
+
+logging:
+  level:
+    com.hjk.init.hems.hemsinterface.client.shijitan.sms.SmsClient: "${SMS_CLIENT_LOG_LEVEL:DEBUG}"
+
+# Enable after applying the Kangping report schema to tr.
+shijitan:
+  report-pull:
+    enabled: ${SHIJITAN_REPORT_PULL_ENABLED:false}
+    delay-ms: ${SHIJITAN_REPORT_PULL_DELAY_MS:600000}

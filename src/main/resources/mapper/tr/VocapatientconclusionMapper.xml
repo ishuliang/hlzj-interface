@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.hjk.znzj.mapper.tr.VocapatientconclusionMapper">
+<mapper namespace="com.hjk.init.hems.hemsinterface.mapper.tr.VocapatientconclusionMapper">
 
     <select id="selectTianRuiGeneralReports"
-            resultType="com.hjk.znzj.domain.dto.TianRuiGeneralReport">
+            resultType="com.hjk.init.hems.hemsinterface.domain.dto.TianRuiGeneralReport">
         select
             VocaPatientConclusion.ID_PatientConclusion as idPatientConclusion,
             VocaPatient.patientThirdCode as idPatient,
@@ -34,7 +34,7 @@
             </if>
     </select>
     <select id="selectGeneralReports"
-            resultType="com.hjk.znzj.domain.dto.GeneralConclusionDTO">
+            resultType="com.hjk.init.hems.hemsinterface.domain.dto.GeneralConclusionDTO">
         select
         vpc.ID_PatientConclusion as idPatientConclusion,
         vp.patientThirdCode as idPatient,

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hjk.init.hems.hemsinterface.mapper.tr.VocaPatientJudgmentMapper">
+  <resultMap id="BaseResultMap" type="com.hjk.init.hems.hemsinterface.domain.tr.VocaPatientJudgment">
+    <!--
+      WARNING - @mbg.generated
+    -->
+    <id column="ID_PatientJudgment" jdbcType="INTEGER" property="idPatientJudgment" />
+    <result column="ID_Patient" jdbcType="INTEGER" property="idPatient" />
+    <result column="Type" jdbcType="INTEGER" property="type" />
+    <result column="Operation" jdbcType="VARCHAR" property="operation" />
+    <!--
+    <result column="ID_Operate" jdbcType="INTEGER" property="idOperate" />
+    <result column="OperateName" jdbcType="VARCHAR" property="operateName" />
+    <result column="OperateTime" jdbcType="VARCHAR" property="operateTime" />
+    -->
+    <result column="Note" jdbcType="VARCHAR" property="note" />
+    <result column="ID_FinalExam" jdbcType="INTEGER" property="idFinalExam" />
+    <result column="FinalExamName" jdbcType="VARCHAR" property="finalExamName" />
+    <result column="FinalExamTime" jdbcType="VARCHAR" property="finalExamTime" />
+    <result column="ID_Examined" jdbcType="INTEGER" property="idExamined" />
+    <result column="ExaminedName" jdbcType="VARCHAR" property="examinedName" />
+    <result column="ExaminedTime" jdbcType="VARCHAR" property="examinedTime" />
+    <result column="ID_FinalJudgment" jdbcType="INTEGER" property="idFinalJudgment" />
+    <result column="FinalJudgmentName" jdbcType="VARCHAR" property="finalJudgmentName" />
+    <result column="FinalJudgmentTime" jdbcType="VARCHAR" property="finalJudgmentTime" />
+  </resultMap>
+    <select id="selectByMaxFinalExamTimeAndIdPatients" resultMap="BaseResultMap">
+      SELECT
+        p.ID_Patient,
+        p.FinalExamTime,
+        p.note
+      FROM
+        VocaPatientJudgment p
+      WHERE
+        p.FinalExamTime IN ( SELECT MAX ( FinalExamTime ) FROM VocaPatientJudgment WHERE
+         <foreach collection="idPatients" item="idPatient" open=" ID_Patient in ( " close=" ) " separator=",">
+           #{idPatient}
+         </foreach>
+         )
+        <foreach collection="idPatients" item="idPatient" open=" and ID_Patient in ( " close=" ) " separator=",">
+          #{idPatient}
+        </foreach>
+    </select>
+
+  <select id="selectAllRejectReasonsCount" resultType="java.lang.Integer">
+  select count(p.ID_Patient)
+  from VocaPatientJudgment p where p.operation = 'R' and p.ID_Operate = #{operateId} and type = 2
+  </select>
+</mapper>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hjk.init.hems.hemsinterface.mapper.tr.shijitan.KpVocaPatientExamItemMapper">
+    <select id="findKangpingPatientExamId" resultType="int">
+        select ID_PatientExamItem from vocapatientexamitem
+        where ID_PatientFeeItem=#{patientFee} and thirdItemCode=#{code}
+    </select>
+
+    <insert id="insertKangpingPatientExam" useGeneratedKeys="true" keyProperty="row.idPatientExamItem" keyColumn="ID_PatientExamItem">
+        insert into vocapatientexamitem (ID_Patient, ID_Depart, ID_PatientFeeItem, ID_ExamItem,
+            ExamItemName, thirdItemCode, ExamItemValue, RangeValue, Unit, LISTag, Note, conclusion,
+            DiagnosticResult, OperateName, OperateTime, CheckDoctorName, ReviewDoctorName, CheckDate)
+        values (#{row.idPatient}, #{row.idDepart}, #{row.idPatientFeeItem}, #{row.idExamItem}, #{row.examItemName}, #{row.thirdItemCode},
+            #{row.examItemValue}, #{row.rangeValue}, #{row.unit}, #{row.lisTag}, #{row.note},
+            #{row.conclusion}, #{row.diagnosticResult}, #{row.operateName}, #{row.operateTime},
+            #{row.checkDoctorName}, #{row.reviewDoctorName}, #{row.checkDate})
+    </insert>
+
+    <update id="updateKangpingPatientExam">
+        update vocapatientexamitem set ExamItemName=#{row.examItemName}, ExamItemValue=#{row.examItemValue},
+            RangeValue=#{row.rangeValue}, Unit=#{row.unit}, LISTag=#{row.lisTag}, Note=#{row.note},
+            conclusion=#{row.conclusion}, DiagnosticResult=#{row.diagnosticResult}, OperateName=#{row.operateName},
+            OperateTime=#{row.operateTime}, CheckDoctorName=#{row.checkDoctorName},
+            ReviewDoctorName=#{row.reviewDoctorName}, CheckDate=#{row.checkDate} where ID_PatientExamItem=#{row.idPatientExamItem}
+    </update>
+</mapper>

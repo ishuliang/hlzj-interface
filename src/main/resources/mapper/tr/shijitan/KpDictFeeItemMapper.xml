@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hjk.init.hems.hemsinterface.mapper.tr.shijitan.KpDictFeeItemMapper">
+    <select id="findKangpingFeeId" resultType="int">
+        select ID_FeeItem from dictfeeitem where InterfaceCode1=#{code} and ID_Depart=#{depart}
+    </select>
+
+    <insert id="insertKangpingFee" useGeneratedKeys="true" keyProperty="row.idFeeItem" keyColumn="ID_FeeItem">
+        insert into dictfeeitem (InterfaceCode1, FeeItemName, BriefCode, IS_State, ID_Depart, Price,
+            LimitDiscount, IS_Consum, ID_Operate, OperateName, OperateTime)
+        values (#{row.interfaceCode1}, #{row.feeItemName}, #{row.briefCode}, '1', #{row.idDepart}, 1, '0', 0, -2, #{row.operateName}, #{row.operateTime})
+    </insert>
+</mapper>

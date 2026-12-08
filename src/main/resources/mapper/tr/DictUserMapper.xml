@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.hjk.znzj.mapper.tr.DictUserMapper">
+<mapper namespace="com.hjk.init.hems.hemsinterface.mapper.tr.DictUserMapper">
     <sql id="Base_Column_List">
         ID_User,
         UserName,
@@ -19,7 +19,7 @@
         thirdIdUser,
         SignPicUrl
     </sql>
-    <resultMap id="BaseResultMap" type="com.hjk.znzj.domain.tr.DictUser">
+    <resultMap id="BaseResultMap" type="com.hjk.init.hems.hemsinterface.domain.tr.DictUser">
         <!--
           WARNING - @mbg.generated
         -->

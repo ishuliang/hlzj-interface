@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hjk.init.hems.hemsinterface.mapper.tr.QuestionnaireProblemChoiceDictMapper">
+
+    <sql id="Base_Column_List">
+        id_choice,
+        id_sub,
+        choice_name,
+        choice_name_span,
+        is_default,
+        is_supplement,
+        displayOrder,
+        id_nextsub,
+        ID_Operate,
+        OperateName,
+        OperateTime,
+        ThirdIdSub
+    </sql>
+
+    <resultMap id="BaseResultMap" type="com.hjk.init.hems.hemsinterface.domain.tr.QuestionnaireProblemChoiceDict">
+        <result property="idChoice" column="id_choice"/>
+        <result property="idSub" column="id_sub"/>
+        <result property="choiceName" column="choice_name"/>
+        <result property="choiceNameSpan" column="choice_name_span"/>
+        <result property="isDefault" column="is_default"/>
+        <result property="isSupplement" column="is_supplement"/>
+        <result property="displayOrder" column="displayOrder"/>
+        <result property="idNextSub" column="id_nextsub"/>
+        <result property="idOperate" column="ID_Operate"/>
+        <result property="operateName" column="OperateName"/>
+        <result property="operateTime" column="OperateTime"/>
+        <result property="thirdIdSub" column="ThirdIdSub"/>
+    </resultMap>
+
+
+</mapper>

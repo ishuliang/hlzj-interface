@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hjk.init.hems.hemsinterface.mapper.tr.shijitan.KpVocaPatientFeeItemMapper">
+    <select id="findKangpingPatientFeeId" resultType="int">
+        select ID_PatientFeeItem from vocapatientfeeitem
+        where ID_Patient=#{patient} and ID_Depart=#{depart} and ID_FeeItem=#{fee}
+    </select>
+
+    <insert id="insertKangpingPatientFee" useGeneratedKeys="true" keyProperty="row.idPatientFeeItem" keyColumn="ID_PatientFeeItem">
+        insert into vocapatientfeeitem (ID_Patient, ID_Depart, ID_FeeItem, FeeItemName, Note, ExamineTime)
+        values (#{row.idPatient}, #{row.idDepart}, #{row.idFeeItem}, #{row.feeItemName}, #{row.note}, #{row.examineTime})
+    </insert>
+
+    <update id="updateKangpingPatientFee">
+        update vocapatientfeeitem set FeeItemName=#{row.feeItemName}, Note=#{row.note}, ExamineTime=#{row.examineTime}
+        where ID_PatientFeeItem=#{row.idPatientFeeItem}
+    </update>
+</mapper>
