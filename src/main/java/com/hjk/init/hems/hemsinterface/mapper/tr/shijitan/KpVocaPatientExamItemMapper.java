@@ -4,7 +4,8 @@ import com.hjk.init.hems.hemsinterface.domain.tr.VocaPatientExamItem;
 import org.apache.ibatis.annotations.Param;
 
 public interface KpVocaPatientExamItemMapper {
-    Integer findKangpingPatientExamId(@Param("patientFee") int patientFee, @Param("code") String code);
+    Integer findKangpingPatientExamId(@Param("patientFee") int patientFee, @Param("code") String code,
+                                     @Param("exam") int exam);
 
     int insertKangpingPatientExam(@Param("row") VocaPatientExamItem row);
 

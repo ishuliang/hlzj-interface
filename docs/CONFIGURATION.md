@@ -26,7 +26,7 @@ mvn spring-boot:run
 
 | 操作 | 命令与产物 |
 |---|---|
-| 单测 | `mvn test`。聚焦示例 `mvn "-Dtest=TokenConfigurationTest,MockEnvelopeTest,KangpingReportPullTest" test`。[重点用例与已知差异](FEATURES.md#7-重点测试定位) |
+| 单测 | `mvn test`。聚焦示例 `mvn "-Dtest=TokenConfigurationTest,MockEnvelopeTest,KangpingReportPullTest" test`。[重点用例与已知差异](features/tests.md) |
 | 打包与运行 | `mvn clean package`，选择 profile 后运行 `java -jar target/hems-interface-0.0.1-SNAPSHOT.jar`。POM 的 `prepare-package` 默认复制 Java、选定的 resources 和 POM 到可执行 JAR 的 `BOOT-INF/classes/META-INF/dsh-source/`。`dsh.source.skip` 缺省 `false`，`mvn clean package "-Ddsh.source.skip=true"` 可关闭此次复制。`BOOT-INF/classes/git.properties` 由独立插件生成，`dsh.git.commit` 缺省 `HEAD`。[POM](../pom.xml) |
 | GitLab MR 校验 | `node --test tests/check-commit-message.test.mjs` 验证提交格式脚本。MR 流水线另执行脚本校验实际提交范围。[CI 定义](../.gitlab-ci.yml)、[Node 测试](../tests/check-commit-message.test.mjs) |
 
@@ -76,7 +76,7 @@ mvn spring-boot:run
 
 | 配置 | Java 缺省 / 两个世纪坛 profile | 作用及覆盖 |
 |---|---|---|
-| `api-token.enabled` | `false` / `${API_TOKEN_ENABLED:true}` | 注册签发、认证与方法权限组件。世纪坛安全链按 profile 生效。哪些接口要求权限见[入站权限表](FEATURES.md#2-token-签发校验与出站认证)。 |
+| `api-token.enabled` | `false` / `${API_TOKEN_ENABLED:true}` | 注册签发、认证与方法权限组件。世纪坛安全链按 profile 生效。哪些接口要求权限见[入站权限表](features/token.md)。 |
 | `api-token.inbound.mainExam.required` / `thirdParty.required` | Java 均 `true`。主检两份均 `false`。体软 `shijitan` 为 `${THIRD_PARTY_INBOUND_TOKEN_REQUIRED:true}`，dev 显式 `false` | 分别控制指定主检及第三方路由的入站 Bearer 要求。Mock 信封生成有独立的方法权限。 |
 | `api-token.token-service.signing-key` | 无 Java 默认，两份 YAML 均有回退值 | 用 `SHIJITAN_JWT_SIGNING_KEY` 注入 `<JWT_SIGNING_KEY>`。HS256 要求至少 32 个 UTF-8 字节。代码还校验签名、客户端凭据及已启用加密方向的密钥分离。[IntegrationJwtCodec](../src/main/java/com/hjk/init/hems/hemsinterface/service/token/IntegrationJwtCodec.java) |
 | `api-token.token-service.never-expire` / `default-expires-in-seconds` | Java `false` / 7200 秒。两份 YAML `${API_TOKEN_NEVER_EXPIRE:false}` / 6000 秒 | 有期 JWT 写入 `exp`。永久模式省略 `exp`，签发响应的 `expires_in=-1`，`expires_at`、`expires_at_local` 为 `null`。[IntegrationTokenService](../src/main/java/com/hjk/init/hems/hemsinterface/service/token/IntegrationTokenService.java) |
@@ -92,7 +92,7 @@ mvn spring-boot:run
 
 ## 5. SM4-GCM 的 partner 与方向
 
-`api-security.enabled` 的 Java 缺省为 `false`，两个世纪坛 profile 均启用。`api-security.environment` 隔离安全状态，Java 无默认，两个 profile 均取 `shijitan`，dev 可用 `SHIJITAN_SECURITY_ENVIRONMENT` 覆盖。下表是 `api-security.partners.<partner>.<方向>.crypto.enabled` 的 profile 值。**inbound** 从对方到本服务，**outbound** 从本服务到对方。[配置模型](../src/main/java/com/hjk/init/hems/hemsinterface/config/integration/IntegrationSecurityProperties.java)、[注册表校验](../src/main/java/com/hjk/init/hems/hemsinterface/config/integration/SecurityRegistry.java)、[信封格式与处理链](FEATURES.md#3-sm4-gcm-对接信封)
+`api-security.enabled` 的 Java 缺省为 `false`，两个世纪坛 profile 均启用。`api-security.environment` 隔离安全状态，Java 无默认，两个 profile 均取 `shijitan`，dev 可用 `SHIJITAN_SECURITY_ENVIRONMENT` 覆盖。下表是 `api-security.partners.<partner>.<方向>.crypto.enabled` 的 profile 值。**inbound** 从对方到本服务，**outbound** 从本服务到对方。[配置模型](../src/main/java/com/hjk/init/hems/hemsinterface/config/integration/IntegrationSecurityProperties.java)、[注册表校验](../src/main/java/com/hjk/init/hems/hemsinterface/config/integration/SecurityRegistry.java)、[信封格式与处理链](features/sm4-gcm.md)
 
 | Partner / 方向 | `shijitan` | `shijitan-dev` | `crypto.key-hex` 的配置来源 |
 |---|---|---|---|
@@ -120,7 +120,7 @@ mvn spring-boot:run
 | `shijitan.report-pull.enabled` / `delay-ms` | 两份 YAML 为 `${SHIJITAN_REPORT_PULL_ENABLED:false}` / `${SHIJITAN_REPORT_PULL_DELAY_MS:600000}`。开启会创建任务 Bean。周期注解已注释，当前实际触发方式为手工 HTTP 调用。 | [KangpingReportTask](../src/main/java/com/hjk/init/hems/hemsinterface/task/shijitan/KangpingReportTask.java)、[手工 Controller](../src/main/java/com/hjk/init/hems/hemsinterface/controller/shijitan/TestController.java) |
 | `logging.level.com.hjk.init.hems.hemsinterface.client.shijitan.sms.SmsClient` | 两份均为 `${SMS_CLIENT_LOG_LEVEL:DEBUG}`。所有 profile 输出控制台，除精确 `dev`、`test` 外还向 `./shundelogs` 写滚动文件。配置上限 15 天、单文件 2 GB、总量 5 GB。P6Spy 记录 SQL，集成过滤器与康平客户端代码还会记录明文，实际日志访问与保留待验证。 | [Logback](../src/main/resources/logback-spring.xml)、[P6Spy](../src/main/resources/spy.properties)、[IntegrationSecurityFilter](../src/main/java/com/hjk/init/hems/hemsinterface/filter/integration/IntegrationSecurityFilter.java)、[KangpingClient](../src/main/java/com/hjk/init/hems/hemsinterface/client/shijitan/kangping/KangpingClient.java) |
 | `swagger.enabled`、`occupational.enabled`、`hospital.wj.db-type` | 前两项的基础 YAML 均为 `false`，`ocdtest` 将职业健康同步设为 `true`。`hospital.wj.db-type` 缺省走 `common`，`oceanbase` 选择另一组通用 Mapper。 | [Swagger](../src/main/java/com/hjk/init/hems/hemsinterface/config/Swagger2Config.java)、[职业健康开关](../src/main/java/com/hjk/init/hems/hemsinterface/config/OccupationalSyncSwitch.java)、[Common Mapper](../src/main/java/com/hjk/init/hems/hemsinterface/config/CommonMapperPrimaryConfig.java)、[OceanBase Mapper](../src/main/java/com/hjk/init/hems/hemsinterface/config/OceanBaseMapperPrimaryConfig.java) |
-| `hospital.taskenable`、`hospital.CalendarTask`、`hospital.CalendarUpdateTask` | 对应任务的条件均回退为 `0`。值为 `1` 时分别启用指定站点的周期同步、启动时补历史报告，以及中科的追加更新。另有通用任务与天瑞任务使用各自条件。 | [任务、站点条件与时间](FEATURES.md#6-自动调度启动动作与消息监听) |
+| `hospital.taskenable`、`hospital.CalendarTask`、`hospital.CalendarUpdateTask` | 对应任务的条件均回退为 `0`。值为 `1` 时分别启用指定站点的周期同步、启动时补历史报告，以及中科的追加更新。另有通用任务与天瑞任务使用各自条件。 | [任务、站点条件与时间](features/tasks.md) |
 | `hems.ocr.*` | `rule-version/model-name/model-url/api-key` Java 回退为空，`image-mode=base64`、`max-tokens=2048`、`max-image-bytes=5242880`、`max-images-per-patient=20`、`timeout-ms=30000`。按 profile 提供规则、模型和凭据 `<MODEL_API_KEY>`。 | [OCR 编排](../src/main/java/com/hjk/init/hems/hemsinterface/service/common/ocr/OcrExamResultEnhanceService.java)、[模型客户端](../src/main/java/com/hjk/init/hems/hemsinterface/service/common/ocr/impl/MultimodalModelClientImpl.java) |
 | `hospital.ai.split.*` | AI 拆分、规则升级的 Java 开关默认开启。预热 Bean 要求显式 `warmup-enabled=true`，方法另检查拆分与升级开关。`warmup-cron` 缺省每 10 分钟，`warmup-batch-size` Java 为 50，东华 YAML 为 20。 | [AI 配置模型](../src/main/java/com/hjk/init/hems/hemsinterface/config/HospitalAiSplitProperties.java)、[预热任务](../src/main/java/com/hjk/init/hems/hemsinterface/task/donghua/AiSplitWarmupTask.java)、[东华 profile](../src/main/resources/application-donghua.yml) |
 | `hospital.thirdIdColumn`、`hospital.questionnaire.strategy` | 通用体检数据查询第三方标识列的 Java 缺省为 `hisPatientId`，`ocdtest`、`prod`、`syrmprod` 显式取 `archivesCode`。问卷查询策略按 Bean 名选择，Java 回退为 `defaultQuestionnaireQueryStrategy`。 | [体检数据导入](../src/main/java/com/hjk/init/hems/hemsinterface/service/common/PatientExamResultDataEntry.java)、[问卷重拉](../src/main/java/com/hjk/init/hems/hemsinterface/task/common/UpdateQuestionnaireTask.java) |
@@ -150,4 +150,4 @@ $env:SPRING_APPLICATION_JSON = '{"spring":{"datasource":{"tr":{"max-active":12}}
 
 1. [Dockerfile](../Dockerfile) 声明 Java 8、`EXPOSE 10004`、默认 `PROFILE=beijing301`。仓库没有对应 profile 文件。其 `sh -c` 启动命令使用 `spring.datasource.*`，本项目 `tr` 工厂读取 `spring.datasource.tr.*`。URL 参数中的字面分号会被 shell 解释为分隔符。容器实际启动参数、适用的 profile、数据库覆盖及端口映射均待验证。
 2. 两份世纪坛 profile 和 Dockerfile 有环境专属配置值。现场使用的数据库、Redis、对端地址、凭据管理与日志留存范围待验证。仓库内的 H2 测试表仅供测试，现场 MySQL 表结构与两个 nonce 状态表的部署情况待验证。
-3. 真实 partner 的 Token 端点、SM4 方向密钥、时钟与重放要求、康平自动拉取计划以及短信网关回调可达性均待验证。当前源码行为与测试预期的差异见[重点测试](FEATURES.md#7-重点测试定位)。
+3. 真实 partner 的 Token 端点、SM4 方向密钥、时钟与重放要求、康平自动拉取计划以及短信网关回调可达性均待验证。当前源码行为与测试预期的差异见[重点测试](features/tests.md)。

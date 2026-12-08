@@ -60,7 +60,6 @@ public class KangpingReportWriter {
     @Transactional(transactionManager = "trTransactionManager", rollbackFor = Exception.class)
     public void save(PatientInfoRequest report) {
         Assert.hasText(report.getPatientCode(), "体检号不能为空");
-        Assert.hasText(report.getPatientName(), "姓名不能为空");
         log.info("开始处理体检人信息：{}", report.getPatientCode());
         int patientId = savePatient(report);
         for (DeptInfoRequest department : list(report.getDeptInfos())) {
@@ -89,22 +88,20 @@ public class KangpingReportWriter {
     }
 
     private void replaceDepartmentAttachments(int patientDepartId, List<DeptItemCheckUrl> attachments) {
-        attachmentMapper.deleteDepartmentAttachments(patientDepartId);
-        if (attachments.isEmpty()) {
-            return;
-        }
         List<PatientDeptItemCheckUrl> rows = new ArrayList<>(attachments.size());
         for (DeptItemCheckUrl attachment : attachments) {
+            Assert.isTrue(attachment != null && StringUtils.hasText(attachment.getDeptCheckFileUrl()), "科室附件链接不能为空");
             PatientDeptItemCheckUrl row = new PatientDeptItemCheckUrl();
             row.setIdPatientDepart(patientDepartId);
-            if (attachment != null) {
-                row.setDeptCheckFileUrl(attachment.getDeptCheckFileUrl());
-                row.setDeptCheckFileType(attachment.getDeptCheckFileType());
-                row.setDeptCheckFileName(attachment.getDeptCheckFileName());
-            }
+            row.setDeptCheckFileUrl(attachment.getDeptCheckFileUrl());
+            row.setDeptCheckFileType(blankToNull(attachment.getDeptCheckFileType()));
+            row.setDeptCheckFileName(blankToNull(attachment.getDeptCheckFileName()));
             rows.add(row);
         }
-        attachmentMapper.insertDepartmentAttachments(rows);
+        attachmentMapper.deleteDepartmentAttachments(patientDepartId);
+        if (!rows.isEmpty()) {
+            attachmentMapper.insertDepartmentAttachments(rows);
+        }
     }
 
     private void saveFee(int patient, int depart, FeeItemInfoRequest item) {
@@ -126,26 +123,26 @@ public class KangpingReportWriter {
         Integer id = patientMapper.findKangpingPatientId(report.getPatientCode());
         KpVocaPatient row = new KpVocaPatient();
         row.setPatientCode(report.getPatientCode());
-        row.setPatientName(report.getPatientName());
-        row.setSex(report.getGender());
-        row.setAge(report.getAge());
-        row.setMarriage(report.getMarried());
-        row.setPhone(report.getPhone());
-        row.setIdentityCard(report.getIdCard());
-        row.setGroupName(report.getGroupName());
-        row.setRegisterName(report.getRegisterName());
-        row.setRegisterTime(report.getRegisterTime());
-        row.setOrgName(report.getOrgInfo() == null ? null : report.getOrgInfo().getOrgName());
-        row.setTaskName(report.getOrgTaskInfo() == null ? null : report.getOrgTaskInfo().getTaskName());
-        row.setStartExamTime(report.getFirstExamTime());
-        row.setDepartment(report.getUnitDepartName());
-        row.setUnitDepartName(report.getUnitDepartName());
-        row.setFirstExamCode(report.getFirstExamCode());
-        row.setFirstExamlTime(report.getFirstExamTime());
-        row.setFinalExamCode(report.getFinalExamCode());
-        row.setFianlExamTime(report.getFianlExamTime());
+        row.setPatientName(blankToNull(report.getPatientName()));
+        row.setSex(blankToNull(report.getGender()));
+        row.setAge(blankToNull(report.getAge()));
+        row.setMarriage(blankToNull(report.getMarried()));
+        row.setPhone(blankToNull(report.getPhone()));
+        row.setIdentityCard(blankToNull(report.getIdCard()));
+        row.setGroupName(blankToNull(report.getGroupName()));
+        row.setRegisterName(blankToNull(report.getRegisterName()));
+        row.setRegisterTime(blankToNull(report.getRegisterTime()));
+        row.setOrgName(report.getOrgInfo() == null ? null : blankToNull(report.getOrgInfo().getOrgName()));
+        row.setTaskName(report.getOrgTaskInfo() == null ? null : blankToNull(report.getOrgTaskInfo().getTaskName()));
+        row.setStartExamTime(blankToNull(report.getFirstExamTime()));
+        row.setDepartment(blankToNull(report.getUnitDepartName()));
+        row.setUnitDepartName(row.getDepartment());
+        row.setFirstExamCode(blankToNull(report.getFirstExamCode()));
+        row.setFirstExamlTime(row.getStartExamTime());
+        row.setFinalExamCode(blankToNull(report.getFinalExamCode()));
+        row.setFianlExamTime(blankToNull(report.getFianlExamTime()));
         row.setPatientThirdCode(report.getPatientCode());
-        row.setFinalExamTime(report.getFinalExamTime() == null ? report.getFianlExamTime() : report.getFinalExamTime());
+        row.setFinalExamTime(StringUtils.hasText(report.getFinalExamTime()) ? report.getFinalExamTime() : row.getFianlExamTime());
         if (id == null) {
             log.info("{}需要新增", report.getPatientCode());
             patientMapper.insertKangpingPatient(row);
@@ -164,9 +161,9 @@ public class KangpingReportWriter {
         }
         DictDepart row = new DictDepart();
         row.setThirdIdDepart(code);
-        row.setDepartName(item.getDeptName());
-        row.setDepartType(item.getDepartType());
-        row.setBriefCode(Py.codeOf(item.getDeptName()));
+        row.setDepartName(blankToNull(item.getDeptName()));
+        row.setDepartType(blankToNull(item.getDepartType()));
+        row.setBriefCode(blankToNull(Py.codeOf(row.getDepartName())));
         row.setOperateName("系统");
         row.setOperateTime(DateUtil8.getNowTime_EN());
         departDictMapper.insertKangpingDepart(row);
@@ -178,12 +175,12 @@ public class KangpingReportWriter {
         VocaPatientDepart row = new VocaPatientDepart();
         row.setIdPatient(patient);
         row.setIdDepart(depart);
-        row.setDepartName(item.getDeptName());
-        row.setThirdIdDepart(item.getDeptCode());
-        row.setIsState(item.getState());
-        row.setSummary(item.getSummary());
-        row.setSummaryTime(item.getSummaryTime());
-        row.setNote(item.getNote());
+        row.setDepartName(blankToNull(item.getDeptName()));
+        row.setThirdIdDepart(blankToNull(item.getDeptCode()));
+        row.setIsState(blankToNull(item.getState()));
+        row.setSummary(blankToNull(item.getSummary()));
+        row.setSummaryTime(blankToNull(item.getSummaryTime()));
+        row.setNote(blankToNull(item.getNote()));
         if (id == null) {
             patientDepartMapper.insertKangpingPatientDepart(row);
         } else {
@@ -201,8 +198,8 @@ public class KangpingReportWriter {
         DictFeeItem row = new DictFeeItem();
         row.setIdDepart(depart);
         row.setInterfaceCode1(code);
-        row.setFeeItemName(item.getFeeItemName());
-        row.setBriefCode(Py.codeOf(item.getFeeItemName()));
+        row.setFeeItemName(blankToNull(item.getFeeItemName()));
+        row.setBriefCode(blankToNull(Py.codeOf(row.getFeeItemName())));
         row.setOperateName("系统");
         row.setOperateTime(DateUtil8.getNowTime_EN());
         feeDictMapper.insertKangpingFee(row);
@@ -215,9 +212,9 @@ public class KangpingReportWriter {
         row.setIdPatient(patient);
         row.setIdDepart(depart);
         row.setIdFeeItem(fee);
-        row.setFeeItemName(item.getFeeItemName());
-        row.setNote(item.getDescribe());
-        row.setExamineTime(item.getCheckDate());
+        row.setFeeItemName(blankToNull(item.getFeeItemName()));
+        row.setNote(blankToNull(item.getDescribe()));
+        row.setExamineTime(blankToNull(item.getCheckDate()));
         if (id == null) {
             patientFeeMapper.insertKangpingPatientFee(row);
         } else {
@@ -235,8 +232,8 @@ public class KangpingReportWriter {
         DictExamItem row = new DictExamItem();
         row.setIdDepart(depart);
         row.setInterfaceCode1(code);
-        row.setExamItemName(item.getExamItemName());
-        row.setBriefCode(Py.codeOf(item.getExamItemName()));
+        row.setExamItemName(blankToNull(item.getExamItemName()));
+        row.setBriefCode(blankToNull(Py.codeOf(row.getExamItemName())));
         row.setValuetype(NumberUtil.isNumber(item.getExamItemValue()) ? "2" : "1");
         row.setOperateName("系统");
         row.setOperateTime(DateUtil8.getNowTime_EN());
@@ -245,26 +242,26 @@ public class KangpingReportWriter {
     }
 
     private void savePatientExam(int patient, int depart, int patientFee, int exam, String code, ExamItemInfoRequest item) {
-        Integer id = patientExamMapper.findKangpingPatientExamId(patientFee, code);
+        Integer id = patientExamMapper.findKangpingPatientExamId(patientFee, code, exam);
         VocaPatientExamItem row = new VocaPatientExamItem();
         row.setIdPatient(patient);
         row.setIdDepart(depart);
         row.setIdPatientFeeItem(patientFee);
         row.setIdExamItem(exam);
-        row.setExamItemName(item.getExamItemName());
-        row.setThirdItemCode(item.getExamItemId());
-        row.setExamItemValue(item.getExamItemValue());
-        row.setRangeValue(item.getRangeValue());
-        row.setUnit(item.getUnit());
-        row.setLisTag(item.getExamItemLisTag());
-        row.setNote(item.getExamItemNote());
-        row.setConclusion(item.getExamItemSummary());
-        row.setDiagnosticResult(item.getExamItemView());
-        row.setOperateName(item.getExamItemOperateName());
-        row.setOperateTime(item.getExamItemOperateTime());
-        row.setCheckDoctorName(item.getCheckDoctorName());
-        row.setReviewDoctorName(item.getReviewDoctorName());
-        row.setCheckDate(item.getCheckDate());
+        row.setExamItemName(blankToNull(item.getExamItemName()));
+        row.setThirdItemCode(code);
+        row.setExamItemValue(blankToNull(item.getExamItemValue()));
+        row.setRangeValue(blankToNull(item.getRangeValue()));
+        row.setUnit(blankToNull(item.getUnit()));
+        row.setLisTag(blankToNull(item.getExamItemLisTag()));
+        row.setNote(blankToNull(item.getExamItemNote()));
+        row.setConclusion(blankToNull(item.getExamItemSummary()));
+        row.setDiagnosticResult(blankToNull(item.getExamItemView()));
+        row.setOperateName(blankToNull(item.getExamItemOperateName()));
+        row.setOperateTime(blankToNull(item.getExamItemOperateTime()));
+        row.setCheckDoctorName(blankToNull(item.getCheckDoctorName()));
+        row.setReviewDoctorName(blankToNull(item.getReviewDoctorName()));
+        row.setCheckDate(blankToNull(item.getCheckDate()));
         if (id == null) {
             patientExamMapper.insertKangpingPatientExam(row);
         } else {
@@ -274,20 +271,24 @@ public class KangpingReportWriter {
     }
 
     private void saveConclusion(int patient, ConclusionAndSuggest item, HealthGuidance guidance) {
-        Integer id = conclusionMapper.findKangpingConclusionId(patient, item.getConclusionName(), item.getSuggest());
         KpVocaPatientConclusion row = new KpVocaPatientConclusion();
         row.setIdPatient(patient);
-        row.setConclusionName(item.getConclusionName());
-        row.setSuggest(item.getSuggest());
+        row.setConclusionName(blankToNull(item.getConclusionName()));
+        row.setSuggest(blankToNull(item.getSuggest()));
         row.setDisplayOrder(item.getConclusionOrder());
-        row.setHealthProblemType(item.getType());
-        row.setAnalysis(guidance == null ? null : guidance.getGuidance());
+        row.setHealthProblemType(StringUtils.hasText(item.getType()) ? item.getType() : "2");
+        row.setAnalysis(guidance == null ? null : blankToNull(guidance.getGuidance()));
+        Integer id = conclusionMapper.findKangpingConclusionId(patient, row.getConclusionName(), row.getSuggest());
         if (id == null) {
             conclusionMapper.insertKangpingConclusion(row);
         } else {
             row.setIdPatientConclusion(id);
             conclusionMapper.updateKangpingConclusion(row);
         }
+    }
+
+    private static String blankToNull(String value) {
+        return StringUtils.hasText(value) ? value : null;
     }
 
     private static String externalCode(String code, String fallback) {

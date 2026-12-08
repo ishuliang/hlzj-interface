@@ -3,8 +3,15 @@
 <mapper namespace="com.hjk.init.hems.hemsinterface.mapper.tr.shijitan.KpVocaPatientConclusionMapper">
     <select id="findKangpingConclusionId" resultType="int">
         select ID_PatientConclusion from vocapatientconclusion
-        where ID_Patient=#{patient} and Conclusion_Name=#{name}
-          and coalesce(Suggest, '')=coalesce(#{suggest}, '')
+        where ID_Patient=#{patient}
+        <choose>
+            <when test="name != null">and Conclusion_Name=#{name}</when>
+            <otherwise>and (Conclusion_Name is null or trim(Conclusion_Name)='')</otherwise>
+        </choose>
+        <choose>
+            <when test="suggest != null">and Suggest=#{suggest}</when>
+            <otherwise>and (Suggest is null or trim(Suggest)='')</otherwise>
+        </choose>
     </select>
 
     <insert id="insertKangpingConclusion" useGeneratedKeys="true" keyProperty="row.idPatientConclusion" keyColumn="ID_PatientConclusion">
@@ -13,7 +20,7 @@
     </insert>
 
     <update id="updateKangpingConclusion">
-        update vocapatientconclusion set Suggest=#{row.suggest}, DisplayOrder=#{row.displayOrder},
+        update vocapatientconclusion set Conclusion_Name=#{row.conclusionName}, Suggest=#{row.suggest}, DisplayOrder=#{row.displayOrder},
             healthProblemType=#{row.healthProblemType}, <!-- analysis=#{row.analysis,jdbcType=VARCHAR}, --> Deleted=0 where ID_PatientConclusion=#{row.idPatientConclusion}
     </update>
 </mapper>

@@ -1,10 +1,10 @@
 # 医院接口项目协作约定
 
-先阅读 [CLAUDE.md](CLAUDE.md) 和 [项目宪法](.claude/Constitution.md)，遵守当前医院 profile、分层和测试要求。新会话接手时再读 [功能入口索引](docs/FEATURES.md) 与 [配置/本地启动说明](docs/CONFIGURATION.md)；文档是导航，涉及实现仍以当前源码为准。
+先阅读 [CLAUDE.md](CLAUDE.md) 和 [项目宪法](.claude/Constitution.md)，遵守当前医院 profile、分层和测试要求。新会话从[功能目录](docs/FEATURES.md)选择当前任务涉及的主题，按页内路径核对源码。涉及配置或启动时查阅[配置与本地运行](docs/CONFIGURATION.md)的对应章节。
 
 ## 文档入口
 
-- [功能与入口调用链](docs/FEATURES.md)：按 Controller、定时任务、启动动作整理用途、触发方式、主要源码与依赖；重点索引 Token、SM4-GCM 和世纪坛/康平。
+- [功能目录](docs/FEATURES.md)按任务链接到 `docs/features/` 下的主题页，可单独查阅 Token、SM4-GCM、世纪坛/康平等调用链。
 - [配置与本地运行](docs/CONFIGURATION.md)：profile、默认值、敏感配置占位符和可验证的环境覆盖方式。
 - [世纪坛康平报告字段/SQL 说明](docs/shijitan/kangping-report.md)：报告同步数据映射及相关建表脚本。
 
@@ -33,7 +33,7 @@ node --test tests/check-commit-message.test.mjs
 
 ## 文档维护规则
 
-- 功能入口、路由、权限、依赖、profile 条件或触发时机变更时，同步更新 `docs/FEATURES.md` 的触发方式、调用链和源码路径。
+- 功能入口、路由、权限、依赖、profile 条件或触发时机变更时，同步更新 `docs/features/` 下对应主题页的触发方式、调用链和源码路径。新增、移除或更名主题时，同步更新 `docs/FEATURES.md` 的目录链接。
 - profile/property 默认值变更时同步更新 `docs/CONFIGURATION.md`；只有能由 Java 默认字段、YAML、POM、启动类或部署配置核实的值才写成确定事实。仓库无法证明的标“待验证”。
 - 核对配置覆盖时，从 profile 文件追到实际消费的 Bean。把 YAML 声明值、绑定实测值与现场待验证项分别注明。可复核的示例使用端口、超时等非敏感值。[覆盖验证方法](docs/CONFIGURATION.md#7-核对覆盖是否生效)
 - 明确区分活动的 `@Scheduled`、被注释的调度注解、手动 Controller 和 `@PostConstruct` 启动动作；不要把方法存在等同于它会自动运行。检索监听器时核对是否存在实际 `@RabbitListener` / `@KafkaListener` / `@JmsListener` 等入口。
@@ -54,3 +54,10 @@ node --test tests/check-commit-message.test.mjs
 
 - 在本项目自己的 Git 仓库中处理和提交接口改动；需要隔离开发时从当前开发分支建立 worktree，不切换默认分支作为通用前提。
 - 沿用现有 profile、测试和审查要求；使用团队基座时，通过基座 PROJECT_CONTEXT.md 及开发上下文读取完整公共流程，避免在本文件复制易变命令和配置。
+
+## 项目文档
+
+- 新增、删除或修改功能、接口、定时任务、关键业务流程时，在同一次改动中维护功能目录指向的对应主题页。
+- 修改配置项、默认值、触发频率、环境变量或启动方式时，
+  在同一次改动中更新 `docs/CONFIGURATION.md` 对应条目。
+- 完成任务前检查代码和相关文档是否一致。纯重构且文档描述仍准确时可跳过更新。

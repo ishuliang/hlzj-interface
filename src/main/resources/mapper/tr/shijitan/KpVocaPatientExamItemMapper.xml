@@ -3,7 +3,8 @@
 <mapper namespace="com.hjk.init.hems.hemsinterface.mapper.tr.shijitan.KpVocaPatientExamItemMapper">
     <select id="findKangpingPatientExamId" resultType="int">
         select ID_PatientExamItem from vocapatientexamitem
-        where ID_PatientFeeItem=#{patientFee} and thirdItemCode=#{code}
+        where ID_PatientFeeItem=#{patientFee} and (thirdItemCode=#{code}
+            or ((thirdItemCode is null or trim(thirdItemCode)='') and ID_ExamItem=#{exam}))
     </select>
 
     <insert id="insertKangpingPatientExam" useGeneratedKeys="true" keyProperty="row.idPatientExamItem" keyColumn="ID_PatientExamItem">
@@ -17,7 +18,7 @@
     </insert>
 
     <update id="updateKangpingPatientExam">
-        update vocapatientexamitem set ExamItemName=#{row.examItemName}, ExamItemValue=#{row.examItemValue},
+        update vocapatientexamitem set thirdItemCode=#{row.thirdItemCode}, ExamItemName=#{row.examItemName}, ExamItemValue=#{row.examItemValue},
             RangeValue=#{row.rangeValue}, Unit=#{row.unit}, LISTag=#{row.lisTag}, Note=#{row.note},
             conclusion=#{row.conclusion}, DiagnosticResult=#{row.diagnosticResult}, OperateName=#{row.operateName},
             OperateTime=#{row.operateTime}, CheckDoctorName=#{row.checkDoctorName},

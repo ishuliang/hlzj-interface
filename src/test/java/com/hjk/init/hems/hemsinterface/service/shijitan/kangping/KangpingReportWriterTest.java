@@ -1,8 +1,10 @@
 package com.hjk.init.hems.hemsinterface.service.shijitan.kangping;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.hjk.init.hems.hemsinterface.domain.bo.ConclusionAndSuggest;
 import com.hjk.init.hems.hemsinterface.domain.bo.DeptInfoRequest;
 import com.hjk.init.hems.hemsinterface.domain.bo.DeptItemCheckUrl;
+import com.hjk.init.hems.hemsinterface.domain.bo.FeeItemInfoRequest;
 import com.hjk.init.hems.hemsinterface.domain.bo.HealthGuidance;
 import java.util.Arrays;
 import java.util.Collections;
@@ -100,20 +102,134 @@ public class KangpingReportWriterTest {
     }
 
     @Test
-    public void omitsMissingConclusionTypeAndPreservesItOnUpdate() {
-        jdbc.execute("alter table VocaPatientConclusion alter column healthProblemType set default 'db-default'");
+    public void insertsPatientWithOnlyExamCode() {
+        patient = new PatientInfoRequest();
+        patient.setPatientCode("KP-001");
+        save.run();
+
+        String sql = "select PatientName, Phone, Age, RegisterTime from VocaPatient "
+                + "where PatientCode=? and patientThirdCode=? and IS_State='5'";
+        jdbc.queryForMap(sql, "KP-001", "KP-001").forEach((column, value) -> assertThat(value).as(column).isNull());
+    }
+
+    @Test
+    public void clearsExistingPatientFieldsWhenReportValuesAreBlankOrMissing() {
+        patient.setFinalExamTime(" ");
+        save.run();
+        assertThat(jdbc.queryForObject("select FinalExamTime from VocaPatient", String.class))
+                .isEqualTo(patient.getFianlExamTime());
+        Integer id = jdbc.queryForObject("select ID_Patient from VocaPatient", Integer.class);
+        String patientCode = patient.getPatientCode();
+        patient = new PatientInfoRequest();
+        patient.setPatientCode(patientCode);
+        patient.setPatientName("  ");
+        patient.setAge("");
+        patient.setRegisterTime("  ");
+        patient.setFianlExamTime("");
+        save.run();
+
+        assertThat(jdbc.queryForList("select ID_Patient from VocaPatient", Integer.class)).containsExactly(id);
+        jdbc.queryForMap("select PatientName, Phone, Age, RegisterTime, OrgName, TaskName, "
+                + "FinalExamTime, fianlExamTime from VocaPatient where ID_Patient=?", id)
+                .forEach((column, value) -> assertThat(value).as(column).isNull());
+    }
+
+    @Test
+    public void insertsBlankChildFieldsAsSqlNull() {
+        clearChildFields();
+        save.run();
+        assertNullColumns("select DepartName, DepartType, BriefCode from DictDepart");
+        assertNullColumns("select FeeItemName, BriefCode from DictFeeItem");
+        assertNullColumns("select ExamItemName, BriefCode from DictExamItem");
+        assertNullChildFields();
+    }
+
+    @Test
+    public void clearsExistingChildFieldsOnRepeatedReport() {
+        save.run();
+        clearChildFields();
+        save.run();
+        assertNullChildFields();
+    }
+
+    private void clearChildFields() {
+        DeptInfoRequest dept = patient.getDeptInfos().get(0);
+        dept.setDeptName("  ");
+        dept.setDepartType("");
+        dept.setSummary(null);
+        dept.setSummaryTime("  ");
+        DeptItemCheckUrl attachment = dept.getDeptItemCheckUrls().get(0);
+        attachment.setDeptCheckFileType("");
+        attachment.setDeptCheckFileName("  ");
+        FeeItemInfoRequest fee = dept.getFeeItemInfos().get(0);
+        fee.setFeeItemName(" ");
+        fee.setDescribe(null);
+        fee.setCheckDate(" ");
+        ExamItemInfoRequest exam = fee.getExamItemInfos().get(0);
+        exam.setExamItemName("");
+        exam.setExamItemValue(" ");
+        exam.setExamItemOperateTime("  ");
+        exam.setUnit(null);
+        patient.getConclusionAndSuggest().get(0).setConclusionOrder(null);
+    }
+
+    private void assertNullChildFields() {
+        assertNullColumns("select DepartName, Summary, SummaryTime from VocaPatientDepart");
+        assertNullColumns("select FeeItemName, Note, ExamineTime from VocaPatientFeeItem");
+        assertNullColumns("select ExamItemName, ExamItemValue, OperateTime, Unit from VocaPatientExamItem");
+        assertNullColumns("select DeptCheckFileType, DeptCheckFileName from PatientDeptItemCheckUrl");
+        assertNullColumns("select DisplayOrder from VocaPatientConclusion");
+    }
+
+    private void assertNullColumns(String sql) {
+        jdbc.queryForMap(sql).forEach((column, value) -> assertThat(value).as(column).isNull());
+    }
+
+    @Test
+    public void usesFallbackCodeToUpdateExistingExam() {
+        ExamItemInfoRequest exam = patient.getDeptInfos().get(0).getFeeItemInfos().get(0).getExamItemInfos().get(0);
+        exam.setExamItemId(" ");
+        exam.setRptItemCode("ALT-01");
+        save.run();
+        String sql = "select thirdItemCode from VocaPatientExamItem";
+        assertThat(jdbc.queryForObject(sql, String.class)).isEqualTo("ALT-01");
+        jdbc.update("update VocaPatientExamItem set thirdItemCode=null");
+        exam.setExamItemValue("");
+        save.run();
+        save.run();
+        assertThat(jdbc.queryForList(sql, String.class)).containsExactly("ALT-01");
+        assertNullColumns("select ExamItemValue from VocaPatientExamItem");
+    }
+
+    @Test
+    public void reusesConclusionWithBlankNameAndSuggestion() {
+        ConclusionAndSuggest conclusion = patient.getConclusionAndSuggest().get(0);
+        conclusion.setConclusionName("  ");
+        conclusion.setSuggest("");
+        save.run();
+        assertNullColumns("select Conclusion_Name, Suggest from VocaPatientConclusion");
+        conclusion.setConclusionName(null);
+        conclusion.setSuggest(null);
+        conclusion.setType("updated");
+        save.run();
+        assertThat(jdbc.queryForList("select healthProblemType from VocaPatientConclusion", String.class))
+                .containsExactly("updated");
+    }
+
+    @Test
+    public void defaultsMissingConclusionTypeToTwoOnInsertAndUpdate() {
         String sql = "select healthProblemType from VocaPatientConclusion";
         patient.getConclusionAndSuggest().get(0).setType(null);
         save.run();
-        assertThat(jdbc.queryForObject(sql, String.class)).isEqualTo("db-default");
+        assertThat(jdbc.queryForObject(sql, String.class)).isEqualTo("2");
 
         patient.getConclusionAndSuggest().get(0).setType("reported-type");
         save.run();
         assertThat(jdbc.queryForObject(sql, String.class)).isEqualTo("reported-type");
 
-        patient.getConclusionAndSuggest().get(0).setType(null);
+        patient.getConclusionAndSuggest().get(0).setType("  ");
         save.run();
-        assertThat(jdbc.queryForObject(sql, String.class)).isEqualTo("reported-type");
+        assertThat(jdbc.queryForObject(sql, String.class)).isEqualTo("2");
     }
 
     @Test
@@ -156,7 +272,7 @@ public class KangpingReportWriterTest {
         assertThat(jdbc.queryForObject("select DeptCheckFileName from PatientDeptItemCheckUrl "
                 + "where DeptCheckFileUrl='/updated.pdf' and DeptCheckFileType='2'", String.class)).isEqualTo("科室报告");
         dept.setDeptItemCheckUrls(Collections.singletonList(new DeptItemCheckUrl()));
-        assertThatThrownBy(save::run).isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
+        assertThatThrownBy(save::run).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("科室附件链接");
         assertThat(jdbc.queryForList(urls, String.class, dept.getDeptCode()))
                 .containsExactlyInAnyOrder("/updated.pdf", "/second.pdf");
         dept.setDeptItemCheckUrls(Collections.emptyList());
