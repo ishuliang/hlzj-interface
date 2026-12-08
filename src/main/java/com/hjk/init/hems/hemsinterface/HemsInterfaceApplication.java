@@ -9,7 +9,6 @@ import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
 import org.springframework.context.EnvironmentAware;
 import org.springframework.core.env.Environment;
 import org.springframework.validation.annotation.Validated;
-import tk.mybatis.spring.annotation.MapperScan;
 
 import java.util.Arrays;
 
@@ -17,7 +16,6 @@ import java.util.Arrays;
 @SpringBootApplication(exclude = {DataSourceAutoConfiguration.class, SecurityAutoConfiguration.class,
         UserDetailsServiceAutoConfiguration.class})
 @Validated
-@MapperScan(basePackages = "com.hjk.init.**.mapper.**")
 public class HemsInterfaceApplication implements EnvironmentAware {
 
     public static void main(String[] args) {

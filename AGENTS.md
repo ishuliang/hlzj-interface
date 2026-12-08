@@ -1,4 +1,4 @@
-# 医院接口项目协作约定
+# 世纪坛 / 康平精简分支协作约定
 
 先阅读 [CLAUDE.md](CLAUDE.md) 和 [项目宪法](.claude/Constitution.md)，遵守当前医院 profile、分层和测试要求。新会话从[功能目录](docs/FEATURES.md)选择当前任务涉及的主题，按页内路径核对源码。涉及配置或启动时查阅[配置与本地运行](docs/CONFIGURATION.md)的对应章节。
 
@@ -13,7 +13,7 @@
 项目按 Java 8 构建，使用本机安装的 Maven。[构建配置](pom.xml)、[PowerShell 本地启动](docs/CONFIGURATION.md#1-从本地启动)
 
 ```bash
-# 本地世纪坛开发 profile；仓库 application.yml 裸跑默认是 ocdtest
+# 默认 shijitan-dev。启动之前先按配置文档设置本地测试库和 Mock 对端
 SPRING_PROFILES_ACTIVE=shijitan-dev mvn spring-boot:run
 
 # 全部 Java 测试 / 指定测试
@@ -39,7 +39,7 @@ node --test tests/check-commit-message.test.mjs
 - 明确区分活动的 `@Scheduled`、被注释的调度注解、手动 Controller 和 `@PostConstruct` 启动动作；不要把方法存在等同于它会自动运行。检索监听器时核对是否存在实际 `@RabbitListener` / `@KafkaListener` / `@JmsListener` 等入口。
 - 配置文档严禁复制密码、Token、签名密钥、SM4 key、内网主机名/IP、带凭据 URL；统一写成占位符。发现静态凭据时只记“文件存在配置值/待验证”，安全迁移或轮换需单独授权处理。
 - 文档里的路径必须可从 Markdown 所在位置直接定位到仓库源码；文档不可取代源码、partner 协议或部署团队的最终确认。
-- 本次仅文档整理；若文档审查发现代码/配置风险，只记事实和“待验证”，不要顺手修改运行代码或环境值。
+- 此分支只维护 Token、SM4-GCM、世纪坛、康平、短信及其公共依赖。复用其他站点功能时查阅共享分支。
 
 ## 任务与提交
 

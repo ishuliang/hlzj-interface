@@ -17,3 +17,7 @@
 | 短信送达回执 | 网关 `POST /HLOpenApi/OpenSms` 推送含 `statusbox` 的 XML。逐条记录状态与脱敏号码，`10` 记成功，其余记异常。接收或解析失败也返回纯文本 `1`。 | 依赖 HTTP 回调和日志，方法没有数据库写入。[OpenSmsController](../../src/main/java/com/hjk/init/hems/hemsinterface/controller/kangping/hjk/OpenSmsController.java) |
 
 **报告写入边界。** 单份明细使用 `state=0`、`patientCodes=[体检号]`、`pageNum=1`、`pageSize=1`。只有 `hasMore` 非 true、恰有一行且体检号一致才进入 `save()`。每份报告用一个 `trTransactionManager` 事务写患者、科室、收费项、检查项和结论，并按外部编码匹配或创建字典项。患者主表按体检号匹配。患者和各明细表的可选文本（含时间）缺失或为空白时写入 SQL NULL，再次同步会清空匹配行的对应旧值。新建字典项也遵循此规则。已返回科室的附件按 `ID_PatientDepart` 全量替换，缺失或空集合也会清空该科室旧附件。结论类型 `type` 缺失或为空白时，新增和更新均将 `healthProblemType` 写为 `2`。结论 `analysis` 的写入目前在 XML 中注释，已有分析内容保留。字段与数据库准备见[康平报告说明](../shijitan/kangping-report.md)、[患者扩展列 SQL](../shijitan/kangping-patient-extra-columns-mysql.sql)、[附件表 SQL](../shijitan/kangping-department-attachments-mysql.sql)、[实际 Mapper XML](../../src/main/resources/mapper/tr/shijitan)、[写入与回滚测试](../../src/test/java/com/hjk/init/hems/hemsinterface/service/shijitan/kangping/KangpingReportWriterTest.java)。
+
+短信正文由请求的 `data.content` 提供，签名和校验逻辑在短信服务中。仓库没有独立短信模板文件。[短信服务](../../src/main/java/com/hjk/init/hems/hemsinterface/service/shijitan/sms/SmsService.java)
+
+历史脚本涉及报告写入的 `DiagnosticResult` 等列，同时修改其他业务表。它对本站点的适用范围待 DBA 确认，保留作参考。[主检字段加长 SQL](../sql/主检字段加长.sql)

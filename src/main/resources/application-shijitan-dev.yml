@@ -23,12 +23,6 @@ spring:
         max-wait: 60000
         connection-timeout: 30000
         read-timeout: 30000
-  redis:
-    host: ${KANGPING_REDIS_HOST:localhost}
-    port: ${KANGPING_REDIS_PORT:6379}
-    password: ${KANGPING_REDIS_PASSWORD:}
-    database: ${KANGPING_REDIS_DATABASE:0}
-    timeout: 5s
 
 hospital:
   name: shijitan

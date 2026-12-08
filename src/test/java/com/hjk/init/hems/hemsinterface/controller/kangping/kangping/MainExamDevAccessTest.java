@@ -20,6 +20,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @RunWith(SpringRunner.class)
 @ActiveProfiles("shijitan-dev")
 @SpringBootTest(classes = HemsInterfaceApplication.class, properties = {
+        "api-security.crypto-test-enabled=true", "api-token.inbound.thirdParty.required=true",
+        "api-security.partners.thirdParty.outbound.crypto.enabled=true",
         "spring.datasource.tr.url=jdbc:h2:mem:shijitanDev", "spring.datasource.tr.driver-class-name=org.h2.Driver"})
 @AutoConfigureMockMvc
 public class MainExamDevAccessTest {

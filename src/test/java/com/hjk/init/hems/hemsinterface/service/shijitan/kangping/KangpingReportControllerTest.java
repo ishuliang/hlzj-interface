@@ -26,7 +26,6 @@ public class KangpingReportControllerTest {
         assertThat(TestController.class.getAnnotation(org.springframework.context.annotation.Profile.class).value())
                 .contains("shijitan", "shijitan-dev");
         assertThat(com.hjk.init.hems.hemsinterface.task.shijitan.KangpingReportTask.class
-                .getMethod("pullReport").getAnnotation(Scheduled.class).fixedDelayString())
-                .isEqualTo("${shijitan.report-pull.delay-ms:600000}");
+                .getMethod("pullReport").getAnnotation(Scheduled.class)).isNull();
     }
 }

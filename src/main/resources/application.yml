@@ -8,15 +8,10 @@ server:
     config: classpath:logback-spring.xml
 spring:
   profiles:
-    active: ocdtest
+    active: shijitan-dev
   servlet:
     multipart:
       max-file-size: 30MB
       max-request-size: 30MB
 swagger:
-  enabled: false
-# 职业健康（职业病）数据同步总开关，默认关闭
-occupational:
-  # true=启用：定时同步职业健康基础字典 + 跟随现有分科数据同步流程同步体检人职业检数据（人员职业资料、电测听）
-  # false=关闭（默认）：不启用任何职业健康数据同步，对现有链路无影响
   enabled: false

@@ -23,7 +23,7 @@ import java.util.Properties;
  * @Author:shiminghui
  * @date:2024/5/10 14:30
  */
-@MapperScan(basePackages = "com.hjk.init.**.mapper.tr", sqlSessionFactoryRef = "trSqlSessionFactory")
+@MapperScan(basePackages = "com.hjk.init.hems.hemsinterface.mapper.tr.shijitan", sqlSessionFactoryRef = "trSqlSessionFactory")
 @Configuration
 public class TrDataSourceConfig {
 
@@ -50,7 +50,7 @@ public class TrDataSourceConfig {
         ds.getConnection();
         SqlSessionFactoryBean bean = new SqlSessionFactoryBean();
         bean.setDataSource(ds);
-        bean.setMapperLocations(new PathMatchingResourcePatternResolver().getResources("classpath*:/mapper/tr/**/*.xml"));
+        bean.setMapperLocations(new PathMatchingResourcePatternResolver().getResources("classpath*:/mapper/tr/shijitan/*.xml"));
         bean.setPlugins(new Interceptor[]{this.getPageHelper()});
         return bean.getObject();
     }

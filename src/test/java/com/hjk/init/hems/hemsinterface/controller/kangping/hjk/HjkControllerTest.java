@@ -34,6 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("shijitan")
 @SpringBootTest(classes = HemsInterfaceApplication.class, properties = {
         "spring.datasource.tr.url=jdbc:h2:mem:shijitan",
+        "api-token.inbound.mainExam.required=true",
         "spring.datasource.tr.driver-class-name=org.h2.Driver",
         "api-security.partners.thirdParty.outbound.base-url=http://third-party.test/prefix",
         "sms.signature=腾飞科技",
@@ -61,6 +62,8 @@ public class HjkControllerTest {
     @Test
     public void excludesReportImportSqlFromTheHospitalSessionFactory() {
         assertThat(trSqlSessionFactory.getConfiguration().hasStatement(
+                "com.hjk.init.hems.hemsinterface.mapper.tr.shijitan.KpVocaPatientMapper.findKangpingPatientId")).isTrue();
+        assertThat(trSqlSessionFactory.getConfiguration().hasStatement(
                 "com.hjk.shijitan.mapper.tr.DictUserMapper.queryDictUserByThirdIdUser")).isFalse();
     }
 
@@ -75,6 +78,7 @@ public class HjkControllerTest {
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         String token = new ObjectMapper().readTree(response).get("access_token").asText();
         mvc.perform(post("/kangping/test/encryptMockEnvelope").header("Authorization", "Bearer " + token)
+                .param("partner", "thirdParty")
                 .contentType(MediaType.APPLICATION_JSON).content("{\"pageNum\":1}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.alg").value("SM4-GCM"))
                 .andExpect(jsonPath("$.tag").isNotEmpty());
