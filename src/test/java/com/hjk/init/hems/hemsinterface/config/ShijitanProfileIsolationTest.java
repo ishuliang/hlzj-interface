@@ -1,0 +1,41 @@
+package com.hjk.init.hems.hemsinterface.config;
+
+import com.hjk.init.hems.hemsinterface.HemsInterfaceApplication;
+import com.hjk.init.hems.hemsinterface.controller.kangping.hjk.HjkController;
+import com.hjk.init.hems.hemsinterface.controller.kangping.kangping.ExamIntegrationController;
+import com.hjk.init.hems.hemsinterface.controller.token.TokenController;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.ApplicationContext;
+import org.springframework.test.context.junit4.SpringRunner;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+@RunWith(SpringRunner.class)
+@SpringBootTest(classes = HemsInterfaceApplication.class, properties = {
+        "spring.profiles.active=profile-isolation-test", "hospital.name=profile-isolation-test",
+        "hospital.api.url=http://localhost", "spring.datasource.tr.url=jdbc:h2:mem:isolation",
+        "spring.datasource.tr.driver-class-name=org.h2.Driver"})
+public class ShijitanProfileIsolationTest {
+    @Autowired
+    private ApplicationContext context;
+
+    @Test
+    public void otherProfilesStartWithoutShijitanEndpointsOrSecurityFilters() {
+        assertThat(context.getBeansOfType(TokenController.class)).isEmpty();
+        assertThat(context.getBeansOfType(ExamIntegrationController.class)).isEmpty();
+        assertThat(context.getBeansOfType(HjkController.class)).isEmpty();
+        assertThat(context.getBeansOfType(com.hjk.init.hems.hemsinterface.controller.kangping.hjk.OpenSmsController.class)).isEmpty();
+        assertThat(context.getBeansOfType(com.hjk.init.hems.hemsinterface.controller.kangping.hjk.HjkExceptionHandler.class)).isEmpty();
+        assertThat(context.getBeansOfType(com.hjk.init.hems.hemsinterface.controller.kangping.kangping.KangpingExceptionHandler.class)).isEmpty();
+        assertThat(context.getBeansOfType(com.hjk.init.hems.hemsinterface.service.shijitan.kangping.impl.ExamDataServiceImpl.class)).isEmpty();
+        assertThat(context.getBeansOfType(com.hjk.init.hems.hemsinterface.service.shijitan.kangping.impl.MockCryptoServiceImpl.class)).isEmpty();
+        assertThat(context.getBeansOfType(com.hjk.init.hems.hemsinterface.service.shijitan.sms.SmsService.class)).isEmpty();
+        assertThat(context.getBeansOfType(com.hjk.init.hems.hemsinterface.client.shijitan.kangping.KangpingClient.class)).isEmpty();
+        assertThat(context.getBeansOfType(com.hjk.init.hems.hemsinterface.client.shijitan.sms.SmsClient.class)).isEmpty();
+        assertThat(context.containsBean("springSecurityFilterChain")).isFalse();
+        assertThat(context.containsBean("integrationSecurityFilterRegistration")).isFalse();
+    }
+}

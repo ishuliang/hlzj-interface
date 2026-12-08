@@ -1,0 +1,96 @@
+package com.hjk.init.hems.hemsinterface.service.shijitan.kangping.impl;
+
+import com.hjk.init.hems.hemsinterface.service.shijitan.kangping.ExamDataService;
+
+import com.hjk.init.hems.hemsinterface.client.shijitan.kangping.KangpingClient;
+import com.hjk.init.hems.hemsinterface.domain.bo.PatientCodeResponse;
+import com.hjk.init.hems.hemsinterface.domain.bo.QueryPatientCodeRequest;
+import com.hjk.init.hems.hemsinterface.domain.bo.QueryPatientExamDataRequest;
+import com.hjk.init.hems.hemsinterface.domain.bo.ThirdApiResponse;
+import com.hjk.init.hems.hemsinterface.domain.bo.PatientInfoDataResponse;
+import com.hjk.init.hems.hemsinterface.domain.bo.PatientExamResultRequestParam;
+import com.hjk.init.hems.hemsinterface.exceptions.KangpingBusinessFailure;
+import com.hjk.init.hems.hemsinterface.exceptions.SecurityFailure;
+import com.hjk.init.hems.hemsinterface.domain.bo.DeptInfoRequest;
+import com.hjk.init.hems.hemsinterface.domain.bo.ExamItemInfoRequest;
+import java.util.Collection;
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import org.springframework.util.StringUtils;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+@Slf4j
+@Service("kangpingExamDataService")
+@org.springframework.context.annotation.Profile({"shijitan", "shijitan-dev"})
+public class ExamDataServiceImpl implements ExamDataService {
+    private final KangpingClient client;
+
+    public ExamDataServiceImpl(KangpingClient client) {
+        this.client = client;
+    }
+
+    @Override
+    public List<PatientCodeResponse> queryReportNo(QueryPatientCodeRequest request) {
+        try {
+            ThirdApiResponse<List<PatientCodeResponse>> response = client.queryReportNo(request);
+            requireSuccessfulQuery(response, "查询体检编号失败");
+            return response.getRsp();
+        } catch (SecurityFailure | KangpingBusinessFailure failure) {
+            // 加密配置、状态持久化或解密错误应明确返回，不能伪装成无报告。
+            throw failure;
+        } catch (Exception failure) {
+            log.warn("module=business operation=queryReportNo exceptionType={}", failure.getClass().getSimpleName());
+            throw new SecurityFailure(502, "KANGPING_UPSTREAM_ERROR", "调用体软查询接口失败");
+        }
+    }
+
+    @Override
+    public PatientInfoDataResponse getPatientInfoRequestList(QueryPatientExamDataRequest request) {
+        return queryPatientExamResult(request).getRsp();
+    }
+
+    @Override
+    public ThirdApiResponse<PatientInfoDataResponse> queryPatientExamResult(QueryPatientExamDataRequest request) {
+        PatientExamResultRequestParam param = new PatientExamResultRequestParam();
+        param.setPageSize(request.getPageSize());
+        param.setPageNum(request.getPageNum());
+        param.setStartDate(request.getStartDate() == null ? "" : request.getStartDate());
+        param.setEndDate(request.getEndDate() == null ? "" : request.getEndDate());
+        param.setState(request.getState() == null ? "" : String.valueOf(request.getState()));
+        param.setPatientCodes(request.getPatientCodes());
+        ThirdApiResponse<PatientInfoDataResponse> response = client.getPatientInfoRequestList(param);
+        requireSuccessfulQuery(response, "查询体检人列表失败");
+        if (response.getRsp() == null) {
+            throw new SecurityFailure(502, "KANGPING_QUERY_FAILED", "查询体检人列表失败");
+        }
+        present(response.getRsp().getRows())
+                .flatMap(patient -> present(patient.getDeptInfos()))
+                .forEach(this::updateDepartmentSummary);
+        return response;
+    }
+
+    private void requireSuccessfulQuery(ThirdApiResponse<?> response, String fallback) {
+        if (response == null || response.getCode() == null || response.getCode() != 200) {
+            log.error(fallback);
+            throw new KangpingBusinessFailure(response.getMessage());
+        }
+    }
+
+    private void updateDepartmentSummary(DeptInfoRequest department) {
+        String summary = present(department.getFeeItemInfos())
+                .flatMap(feeItem -> present(feeItem.getExamItemInfos()))
+                .map(ExamItemInfoRequest::getExamItemSummary)
+                .filter(StringUtils::hasText)
+                .collect(Collectors.joining());
+        if (!summary.isEmpty()) {
+            department.setSummary(summary);
+        }
+    }
+
+    private static <T> Stream<T> present(Collection<T> values) {
+        return values == null ? Stream.empty() : values.stream().filter(Objects::nonNull);
+    }
+}
