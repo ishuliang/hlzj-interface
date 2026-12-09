@@ -7,7 +7,7 @@ import com.hjk.init.hems.hemsinterface.config.integration.IntegrationSecurityPro
 import com.hjk.init.hems.hemsinterface.config.integration.SecurityRegistry;
 import com.hjk.init.hems.hemsinterface.config.integration.IntegrationSecurityProperties.Direction;
 import com.hjk.init.hems.hemsinterface.config.token.TokenProperties;
-import com.hjk.init.hems.hemsinterface.controller.kangping.kangping.ExamIntegrationController;
+import com.hjk.init.hems.hemsinterface.controller.kangping.KangPingController;
 import com.hjk.init.hems.hemsinterface.repository.crypto.RoutingSecurityStateStore;
 import com.hjk.init.hems.hemsinterface.service.crypto.EnvelopeService;
 import com.hjk.init.hems.hemsinterface.service.shijitan.kangping.MockCryptoService;
@@ -46,7 +46,8 @@ public class EncryptedExamDataResponseTest {
         for (String name : Arrays.asList("mainExam", "thirdParty")) {
             IntegrationSecurityProperties.Partner partner = new IntegrationSecurityProperties.Partner();
             partner.setOperations(name.equals("mainExam")
-                    ? Arrays.asList("mainExam.queryPatientExamResult", "mainExam.queryReportNo")
+                    ? Arrays.asList("mainExam.queryPatientExamResult", "mainExam.queryReportNo",
+                            "mainExam.queryUserInfo")
                     : Collections.singletonList("thirdParty.queryPatientExamResult"));
             partner.getOutbound().setBaseUrl("http://mock-third-party");
             for (IntegrationSecurityProperties.Direction direction : Arrays.asList(partner.getInbound(), partner.getOutbound())) {
@@ -84,7 +85,7 @@ public class EncryptedExamDataResponseTest {
                         assertThat(plain.path("state").asText()).isEqualTo("3");
                         assertThat(plain.path("patientCodes").get(0).asText()).isEqualTo("P001");
                     }).andRespond(withSuccess(thirdResponse, MediaType.APPLICATION_JSON));
-            ExamIntegrationController controller = new ExamIntegrationController(new ExamDataServiceImpl(client), mock(MockCryptoService.class));
+            KangPingController controller = new KangPingController(new ExamDataServiceImpl(client), mock(MockCryptoService.class));
             MockMvc initial = MockMvcBuilders.standaloneSetup(controller).build();
             WebApplicationContext context = initial.getDispatcherServlet().getWebApplicationContext();
             RequestMappingHandlerMapping mappings = context.getBean(RequestMappingHandlerMapping.class);

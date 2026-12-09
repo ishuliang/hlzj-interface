@@ -1,7 +1,7 @@
 package com.hjk.init.hems.hemsinterface.service.shijitan.kangping;
 
 import com.hjk.init.hems.hemsinterface.domain.bo.SyncUserDictRequestParam;
-import com.hjk.init.hems.hemsinterface.domain.bo.ThirdApiResponse;
+import com.hjk.init.hems.hemsinterface.domain.bo.KangPingResponse;
 import com.hjk.init.hems.hemsinterface.domain.vo.UserDictRspVO;
 import com.hjk.init.hems.hemsinterface.domain.vo.UserDictVO;
 import com.hjk.init.hems.hemsinterface.mapper.tr.shijitan.KpDictUserHospitalMapper;
@@ -36,12 +36,12 @@ public class KangpingUserDictSyncServiceTest {
         assertThat(users).extracting(UserDictVO::getUserCode).containsExactly("U001");
     }
 
-    private ThirdApiResponse<UserDictRspVO> response(int pageNum, String pageTotal, List<UserDictVO> rows) {
+    private KangPingResponse<UserDictRspVO> response(int pageNum, String pageTotal, List<UserDictVO> rows) {
         UserDictRspVO page = new UserDictRspVO();
         page.setPageNum(pageNum);
         page.setPageTotal(pageTotal);
         page.setRows(rows);
-        ThirdApiResponse<UserDictRspVO> response = new ThirdApiResponse<>();
+        KangPingResponse<UserDictRspVO> response = new KangPingResponse<>();
         response.setCode(200);
         response.setRsp(page);
         return response;

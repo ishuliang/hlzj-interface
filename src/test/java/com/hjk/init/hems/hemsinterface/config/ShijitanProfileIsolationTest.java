@@ -1,8 +1,9 @@
 package com.hjk.init.hems.hemsinterface.config;
 
 import com.hjk.init.hems.hemsinterface.HemsInterfaceApplication;
+import com.hjk.init.hems.hemsinterface.controller.kangping.KangPingExceptionHandler;
 import com.hjk.init.hems.hemsinterface.controller.kangping.hjk.HjkController;
-import com.hjk.init.hems.hemsinterface.controller.kangping.kangping.ExamIntegrationController;
+import com.hjk.init.hems.hemsinterface.controller.kangping.KangPingController;
 import com.hjk.init.hems.hemsinterface.controller.token.TokenController;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -25,11 +26,11 @@ public class ShijitanProfileIsolationTest {
     @Test
     public void otherProfilesStartWithoutShijitanEndpointsOrSecurityFilters() {
         assertThat(context.getBeansOfType(TokenController.class)).isEmpty();
-        assertThat(context.getBeansOfType(ExamIntegrationController.class)).isEmpty();
+        assertThat(context.getBeansOfType(KangPingController.class)).isEmpty();
         assertThat(context.getBeansOfType(HjkController.class)).isEmpty();
         assertThat(context.getBeansOfType(com.hjk.init.hems.hemsinterface.controller.kangping.hjk.OpenSmsController.class)).isEmpty();
         assertThat(context.getBeansOfType(com.hjk.init.hems.hemsinterface.controller.kangping.hjk.HjkExceptionHandler.class)).isEmpty();
-        assertThat(context.getBeansOfType(com.hjk.init.hems.hemsinterface.controller.kangping.kangping.KangpingExceptionHandler.class)).isEmpty();
+        assertThat(context.getBeansOfType(KangPingExceptionHandler.class)).isEmpty();
         assertThat(context.getBeansOfType(com.hjk.init.hems.hemsinterface.service.shijitan.kangping.impl.ExamDataServiceImpl.class)).isEmpty();
         assertThat(context.getBeansOfType(com.hjk.init.hems.hemsinterface.service.shijitan.kangping.impl.MockCryptoServiceImpl.class)).isEmpty();
         assertThat(context.getBeansOfType(com.hjk.init.hems.hemsinterface.service.shijitan.sms.SmsService.class)).isEmpty();

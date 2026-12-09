@@ -8,7 +8,7 @@ import com.hjk.init.hems.hemsinterface.util.integration.SecretValues;
 import com.hjk.init.hems.hemsinterface.config.integration.SecurityRegistry;
 import com.hjk.init.hems.hemsinterface.domain.integration.DirectionPolicy;
 import com.hjk.init.hems.hemsinterface.domain.token.AccessToken;
-import com.hjk.init.hems.hemsinterface.exceptions.SecurityFailure;
+import com.hjk.init.hems.hemsinterface.exceptions.TokenException;
 import com.hjk.init.hems.hemsinterface.util.integration.SecurityChecks;
 import com.hjk.init.hems.hemsinterface.util.integration.StrictJson;
 import java.time.Instant;
@@ -27,7 +27,7 @@ public final class ClientCredentialsTokenAdapter implements OutboundTokenAdapter
         PartnerTransport.Reply response = rawTransport.post(SecurityRegistry.validateHttpUrl(settings.getEndpointUrl()),
                 Collections.emptyMap(), StrictJson.write(request), 16384, policy);
         if (response.status != 200) {
-            throw new SecurityFailure(502, "DOWNSTREAM_AUTH_ERROR", "目标系统认证失败");
+            throw new TokenException(502, "DOWNSTREAM_AUTH_ERROR", "目标系统认证失败");
         }
         try {
             JsonNode root = StrictJson.read(response.body);
@@ -48,7 +48,7 @@ public final class ClientCredentialsTokenAdapter implements OutboundTokenAdapter
             SecurityChecks.require(expiresAt > nowMillis, "目标 Token 已过期");
             return new AccessToken(root.path("access_token").textValue(), root.path("token_type").textValue(), expiresAt);
         } catch (RuntimeException failure) {
-            throw new SecurityFailure(502, "DOWNSTREAM_AUTH_ERROR", "目标系统认证响应无效");
+            throw new TokenException(502, "DOWNSTREAM_AUTH_ERROR", "目标系统认证响应无效");
         }
     }
 }

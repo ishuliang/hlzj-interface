@@ -6,7 +6,7 @@ import com.hjk.init.hems.hemsinterface.config.integration.IntegrationSecurityPro
 import org.springframework.beans.factory.annotation.Value;
 import com.hjk.init.hems.hemsinterface.domain.bo.PatientCodeResponse;
 import com.hjk.init.hems.hemsinterface.domain.bo.QueryPatientCodeRequest;
-import com.hjk.init.hems.hemsinterface.domain.bo.ThirdApiResponse;
+import com.hjk.init.hems.hemsinterface.domain.bo.KangPingResponse;
 import com.hjk.init.hems.hemsinterface.domain.bo.PatientInfoDataResponse;
 import com.hjk.init.hems.hemsinterface.domain.bo.PatientExamResultRequestParam;
 import com.hjk.init.hems.hemsinterface.domain.bo.SyncUserDictRequestParam;
@@ -14,6 +14,8 @@ import com.hjk.init.hems.hemsinterface.domain.vo.UserDictRspVO;
 import com.hjk.init.hems.hemsinterface.config.integration.SecurityRegistry;
 import com.hjk.init.hems.hemsinterface.client.integration.PartnerTransport;
 import com.hjk.init.hems.hemsinterface.exceptions.SecurityFailure;
+import com.hjk.init.hems.hemsinterface.exceptions.KangpingException;
+import com.hjk.init.hems.hemsinterface.exceptions.TokenException;
 import com.hjk.init.hems.hemsinterface.domain.integration.DirectionPolicy;
 import com.hjk.init.hems.hemsinterface.domain.token.AccessToken;
 import com.hjk.init.hems.hemsinterface.service.crypto.EnvelopeService;
@@ -100,24 +102,24 @@ public class KangpingClient {
         this.restTemplate = new RestTemplate(new HttpComponentsClientHttpRequestFactory(httpClient));
     }
 
-    public ThirdApiResponse<List<PatientCodeResponse>> queryReportNo(QueryPatientCodeRequest request) {
+    public KangPingResponse<List<PatientCodeResponse>> queryReportNo(QueryPatientCodeRequest request) {
         return post("thirdParty.queryReportNo", QUERY_REPORT_NO_PATH, request,
-                new ParameterizedTypeReference<ThirdApiResponse<List<PatientCodeResponse>>>() { });
+                new ParameterizedTypeReference<KangPingResponse<List<PatientCodeResponse>>>() { });
     }
 
-    public ThirdApiResponse<PatientInfoDataResponse> getPatientInfoRequestList(PatientExamResultRequestParam request) {
+    public KangPingResponse<PatientInfoDataResponse> getPatientInfoRequestList(PatientExamResultRequestParam request) {
         return post("thirdParty.queryPatientExamResult", "/open/patient/exam/result/query", request,
-                new ParameterizedTypeReference<ThirdApiResponse<PatientInfoDataResponse>>() { });
+                new ParameterizedTypeReference<KangPingResponse<PatientInfoDataResponse>>() { });
     }
 
-    public ThirdApiResponse<UserDictRspVO> queryUserInfo(SyncUserDictRequestParam request) {
+    public KangPingResponse<UserDictRspVO> queryUserInfo(SyncUserDictRequestParam request) {
         return post("thirdParty.queryUserInfo", "/open/dict/user", request,
-                new ParameterizedTypeReference<ThirdApiResponse<UserDictRspVO>>() { });
+                new ParameterizedTypeReference<KangPingResponse<UserDictRspVO>>() { });
     }
 
     private <T> T post(String operation, String path, Object request, ParameterizedTypeReference<T> responseType) {
         if (!StringUtils.hasText(outbound.getBaseUrl())) {
-            throw new SecurityFailure(503, "KANGPING_NOT_CONFIGURED", "未配置 api-security.partners.thirdParty.outbound.base-url");
+            throw new KangpingException(503, 503, "未配置 api-security.partners.thirdParty.outbound.base-url");
         }
         String baseUrl = outbound.getBaseUrl().replaceAll("/+$", "");
         HttpHeaders headers = new HttpHeaders();
@@ -126,7 +128,7 @@ public class KangpingClient {
         try {
             requestBody = objectMapper.writeValueAsBytes(request);
         } catch (IOException failure) {
-            throw new SecurityFailure(500, "KANGPING_REQUEST_INVALID", "体软请求 JSON 序列化失败");
+            throw new KangpingException(500, 500, "体软请求 JSON 序列化失败");
         }
         String body = new String(requestBody, StandardCharsets.UTF_8);
         String traceId = MDC.get("integrationTraceId");
@@ -140,7 +142,7 @@ public class KangpingClient {
         if (policy != null && policy.isCryptoEnabled()) {
             envelopes = envelopeServices.getIfAvailable();
             if (envelopes == null) {
-                throw new SecurityFailure(503, "KANGPING_SM4_NOT_CONFIGURED", "启用三方 SM4 必须配置并开启 api-security");
+                throw new KangpingException(503, 503, "启用三方 SM4 必须配置并开启 api-security");
             }
             requestBody = envelopes.encrypt(policy, requestBody);
             log.info("traceId={} 接口={} 阶段=调用三方请求密文 请求地址={} 密文={}",
@@ -151,7 +153,7 @@ public class KangpingClient {
         if (tokenEnabled) {
             tokens = tokenProviders.getIfAvailable();
             if (tokens == null || !policy.isTokenEnabled()) {
-                throw new SecurityFailure(503, "KANGPING_TOKEN_NOT_CONFIGURED", "请开启并配置三方出站 Token");
+                throw new TokenException(503, "KANGPING_TOKEN_NOT_CONFIGURED", "请开启并配置三方出站 Token");
             }
             access = tokens.get(policy, this::postToken);
             headers.set("Authorization", access.type + " " + access.value);
@@ -166,7 +168,7 @@ public class KangpingClient {
             if (failure.getRawStatusCode() == 401 && tokens != null) {
                 // 对方提前吊销 Token 时丢弃缓存，下一次业务调用重新认证。
                 tokens.invalidate(policy, access);
-                throw new SecurityFailure(502, "DOWNSTREAM_AUTH_ERROR", "康平拒绝访问 Token，缓存已清除");
+                throw new TokenException(502, "DOWNSTREAM_AUTH_ERROR", "康平拒绝访问 Token，缓存已清除");
             }
             throw failure;
         }
@@ -202,7 +204,7 @@ public class KangpingClient {
         try {
             return objectMapper.readValue(json, objectMapper.getTypeFactory().constructType(responseType.getType()));
         } catch (IOException failure) {
-            throw new SecurityFailure(502, "KANGPING_RESPONSE_INVALID", "体软响应 JSON 格式无效");
+            throw new KangpingException(502, 502, "体软响应 JSON 格式无效");
         }
     }
 
@@ -212,17 +214,17 @@ public class KangpingClient {
             if (!tokenEnabled) {
                 return null;
             }
-            throw new SecurityFailure(503, "KANGPING_SECURITY_NOT_CONFIGURED", "请开启并配置 api-security");
+            throw new KangpingException(503, 503, "请开启并配置 api-security");
         }
         DirectionPolicy policy;
         try {
             registry.operation("thirdParty", operation);
             policy = registry.policy("thirdParty", false);
         } catch (IllegalArgumentException invalidConfiguration) {
-            throw new SecurityFailure(503, "KANGPING_SECURITY_NOT_CONFIGURED", "未配置康平三方出站安全策略");
+            throw new KangpingException(503, 503, "未配置康平三方出站安全策略");
         }
         if (!baseUrl.equals(policy.getSettings().getBaseUrl().replaceAll("/+$", ""))) {
-            throw new SecurityFailure(503, "KANGPING_SECURITY_NOT_CONFIGURED", "三方安全策略的服务地址与康平地址不一致");
+            throw new KangpingException(503, 503, "三方安全策略的服务地址与康平地址不一致");
         }
         return policy;
     }
@@ -238,7 +240,7 @@ public class KangpingClient {
                     : BoundedBody.read(response.getEntity().getContent(), maxResponseBytes);
             return new PartnerTransport.Reply(response.getStatusLine().getStatusCode(), result);
         } catch (IOException failure) {
-            throw new SecurityFailure(502, "DOWNSTREAM_AUTH_ERROR", "调用康平 Token 接口失败");
+            throw new TokenException(502, "DOWNSTREAM_AUTH_ERROR", "调用康平 Token 接口失败");
         }
     }
 

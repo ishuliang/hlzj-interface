@@ -1,7 +1,5 @@
 package com.hjk.init.hems.hemsinterface.util;
 
-import com.google.common.collect.Lists;
-
 import java.text.SimpleDateFormat;
 import java.time.*;
 import java.time.format.DateTimeFormatter;
@@ -9,6 +7,7 @@ import java.time.format.FormatStyle;
 import java.time.temporal.ChronoUnit;
 import java.time.temporal.TemporalAdjusters;
 import java.util.Date;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -171,7 +170,6 @@ public class DateUtil8 {
         SimpleDateFormat sdf = new SimpleDateFormat(format);
         return new Date(Long.valueOf(seconds));
     }
-
 
     public static void main(String[] args) {
         Boolean flag = DateUtil8.getNowDate_EN().equals(DateUtil8.format(new Date(),
@@ -654,7 +652,7 @@ public class DateUtil8 {
      * <li>结果为：[2019-02-28,2019-12-31, 2020-01-01,2020-05-25]</li><br>
      */
     public static List<String> getPieDateRange(String startDate, String endDate, String period) {
-        List<String> result = Lists.newArrayList();
+        List<String> result = new ArrayList<>();
         LocalDate end = LocalDate.parse(endDate, yyyyMMdd_EN);
         LocalDate start = LocalDate.parse(startDate, yyyyMMdd_EN);
         LocalDate tmp = start;

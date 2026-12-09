@@ -25,12 +25,6 @@
         <dsh.git.commit>HEAD</dsh.git.commit>
     </properties>
     <dependencies>
-        <!-- 康平 DTO 的 JSONField 别名属于现有报文契约。 -->
-        <dependency>
-            <groupId>com.alibaba</groupId>
-            <artifactId>fastjson</artifactId>
-            <version>1.2.83</version>
-        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security</artifactId>
@@ -48,11 +42,6 @@
             <artifactId>bcprov-jdk18on</artifactId>
             <version>1.87</version>
             <scope>runtime</scope>
-        </dependency>
-        <dependency>
-            <groupId>io.swagger.core.v3</groupId>
-            <artifactId>swagger-annotations</artifactId>
-            <version>2.2.20</version>
         </dependency>
         <dependency>
             <groupId>com.h2database</groupId>
@@ -132,13 +121,6 @@
             <groupId>cn.hutool</groupId>
             <artifactId>hutool-all</artifactId>
             <version>5.7.4</version>
-        </dependency>
-
-        <!-- Knife4j API 文档 (已包含 springfox-swagger2 及 swagger-annotations/models) -->
-        <dependency>
-            <groupId>com.github.xiaoymin</groupId>
-            <artifactId>knife4j-spring-boot-starter</artifactId>
-            <version>2.0.3</version>
         </dependency>
 
     </dependencies>

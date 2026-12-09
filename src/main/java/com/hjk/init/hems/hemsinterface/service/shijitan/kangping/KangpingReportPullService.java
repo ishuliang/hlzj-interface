@@ -90,7 +90,7 @@ public class KangpingReportPullService {
         request.setStartDate(start.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
         request.setEndDate(end.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
         request.setState(state);
-        List<PatientCodeResponse> rows = api.queryReportNo(request);
+        List<PatientCodeResponse> rows = api.queryReportNo(request).getRsp();
         if (rows == null) {
             throw new IllegalStateException("体检号响应列表为空");
         }

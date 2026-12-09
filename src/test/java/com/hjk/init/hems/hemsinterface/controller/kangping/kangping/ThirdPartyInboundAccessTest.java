@@ -1,4 +1,4 @@
-package com.hjk.init.hems.hemsinterface.controller.kangping.kangping;
+package com.hjk.init.hems.hemsinterface.controller.kangping;
 
 import com.hjk.init.hems.hemsinterface.HemsInterfaceApplication;
 import org.junit.Test;

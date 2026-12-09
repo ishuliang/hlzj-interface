@@ -18,14 +18,14 @@ public class KangpingReportPullTest {
             days.add(q.getStartDate());
             assertThat(q.getState()).isEqualTo(0);
             assertThat(q.getEndDate()).endsWith("23:59:59");
-            if (!q.getStartDate().equals("2026-12-02 00:00:00")) return Collections.emptyList();
+            if (!q.getStartDate().equals("2026-12-02 00:00:00")) return reportResponse(Collections.emptyList());
             List<PatientCodeResponse> values = new ArrayList<>();
             for (int i = 0; i < 22; i++) {
                 PatientCodeResponse row = new PatientCodeResponse();
                 row.setPatientCode("P" + i % 21);
                 values.add(row);
             }
-            return values;
+            return reportResponse(values);
         });
         List<String> requested = new ArrayList<>();
         when(api.getPatientInfoRequestList(any())).thenAnswer(call -> {
@@ -69,7 +69,7 @@ public class KangpingReportPullTest {
         KangpingReportWriter writer = mock(KangpingReportWriter.class);
         PatientCodeResponse code = new PatientCodeResponse();
         code.setPatientCode("P001");
-        when(api.queryReportNo(any())).thenReturn(Collections.singletonList(code));
+        when(api.queryReportNo(any())).thenReturn(reportResponse(Collections.singletonList(code)));
         PatientInfoRequest patient = new PatientInfoRequest();
         patient.setPatientCode("P001");
         PatientInfoDataResponse response = new PatientInfoDataResponse();
@@ -82,6 +82,13 @@ public class KangpingReportPullTest {
         verify(api).getPatientInfoRequestList(argThat(request ->
                 Integer.valueOf(0).equals(request.getState()) && request.getPatientCodes().equals(Collections.singletonList("P001"))));
         verify(writer).save(patient);
+    }
+
+    private KangPingResponse<List<PatientCodeResponse>> reportResponse(List<PatientCodeResponse> rows) {
+        KangPingResponse<List<PatientCodeResponse>> response = new KangPingResponse<>();
+        response.setCode(200);
+        response.setRsp(rows);
+        return response;
     }
 
 }

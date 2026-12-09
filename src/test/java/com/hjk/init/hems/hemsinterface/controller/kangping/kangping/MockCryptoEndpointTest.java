@@ -1,4 +1,4 @@
-package com.hjk.init.hems.hemsinterface.controller.kangping.kangping;
+package com.hjk.init.hems.hemsinterface.controller.kangping;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.hjk.init.hems.hemsinterface.service.shijitan.kangping.ExamDataService;
@@ -20,7 +20,7 @@ public class MockCryptoEndpointTest {
         when(crypto.encrypt("mainExam", "request", body)).thenReturn(body);
         when(crypto.encrypt("thirdParty", "response", body)).thenReturn(body);
         MockMvc mvc = MockMvcBuilders.standaloneSetup(
-                new ExamIntegrationController(mock(ExamDataService.class), crypto)).build();
+                new KangPingController(mock(ExamDataService.class), crypto)).build();
         mvc.perform(post("/kangping/test/encryptMockEnvelope").contentType(MediaType.APPLICATION_JSON)
                 .content(body.toString())).andExpect(status().isOk()).andExpect(jsonPath("$.state").value(3))
                 .andExpect(header().string("Cache-Control", "no-store"));

@@ -1,6 +1,7 @@
-package com.hjk.init.hems.hemsinterface.controller.shijitan;
+package com.hjk.init.hems.hemsinterface.controller.kangping;
 
-import com.hjk.init.hems.hemsinterface.domain.bo.ApiResponse;
+import com.hjk.init.hems.hemsinterface.domain.bo.KangPingResponse;
+import com.hjk.init.hems.hemsinterface.exceptions.KangpingException;
 import com.hjk.init.hems.hemsinterface.domain.bo.KangpingUserDictFilterRequest;
 import com.hjk.init.hems.hemsinterface.service.shijitan.kangping.KangpingReportPullService;
 import com.hjk.init.hems.hemsinterface.service.shijitan.kangping.KangpingReportRangeRequest;
@@ -15,66 +16,67 @@ import org.springframework.web.bind.annotation.*;
 import javax.validation.Valid;
 import java.util.List;
 
-@RestController("shijitanTestController")
-@RequestMapping("/shijitan/test")
+@RestController("kangpingSyncController")
+@RequestMapping("/kangping/sync")
 @Profile({"shijitan", "shijitan-dev"})
 @Validated
-public class TestController {
+public class KangPingSyncController {
     private final KangpingReportPullService reports;
     private final KangpingUserDictSyncService users;
     private final KangpingUserDictTask userDictTask;
 
     @Autowired
-    public TestController(KangpingReportPullService reports,
-                          KangpingUserDictSyncService users,
-                          KangpingUserDictTask userDictTask) {
+    public KangPingSyncController(KangpingReportPullService reports,
+                                  KangpingUserDictSyncService users,
+                                  KangpingUserDictTask userDictTask) {
         this.reports = reports;
         this.users = users;
         this.userDictTask = userDictTask;
     }
 
-    public TestController(KangpingReportPullService reports) {
+    public KangPingSyncController(KangpingReportPullService reports) {
         this(reports, null, null);
     }
 
     @RequestMapping(value = "/pullReport/byPatientCode", method = {RequestMethod.GET, RequestMethod.POST})
-    public ApiResponse pullByPatientCode(@RequestParam("patientCode") String patientCode) {
+    public KangPingResponse<String> pullByPatientCode(@RequestParam("patientCode") String patientCode) {
         reports.pullByPatientCode(patientCode);
-        return ApiResponse.ok("已处理单个体检号", patientCode);
+        return KangPingResponse.ok("已处理单个体检号", patientCode);
     }
 
     @PostMapping("/pullReport/byTimeRange")
-    public ApiResponse pullByTimeRange(@Valid @RequestBody KangpingReportRangeRequest request) {
+    public KangPingResponse<Void> pullByTimeRange(@Valid @RequestBody KangpingReportRangeRequest request) {
         reports.pull(request.getStartTime(), request.getEndTime(), request.getState());
-        return ApiResponse.ok("指定时间范围的报告同步已完成");
+        return KangPingResponse.ok("指定时间范围的报告同步已完成");
     }
 
     @PostMapping("/userDict/sync")
-    public ApiResponse syncUserDict() {
+    public KangPingResponse<Void> syncUserDict() {
         userDictTask.runNow();
-        return ApiResponse.ok("用户字典同步已完成");
+        return KangPingResponse.ok("用户字典同步已完成");
     }
 
     @PostMapping("/userDict/query")
     @PreAuthorize("@globalTokenSecurityConfiguration.mainExamTokenOptional or hasAuthority('hl')")
-    public ApiResponse<List<UserDictVO>> queryUserDict(@RequestBody KangpingUserDictFilterRequest request) {
+    public KangPingResponse<List<UserDictVO>> queryUserDict(@RequestBody KangpingUserDictFilterRequest request) {
         if (!hasFilter(request)) {
-            return ApiResponse.fail("userCode 和 userName 至少填写一个");
+            throw new KangpingException(400, 400, "userCode 和 userName 至少填写一个");
         }
-        return ApiResponse.ok("体软用户查询完成", users.queryUsers(request.getUserCode(), request.getUserName()));
+        return KangPingResponse.ok("体软用户查询完成",
+                users.queryUsers(request.getUserCode(), request.getUserName()));
     }
 
     @PostMapping("/userDict/syncMatched")
-    public ApiResponse<List<UserDictVO>> syncMatchedUserDict(
+    public KangPingResponse<List<UserDictVO>> syncMatchedUserDict(
             @RequestBody KangpingUserDictFilterRequest request) {
         if (!hasFilter(request)) {
-            return ApiResponse.fail("userCode 和 userName 至少填写一个");
+            throw new KangpingException(400, 400, "userCode 和 userName 至少填写一个");
         }
         List<UserDictVO> matches = users.syncUsers(request.getUserCode(), request.getUserName());
         if (matches.isEmpty()) {
-            return ApiResponse.fail("体软未查询到匹配人员，未执行本地同步");
+            throw new KangpingException(404, 404, "体软未查询到匹配人员，未执行本地同步");
         }
-        return ApiResponse.ok("匹配人员已同步到本地用户表", matches);
+        return KangPingResponse.ok("匹配人员已同步到本地用户表", matches);
     }
 
     private boolean hasFilter(KangpingUserDictFilterRequest request) {

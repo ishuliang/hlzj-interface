@@ -3,12 +3,13 @@ package com.hjk.init.hems.hemsinterface.filter.integration;
 import com.hjk.init.hems.hemsinterface.config.integration.IntegrationSecurityProperties;
 import com.hjk.init.hems.hemsinterface.config.integration.SecurityRegistry;
 import com.hjk.init.hems.hemsinterface.config.token.TokenProperties;
-import com.hjk.init.hems.hemsinterface.controller.kangping.kangping.ExamIntegrationController;
+import com.hjk.init.hems.hemsinterface.controller.kangping.KangPingController;
 import com.hjk.init.hems.hemsinterface.service.shijitan.kangping.ExamDataService;
 import com.hjk.init.hems.hemsinterface.service.shijitan.kangping.MockCryptoService;
 import com.hjk.init.hems.hemsinterface.service.crypto.EnvelopeService;
 import com.hjk.init.hems.hemsinterface.domain.bo.SyncUserDictRequestParam;
-import com.hjk.init.hems.hemsinterface.domain.bo.ThirdApiResponse;
+import com.hjk.init.hems.hemsinterface.domain.bo.KangPingResponse;
+import com.hjk.init.hems.hemsinterface.domain.bo.PatientCodeResponse;
 import com.hjk.init.hems.hemsinterface.domain.vo.UserDictRspVO;
 import com.hjk.init.hems.hemsinterface.domain.vo.UserDictVO;
 import com.hjk.init.hems.hemsinterface.repository.crypto.RoutingSecurityStateStore;
@@ -48,7 +49,10 @@ public class EncryptedReportResponseTest {
         EnvelopeService envelopes = new EnvelopeService(new Sm4GcmCipher(),
                 new RoutingSecurityStateStore(null), Clock.systemUTC());
         ExamDataService service = mock(ExamDataService.class);
-        when(service.queryReportNo(any())).thenReturn(Collections.emptyList());
+        KangPingResponse<java.util.List<PatientCodeResponse>> reportResponse = new KangPingResponse<>();
+        reportResponse.setCode(200);
+        reportResponse.setRsp(Collections.emptyList());
+        when(service.queryReportNo(any())).thenReturn(reportResponse);
         UserDictVO user = new UserDictVO();
         user.setHospitalCode("H001");
         user.setUserCode("U001");
@@ -59,12 +63,12 @@ public class EncryptedReportResponseTest {
         page.setPageSize(20);
         page.setPageTotal("1");
         page.setRows(Collections.singletonList(user));
-        ThirdApiResponse<UserDictRspVO> userResponse = new ThirdApiResponse<>();
+        KangPingResponse<UserDictRspVO> userResponse = new KangPingResponse<>();
         userResponse.setCode(200);
         userResponse.setMessage("操作成功");
         userResponse.setRsp(page);
         when(service.queryUserInfo(any(SyncUserDictRequestParam.class))).thenReturn(userResponse);
-        ExamIntegrationController controller = new ExamIntegrationController(service, mock(MockCryptoService.class));
+        KangPingController controller = new KangPingController(service, mock(MockCryptoService.class));
         MockMvc initial = MockMvcBuilders.standaloneSetup(controller).build();
         WebApplicationContext context = initial.getDispatcherServlet().getWebApplicationContext();
         RequestMappingHandlerMapping mappings = context.getBean(RequestMappingHandlerMapping.class);
@@ -77,8 +81,8 @@ public class EncryptedReportResponseTest {
                 .contentType(MediaType.APPLICATION_JSON).content(request))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.ciphertext").exists())
                 .andExpect(jsonPath("$.nonce").exists()).andReturn().getResponse().getContentAsByteArray();
-        assertThat(new String(envelopes.decrypt(registry.policy("mainExam", false), response), "UTF-8"))
-                .isEqualTo("[]");
+        String reportBody = new String(envelopes.decrypt(registry.policy("mainExam", false), response), "UTF-8");
+        assertThat(reportBody).contains("\"code\":200").contains("\"rsp\":[]");
         verify(service).queryReportNo(any());
 
         byte[] encryptedUserRequest = envelopes.encryptMockRequest(registry.policy("mainExam", true),

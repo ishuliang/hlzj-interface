@@ -6,7 +6,7 @@ import com.hjk.init.hems.hemsinterface.config.integration.IntegrationSecurityPro
 import com.hjk.init.hems.hemsinterface.config.integration.SecurityRegistry;
 import com.hjk.init.hems.hemsinterface.config.token.TokenProperties;
 import com.hjk.init.hems.hemsinterface.domain.bo.SyncUserDictRequestParam;
-import com.hjk.init.hems.hemsinterface.domain.bo.ThirdApiResponse;
+import com.hjk.init.hems.hemsinterface.domain.bo.KangPingResponse;
 import com.hjk.init.hems.hemsinterface.domain.vo.UserDictRspVO;
 import com.hjk.init.hems.hemsinterface.service.crypto.EnvelopeService;
 import com.hjk.init.hems.hemsinterface.service.token.OutboundTokenProvider;
@@ -61,7 +61,7 @@ public class KangpingUserInfoClientTest {
             SyncUserDictRequestParam request = new SyncUserDictRequestParam();
             request.setPageNum(2);
             request.setPageSize(20);
-            ThirdApiResponse<UserDictRspVO> response = client.queryUserInfo(request);
+            KangPingResponse<UserDictRspVO> response = client.queryUserInfo(request);
 
             assertThat(response.getCode()).isEqualTo(200);
             assertThat(response.getRsp().getPageNum()).isEqualTo(2);

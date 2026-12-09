@@ -4,7 +4,7 @@ import com.hjk.init.hems.hemsinterface.dto.token.TokenRequest;
 import com.hjk.init.hems.hemsinterface.config.token.TokenProperties;
 import com.hjk.init.hems.hemsinterface.config.token.TokenRegistry;
 import com.hjk.init.hems.hemsinterface.domain.token.RegisteredClient;
-import com.hjk.init.hems.hemsinterface.exceptions.SecurityFailure;
+import com.hjk.init.hems.hemsinterface.exceptions.TokenException;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -42,12 +42,12 @@ public final class IntegrationTokenService {
                     request.getClientId(), request.getClientSecret()));
         } catch (AuthenticationException failure) {
             log.warn("Token 认证失败 reason=客户端凭据无效 exceptionType={}", failure.getClass().getSimpleName());
-            throw SecurityFailure.unauthorized();
+            throw TokenException.unauthorized();
         }
         RegisteredClient client = registry.clients().get(authenticated.getName());
         if (client == null || !client.isEnabled()) {
             log.warn("Token 认证失败 reason=客户端未注册或已禁用");
-            throw SecurityFailure.unauthorized();
+            throw TokenException.unauthorized();
         }
         Instant issuedAt = Instant.ofEpochSecond(clock.instant().getEpochSecond());
         Instant expiresAt = settings.isNeverExpire() ? null : issuedAt.plusSeconds(settings.getDefaultExpiresInSeconds());
@@ -58,7 +58,7 @@ public final class IntegrationTokenService {
             return result;
         } catch (IllegalStateException failure) {
             log.error("Token 签发失败 reason=签名服务不可用 exceptionType={}", failure.getClass().getSimpleName());
-            throw SecurityFailure.unavailable();
+            throw TokenException.unavailable();
         }
     }
 

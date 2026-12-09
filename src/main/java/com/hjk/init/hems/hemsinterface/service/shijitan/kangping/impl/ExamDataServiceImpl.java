@@ -6,11 +6,13 @@ import com.hjk.init.hems.hemsinterface.client.shijitan.kangping.KangpingClient;
 import com.hjk.init.hems.hemsinterface.domain.bo.PatientCodeResponse;
 import com.hjk.init.hems.hemsinterface.domain.bo.QueryPatientCodeRequest;
 import com.hjk.init.hems.hemsinterface.domain.bo.QueryPatientExamDataRequest;
-import com.hjk.init.hems.hemsinterface.domain.bo.ThirdApiResponse;
+import com.hjk.init.hems.hemsinterface.domain.bo.KangPingResponse;
 import com.hjk.init.hems.hemsinterface.domain.bo.PatientInfoDataResponse;
 import com.hjk.init.hems.hemsinterface.domain.bo.PatientExamResultRequestParam;
 import com.hjk.init.hems.hemsinterface.exceptions.KangpingBusinessFailure;
+import com.hjk.init.hems.hemsinterface.exceptions.KangpingException;
 import com.hjk.init.hems.hemsinterface.exceptions.SecurityFailure;
+import com.hjk.init.hems.hemsinterface.exceptions.TokenException;
 import com.hjk.init.hems.hemsinterface.domain.bo.DeptInfoRequest;
 import com.hjk.init.hems.hemsinterface.domain.bo.ExamItemInfoRequest;
 import com.hjk.init.hems.hemsinterface.domain.bo.SyncUserDictRequestParam;
@@ -35,17 +37,17 @@ public class ExamDataServiceImpl implements ExamDataService {
     }
 
     @Override
-    public List<PatientCodeResponse> queryReportNo(QueryPatientCodeRequest request) {
+    public KangPingResponse<List<PatientCodeResponse>> queryReportNo(QueryPatientCodeRequest request) {
         try {
-            ThirdApiResponse<List<PatientCodeResponse>> response = client.queryReportNo(request);
-            requireSuccessfulQuery(response, "查询体检编号失败");
-            return response.getRsp();
-        } catch (SecurityFailure | KangpingBusinessFailure failure) {
+            KangPingResponse<List<PatientCodeResponse>> response = client.queryReportNo(request);
+            // requireSuccessfulQuery(response, "查询体检编号失败");
+            return response;
+        } catch (SecurityFailure | TokenException | KangpingBusinessFailure failure) {
             // 加密配置、状态持久化或解密错误应明确返回，不能伪装成无报告。
             throw failure;
         } catch (Exception failure) {
             log.warn("module=business operation=queryReportNo exceptionType={}", failure.getClass().getSimpleName());
-            throw new SecurityFailure(502, "KANGPING_UPSTREAM_ERROR", "调用体软查询接口失败");
+            throw new KangpingException(502, 502, "调用体软查询接口失败");
         }
     }
 
@@ -55,29 +57,29 @@ public class ExamDataServiceImpl implements ExamDataService {
     }
 
     @Override
-    public ThirdApiResponse<UserDictRspVO> queryUserInfo(SyncUserDictRequestParam request) {
+    public KangPingResponse<UserDictRspVO> queryUserInfo(SyncUserDictRequestParam request) {
         try {
-            ThirdApiResponse<UserDictRspVO> response = client.queryUserInfo(request);
+            KangPingResponse<UserDictRspVO> response = client.queryUserInfo(request);
             if (response == null || response.getCode() == null) {
-                throw new SecurityFailure(502, "KANGPING_QUERY_FAILED", "体软人员查询响应无效");
+                throw new KangpingException(502, 502, "体软人员查询响应无效");
             }
             if (response.getCode() != 200) {
                 return response;
             }
             if (response.getRsp() == null) {
-                throw new SecurityFailure(502, "KANGPING_QUERY_FAILED", "体软人员查询响应无效");
+                throw new KangpingException(502, 502, "体软人员查询响应无效");
             }
             return response;
-        } catch (SecurityFailure | KangpingBusinessFailure failure) {
+        } catch (SecurityFailure | TokenException | KangpingBusinessFailure failure) {
             throw failure;
         } catch (Exception failure) {
             log.warn("module=business operation=queryUserInfo exceptionType={}", failure.getClass().getSimpleName());
-            throw new SecurityFailure(502, "KANGPING_UPSTREAM_ERROR", "调用体软人员查询接口失败");
+            throw new KangpingException(502, 502, "调用体软人员查询接口失败");
         }
     }
 
     @Override
-    public ThirdApiResponse<PatientInfoDataResponse> queryPatientExamResult(QueryPatientExamDataRequest request) {
+    public KangPingResponse<PatientInfoDataResponse> queryPatientExamResult(QueryPatientExamDataRequest request) {
         PatientExamResultRequestParam param = new PatientExamResultRequestParam();
         param.setPageSize(request.getPageSize());
         param.setPageNum(request.getPageNum());
@@ -85,10 +87,10 @@ public class ExamDataServiceImpl implements ExamDataService {
         param.setEndDate(request.getEndDate() == null ? "" : request.getEndDate());
         param.setState(request.getState() == null ? "" : String.valueOf(request.getState()));
         param.setPatientCodes(request.getPatientCodes());
-        ThirdApiResponse<PatientInfoDataResponse> response = client.getPatientInfoRequestList(param);
+        KangPingResponse<PatientInfoDataResponse> response = client.getPatientInfoRequestList(param);
         requireSuccessfulQuery(response, "查询体检人列表失败");
         if (response.getRsp() == null) {
-            throw new SecurityFailure(502, "KANGPING_QUERY_FAILED", "查询体检人列表失败");
+            throw new KangpingException(502, 502, "查询体检人列表失败");
         }
         present(response.getRsp().getRows())
                 .flatMap(patient -> present(patient.getDeptInfos()))
@@ -96,7 +98,7 @@ public class ExamDataServiceImpl implements ExamDataService {
         return response;
     }
 
-    private void requireSuccessfulQuery(ThirdApiResponse<?> response, String fallback) {
+    private void requireSuccessfulQuery(KangPingResponse<?> response, String fallback) {
         if (response == null || response.getCode() == null || response.getCode() != 200) {
             log.error(fallback);
             throw new KangpingBusinessFailure(response.getMessage());

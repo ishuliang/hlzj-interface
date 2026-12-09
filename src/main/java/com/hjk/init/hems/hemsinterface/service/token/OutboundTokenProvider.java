@@ -6,7 +6,7 @@ import com.hjk.init.hems.hemsinterface.client.integration.PartnerTransport;
 import com.hjk.init.hems.hemsinterface.util.integration.SecretValues;
 import com.hjk.init.hems.hemsinterface.domain.integration.DirectionPolicy;
 import com.hjk.init.hems.hemsinterface.domain.token.AccessToken;
-import com.hjk.init.hems.hemsinterface.exceptions.SecurityFailure;
+import com.hjk.init.hems.hemsinterface.exceptions.TokenException;
 import com.hjk.init.hems.hemsinterface.service.token.adapter.ClientCredentialsTokenAdapter;
 import com.hjk.init.hems.hemsinterface.service.token.adapter.OutboundTokenAdapter;
 import java.time.Clock;
@@ -45,7 +45,7 @@ public final class OutboundTokenProvider {
                 AccessToken fetched = adapter.fetch(policy, tokenTransport, now);
                 long receivedAt = clock.millis();
                 if (fetched.expiresAtMillis <= receivedAt) {
-                    throw new SecurityFailure(502, "DOWNSTREAM_AUTH_ERROR", "目标系统 Token 已过期");
+                    throw new TokenException(502, "DOWNSTREAM_AUTH_ERROR", "目标系统 Token 已过期");
                 }
                 slot.token = fetched;
                 long lead = Math.min(policy.getTokenSettings().getRefreshBeforeExpirySeconds() * 1000L,

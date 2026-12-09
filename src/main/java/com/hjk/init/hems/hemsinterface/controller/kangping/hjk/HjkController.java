@@ -4,13 +4,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hjk.init.hems.hemsinterface.common.Constants;
-import com.hjk.init.hems.hemsinterface.dto.Hjk.BusinessRequestDocumentation;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.media.ExampleObject;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import com.hjk.init.hems.hemsinterface.dto.Hjk.HjkResponse;
 import com.hjk.init.hems.hemsinterface.dto.Hjk.MessageData;
 import com.hjk.init.hems.hemsinterface.dto.Hjk.ReqWrapperDTO;
@@ -27,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @Slf4j
 @RestController
-@Tag(name = "业务入口")
+
 @org.springframework.context.annotation.Profile({"shijitan", "shijitan-dev"})
 public class HjkController {
     private final SmsService smsService;
@@ -38,17 +31,9 @@ public class HjkController {
         this.objectMapper = objectMapper;
     }
 
-    @Operation(summary = "分发业务请求（当前支持短信发送）",
-            requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = BusinessRequestDocumentation.class),
-                            examples = @ExampleObject(name = "Message", summary = "短信发送",
-                                    value = "{\"BusinessMethod\":\"Message\",\"BusinessCode\":\"12345\","
-                                            + "\"DepartType\":\"01\",\"data\":{\"patientName\":\"张三\","
-                                            + "\"phone\":\"13800000000\",\"content\":\"请及时完成上报。\"}}"))))
     @PostMapping(value = Constants.HJK, consumes = MediaType.APPLICATION_JSON_VALUE,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<HjkResponse<?>> dispatch(@Parameter(hidden = true) @RequestBody ReqWrapperDTO<JsonNode> input) {
+    public ResponseEntity<HjkResponse<?>> dispatch(@RequestBody ReqWrapperDTO<JsonNode> input) {
 
         String businessMethod = input.getBusinessMethod();
         if (!StringUtils.hasText(businessMethod)) {
@@ -64,7 +49,6 @@ public class HjkController {
 
     }
 
-
     private ResponseEntity<HjkResponse<?>> sendMessage(MessageData data) {
         SendSmsResponse response = smsService.sendMessage(data.getPhone(), data.getContent());
         String message = response.getMessage();
@@ -74,7 +58,6 @@ public class HjkController {
         }
         return ResponseEntity.ok(new HjkResponse<>("200", StringUtils.hasText(message) ? message : "成功", response, ""));
     }
-
 
     private MessageData readMessageData(JsonNode data) {
         if (data == null || !data.isObject()) {

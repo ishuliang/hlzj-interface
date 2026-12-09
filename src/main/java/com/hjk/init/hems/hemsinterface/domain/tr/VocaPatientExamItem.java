@@ -1,6 +1,4 @@
 package com.hjk.init.hems.hemsinterface.domain.tr;
-
-import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import javax.persistence.*;
@@ -71,7 +69,6 @@ public class VocaPatientExamItem {
     @Column(name = "DiagnosticResult")
     private String diagnosticResult;
 
-    @ApiModelProperty("检查项小结")
     @Column(name = "conclusion")
     private String conclusion;
 
@@ -98,7 +95,6 @@ public class VocaPatientExamItem {
 
     @Transient
     private String conditionExpression;
-
 
     /**
      * 检查人名称

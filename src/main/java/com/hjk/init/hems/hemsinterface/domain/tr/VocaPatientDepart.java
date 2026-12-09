@@ -1,12 +1,10 @@
 package com.hjk.init.hems.hemsinterface.domain.tr;
 
-
 import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 
 import javax.persistence.*;
-
 
 @Table(name = "VocaPatientDepart")
 @Data
@@ -133,9 +131,5 @@ public class VocaPatientDepart {
      */
     @Transient
     private String displayOrder;
-
-
-
-
 
 }

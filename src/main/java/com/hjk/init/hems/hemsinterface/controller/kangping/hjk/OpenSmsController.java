@@ -1,14 +1,6 @@
 package com.hjk.init.hems.hemsinterface.controller.kangping.hjk;
 
 import com.hjk.init.hems.hemsinterface.common.Constants;
-import com.hjk.init.hems.hemsinterface.dto.sms.SmsStatusCallbackDocumentation;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.media.ExampleObject;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.tags.Tag;
-
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import javax.servlet.http.HttpServletRequest;
@@ -28,7 +20,7 @@ import org.xml.sax.helpers.DefaultHandler;
 
 @Slf4j
 @RestController
-@Tag(name = "短信状态回调")
+
 @org.springframework.context.annotation.Profile({"shijitan", "shijitan-dev"})
 public class OpenSmsController {
 
@@ -41,17 +33,7 @@ public class OpenSmsController {
      * @param request 短信平台的 HTTP 回调请求，请求体为 UTF-8 编码的 returnsms XML 报文
      * @return 固定返回纯文本 {@code "1"}，表示接收成功，短信平台无需重试
      */
-    @Operation(summary = "接收短信发送状态",
-            requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
-                    description = "UTF-8 编码的 XML 报文，根节点为 returnsms，可包含多个 statusbox 状态记录。",
-                    content = @Content(mediaType = "application/xml",
-                            schema = @Schema(implementation = SmsStatusCallbackDocumentation.class),
-                            examples = @ExampleObject(value = "<returnsms><statusbox><mobile>13800000000</mobile>"
-                                    + "<taskid>1212</taskid><status>10</status><receivetime>2018-02-02 22:12:11</receivetime>"
-                                    + "<errorcode>DELIVRD</errorcode><extno>01</extno></statusbox></returnsms>"))))
-    @ApiResponse(responseCode = "200", description = "接收成功，固定返回纯文本 1",
-            content = @Content(mediaType = "text/plain;charset=UTF-8", schema = @Schema(type = "string"),
-                    examples = @ExampleObject(value = "1")))
+
     @PostMapping(value = Constants.OPEN_SMS, produces = "text/plain;charset=UTF-8")
     public String receiveStatus(HttpServletRequest request) {
         try {

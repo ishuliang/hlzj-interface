@@ -1,6 +1,5 @@
 package com.hjk.init.hems.hemsinterface.domain.bo;
 
-
 import java.util.List;
 import javax.xml.bind.annotation.XmlTransient;
 import javax.xml.bind.annotation.XmlElement;

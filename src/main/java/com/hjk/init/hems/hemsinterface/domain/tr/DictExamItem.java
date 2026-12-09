@@ -123,7 +123,6 @@ public class DictExamItem {
     @Column(name = "InterfaceCode10")
     private String interfaceCode10;
 
-
     @Column(name = "InterfaceCodeName1")
     private String interfaceCodeName1;
     @Column(name = "InterfaceCodeName2")

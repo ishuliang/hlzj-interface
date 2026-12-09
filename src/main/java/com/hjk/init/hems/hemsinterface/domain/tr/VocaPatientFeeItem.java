@@ -196,7 +196,6 @@ public class VocaPatientFeeItem {
     @Column(name = "ManualExamineTime")
     private String manualExamineTime;
 
-
     @Column(name = "BarCodeAcceptSerialNum")
     private Integer barCodeAcceptSerialNum;
 

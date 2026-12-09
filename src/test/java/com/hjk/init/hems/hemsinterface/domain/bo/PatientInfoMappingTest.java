@@ -17,8 +17,8 @@ public class PatientInfoMappingTest {
             json = StreamUtils.copyToString(input, StandardCharsets.UTF_8);
         }
         // 默认拒绝未知字段，确保样例中的所有层级均有字段承接。
-        ThirdApiResponse<PatientInfoDataResponse> response = new ObjectMapper().readValue(json,
-                new com.fasterxml.jackson.core.type.TypeReference<ThirdApiResponse<PatientInfoDataResponse>>() { });
+        KangPingResponse<PatientInfoDataResponse> response = new ObjectMapper().readValue(json,
+                new com.fasterxml.jackson.core.type.TypeReference<KangPingResponse<PatientInfoDataResponse>>() { });
         assertThat(response.getCode()).isEqualTo(200);
         assertThat(response.getRsp().getHasMore()).isTrue();
         PatientInfoRequest patient = response.getRsp().getRows().get(0);

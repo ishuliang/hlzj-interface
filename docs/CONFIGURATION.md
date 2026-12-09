@@ -34,7 +34,7 @@ mvn spring-boot:run
 
 | 文件 | 选用条件与用途 |
 |---|---|
-| [application.yml](../src/main/resources/application.yml) | 基础配置，默认 `spring.profiles.active=shijitan-dev`，`server.port=10004`，`server.servlet.context-path=/`，`swagger.enabled=false`。 |
+| [application.yml](../src/main/resources/application.yml) | 基础配置，默认 `spring.profiles.active=shijitan-dev`，`server.port=10004`，`server.servlet.context-path=/`。 |
 | [application-shijitan.yml](../src/main/resources/application-shijitan.yml) | `shijitan`。HTTP 8102，体软出站加密并动态换 Token。 |
 | [application-shijitan-dev.yml](../src/main/resources/application-shijitan-dev.yml) | `shijitan-dev`。继承 HTTP 10004，体软出站明文且优先使用固定 Token。 |
 | [spy.properties](../src/main/resources/spy.properties)、[logback-spring.xml](../src/main/resources/logback-spring.xml) | P6Spy 的 SQL 日志和 Logback 的输出、轮转及保留上限。两个世纪坛 profile 均写文件，细节见第 6 节。 |
@@ -95,10 +95,9 @@ mvn spring-boot:run
 | 配置 | 缺省 / 触发效果 | 核对位置 |
 |---|---|---|
 | `sms.account`、`password`、`userid`、`signature` | 四个 Java 字段均为空字符串，两份世纪坛 YAML 均有值。分别注入 `SMS_ACCOUNT`、`SMS_PASSWORD`、`SMS_USERID`、`SMS_SIGNATURE`。短信正文缺少末尾签名时使用配置签名。发送地址为 `SmsClient.SEND_URL` 常量，连接及连接池等待 5 秒，读取 10 秒。 | [SmsProperties](../src/main/java/com/hjk/init/hems/hemsinterface/config/sms/SmsProperties.java)、[短信服务](../src/main/java/com/hjk/init/hems/hemsinterface/service/shijitan/sms/SmsService.java)、[SmsClient](../src/main/java/com/hjk/init/hems/hemsinterface/client/shijitan/sms/SmsClient.java) |
-| `shijitan.report-pull.enabled` / `delay-ms` | 两份 YAML 为 `${SHIJITAN_REPORT_PULL_ENABLED:false}` / `${SHIJITAN_REPORT_PULL_DELAY_MS:600000}`。开启后按固定间隔（默认 10 分钟）自动拉取当天及前 20 天报告。 | [KangpingReportTask](../src/main/java/com/hjk/init/hems/hemsinterface/task/shijitan/KangpingReportTask.java)、[手工 Controller](../src/main/java/com/hjk/init/hems/hemsinterface/controller/shijitan/TestController.java) |
+| `shijitan.report-pull.enabled` / `delay-ms` | 两份 YAML 为 `${SHIJITAN_REPORT_PULL_ENABLED:false}` / `${SHIJITAN_REPORT_PULL_DELAY_MS:600000}`。开启后按固定间隔（默认 10 分钟）自动拉取当天及前 20 天报告。 | [KangpingReportTask](../src/main/java/com/hjk/init/hems/hemsinterface/task/shijitan/KangpingReportTask.java)、[手工 Controller](../src/main/java/com/hjk/init/hems/hemsinterface/controller/kangping/KangpingSyncController.java) |
 | `shijitan.user-dict-sync.enabled` / `cron` / `batch-size` | 两份 YAML 分别由 `SHIJITAN_USER_DICT_SYNC_ENABLED` / `SHIJITAN_USER_DICT_SYNC_CRON` / `SHIJITAN_USER_DICT_SYNC_BATCH_SIZE` 覆盖。调度缺省关闭，cron 缺省 `0 0 2 * * ?`，落库批次上限缺省 1000 个去重用户。每批独立事务，前序批次提交后，后续批次或接口失败不会回滚已提交批次。 | [KangpingUserDictTask](../src/main/java/com/hjk/init/hems/hemsinterface/task/shijitan/KangpingUserDictTask.java)、[同步服务](../src/main/java/com/hjk/init/hems/hemsinterface/service/shijitan/kangping/KangpingUserDictSyncService.java) |
 | `logging.level.com.hjk.init.hems.hemsinterface.client.shijitan.sms.SmsClient` | 两份均为 `${SMS_CLIENT_LOG_LEVEL:DEBUG}`。所有 profile 输出控制台，除精确 `dev`、`test` 外还向 `./shundelogs` 写滚动文件。配置上限 15 天、单文件 2 GB、总量 5 GB。P6Spy 记录 SQL，集成过滤器与康平客户端代码还会记录明文，实际日志访问与保留待验证。 | [Logback](../src/main/resources/logback-spring.xml)、[P6Spy](../src/main/resources/spy.properties)、[IntegrationSecurityFilter](../src/main/java/com/hjk/init/hems/hemsinterface/filter/integration/IntegrationSecurityFilter.java)、[KangpingClient](../src/main/java/com/hjk/init/hems/hemsinterface/client/shijitan/kangping/KangpingClient.java) |
-| `swagger.enabled` | 基础配置为 `false`，开启后创建 Swagger 配置 Bean。 | [Swagger 配置](../src/main/java/com/hjk/init/hems/hemsinterface/config/Swagger2Config.java) |
 
 ## 7. 核对覆盖是否生效
 

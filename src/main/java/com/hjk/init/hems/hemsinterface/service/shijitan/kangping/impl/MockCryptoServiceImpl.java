@@ -2,7 +2,7 @@ package com.hjk.init.hems.hemsinterface.service.shijitan.kangping.impl;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.hjk.init.hems.hemsinterface.config.integration.SecurityRegistry;
-import com.hjk.init.hems.hemsinterface.exceptions.SecurityFailure;
+import com.hjk.init.hems.hemsinterface.exceptions.KangpingException;
 import com.hjk.init.hems.hemsinterface.domain.integration.DirectionPolicy;
 import com.hjk.init.hems.hemsinterface.service.crypto.EnvelopeService;
 import com.hjk.init.hems.hemsinterface.service.shijitan.kangping.MockCryptoService;
@@ -34,7 +34,7 @@ public class MockCryptoServiceImpl implements MockCryptoService {
 
     private boolean isRequest(String direction) {
         if (!"request".equals(direction) && !"response".equals(direction)) {
-            throw new SecurityFailure(400, "MOCK_CRYPTO_DIRECTION", "direction 只能为 request 或 response");
+            throw new KangpingException(400, 400, "direction 只能为 request 或 response");
         }
         return "request".equals(direction);
     }
@@ -42,7 +42,7 @@ public class MockCryptoServiceImpl implements MockCryptoService {
     private EnvelopeService envelopeService() {
         EnvelopeService service = envelopes.getIfAvailable();
         if (service == null) {
-            throw new SecurityFailure(503, "MOCK_CRYPTO_UNAVAILABLE", "请先开启并配置 api-security");
+            throw new KangpingException(503, 503, "请先开启并配置 api-security");
         }
         return service;
     }
@@ -50,10 +50,10 @@ public class MockCryptoServiceImpl implements MockCryptoService {
     private DirectionPolicy policy(String partner, boolean inbound) {
         SecurityRegistry registry = registries.getIfAvailable();
         if (registry == null) {
-            throw new SecurityFailure(503, "MOCK_CRYPTO_UNAVAILABLE", "请先开启并配置 api-security");
+            throw new KangpingException(503, 503, "请先开启并配置 api-security");
         }
         if (!registry.snapshot().getPartners().containsKey(partner)) {
-            throw new SecurityFailure(400, "MOCK_CRYPTO_PARTNER", "未配置指定对接方");
+            throw new KangpingException(400, 400, "未配置指定对接方");
         }
         return registry.policy(partner, inbound);
     }

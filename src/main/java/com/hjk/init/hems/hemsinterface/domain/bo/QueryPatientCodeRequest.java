@@ -1,8 +1,6 @@
 package com.hjk.init.hems.hemsinterface.domain.bo;
 
 import lombok.Data;
-import io.swagger.v3.oas.annotations.media.Schema;
-
 import java.util.List;
 
 /**
@@ -70,15 +68,12 @@ public class QueryPatientCodeRequest {
      */
     private String orgVisitId;
 
-    @Schema(description = "开始分科完成时间")
     @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
     private String startDate;
 
-    @Schema(description = "结束分科完成时间")
     @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
     private String endDate;
 
-    @Schema(description = "分配状态 1=分科分配完成 2=初检分配完成")
     @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
     private Integer assignState;
 }

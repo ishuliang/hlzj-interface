@@ -75,5 +75,4 @@ public class DictDepart {
     @Column(name = "InterfaceCodeName5")
     private String interfaceCodeName5;
 
-
 }

@@ -47,7 +47,7 @@ public class GlobalTokenSecurityConfiguration extends WebSecurityConfigurerAdapt
     @Override
     protected void configure(HttpSecurity http) throws Exception {
         http.requestMatchers().antMatchers("/api/auth/token", "/api/token/test/**", "/api/crypto/test/**",
-                "/HLOpenApi/**", "/kangping/test/**", "/shijitan/test/**");
+                "/HLOpenApi/**", "/kangping/test/**", "/kangping/sync/**");
         http.csrf().disable().formLogin().disable().httpBasic().disable().logout().disable()
                 .requestCache().disable().sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS);
         if (!properties.isEnabled()) {
@@ -60,12 +60,12 @@ public class GlobalTokenSecurityConfiguration extends WebSecurityConfigurerAdapt
                 new AntPathRequestMatcher(Constants.OPEN_SMS, "POST"));
         if (isMainExamTokenOptional()) {
             tokenOptionalEndpoints = new OrRequestMatcher(tokenOptionalEndpoints,
-                    new AntPathRequestMatcher("/shijitan/test/pullReport/byPatientCode", "POST"),
-                    new AntPathRequestMatcher("/shijitan/test/pullReport/byPatientCode", "GET"),
-                    new AntPathRequestMatcher("/shijitan/test/pullReport/byTimeRange", "POST"),
-                    new AntPathRequestMatcher("/shijitan/test/userDict/sync", "POST"),
-                    new AntPathRequestMatcher("/shijitan/test/userDict/query", "POST"),
-                    new AntPathRequestMatcher("/shijitan/test/userDict/syncMatched", "POST"),
+                    new AntPathRequestMatcher("/kangping/sync/pullReport/byPatientCode", "POST"),
+                    new AntPathRequestMatcher("/kangping/sync/pullReport/byPatientCode", "GET"),
+                    new AntPathRequestMatcher("/kangping/sync/pullReport/byTimeRange", "POST"),
+                    new AntPathRequestMatcher("/kangping/sync/userDict/sync", "POST"),
+                    new AntPathRequestMatcher("/kangping/sync/userDict/query", "POST"),
+                    new AntPathRequestMatcher("/kangping/sync/userDict/syncMatched", "POST"),
                     new AntPathRequestMatcher("/kangping/test/queryReportNo", "POST"),
                     new AntPathRequestMatcher("/kangping/test/dataEntry", "POST"),
                     new AntPathRequestMatcher("/kangping/test/userInfo", "POST"),

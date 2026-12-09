@@ -1,12 +1,12 @@
 package com.hjk.init.hems.hemsinterface.service.shijitan.kangping;
 
 import com.hjk.init.hems.hemsinterface.domain.bo.SyncUserDictRequestParam;
-import com.hjk.init.hems.hemsinterface.domain.bo.ThirdApiResponse;
+import com.hjk.init.hems.hemsinterface.domain.bo.KangPingResponse;
 import com.hjk.init.hems.hemsinterface.domain.tr.shijitan.KpDictUser;
 import com.hjk.init.hems.hemsinterface.domain.tr.shijitan.KpDictUserHospital;
 import com.hjk.init.hems.hemsinterface.domain.vo.UserDictRspVO;
 import com.hjk.init.hems.hemsinterface.domain.vo.UserDictVO;
-import com.hjk.init.hems.hemsinterface.exceptions.SecurityFailure;
+import com.hjk.init.hems.hemsinterface.exceptions.KangpingException;
 import com.hjk.init.hems.hemsinterface.mapper.tr.shijitan.KpDictUserHospitalMapper;
 import com.hjk.init.hems.hemsinterface.mapper.tr.shijitan.KpDictUserMapper;
 import com.hjk.init.hems.hemsinterface.service.shijitan.kangping.ExamDataService;
@@ -222,10 +222,10 @@ public class KangpingUserDictSyncService {
             SyncUserDictRequestParam request = new SyncUserDictRequestParam();
             request.setPageNum(pageNum);
             request.setPageSize(PAGE_SIZE);
-            ThirdApiResponse<UserDictRspVO> response = examDataService.queryUserInfo(request);
+            KangPingResponse<UserDictRspVO> response = examDataService.queryUserInfo(request);
             if (response == null || response.getCode() == null || response.getCode() != 200
                     || response.getRsp() == null) {
-                throw new SecurityFailure(502, "KANGPING_USER_SYNC_FAILED", "体软用户字典分页查询失败");
+                throw new KangpingException(502, 502, "体软用户字典分页查询失败");
             }
             List<UserDictVO> page = response.getRsp().getRows();
             if (page != null) {
@@ -240,7 +240,7 @@ public class KangpingUserDictSyncService {
 
     private int parsePageTotal(String value) {
         if (!StringUtils.hasText(value)) {
-            throw new SecurityFailure(502, "KANGPING_USER_SYNC_FAILED", "体软用户字典分页信息缺失");
+            throw new KangpingException(502, 502, "体软用户字典分页信息缺失");
         }
         try {
             int pageTotal = Integer.parseInt(value.trim());
@@ -249,7 +249,7 @@ public class KangpingUserDictSyncService {
             }
             return pageTotal;
         } catch (NumberFormatException failure) {
-            throw new SecurityFailure(502, "KANGPING_USER_SYNC_FAILED", "体软用户字典分页信息无效");
+            throw new KangpingException(502, 502, "体软用户字典分页信息无效");
         }
     }
 

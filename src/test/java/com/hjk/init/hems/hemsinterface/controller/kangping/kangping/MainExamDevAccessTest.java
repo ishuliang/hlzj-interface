@@ -1,10 +1,11 @@
-package com.hjk.init.hems.hemsinterface.controller.kangping.kangping;
+package com.hjk.init.hems.hemsinterface.controller.kangping;
 
 import com.hjk.init.hems.hemsinterface.HemsInterfaceApplication;
 import com.hjk.init.hems.hemsinterface.config.integration.SecurityRegistry;
 import com.hjk.init.hems.hemsinterface.service.shijitan.kangping.ExamDataService;
 import com.hjk.init.hems.hemsinterface.domain.bo.SyncUserDictRequestParam;
-import com.hjk.init.hems.hemsinterface.domain.bo.ThirdApiResponse;
+import com.hjk.init.hems.hemsinterface.domain.bo.KangPingResponse;
+import com.hjk.init.hems.hemsinterface.domain.bo.PatientCodeResponse;
 import com.hjk.init.hems.hemsinterface.domain.vo.UserDictRspVO;
 import com.hjk.init.hems.hemsinterface.domain.vo.UserDictVO;
 import java.util.Collections;
@@ -39,8 +40,13 @@ public class MainExamDevAccessTest {
 
     @Test
     public void mainExamPostsPlainJsonWhileThirdPartyUsesTokenAndSm4() throws Exception {
+        KangPingResponse<java.util.List<PatientCodeResponse>> emptyReports = new KangPingResponse<>();
+        emptyReports.setCode(200);
+        emptyReports.setRsp(Collections.emptyList());
+        when(examData.queryReportNo(any())).thenReturn(emptyReports);
         mvc.perform(post("/kangping/test/queryReportNo").contentType(MediaType.APPLICATION_JSON).content("{}"))
-                .andExpect(status().isOk()).andExpect(content().json("[]"));
+                .andExpect(status().isOk()).andExpect(jsonPath("$.code").value(200))
+                .andExpect(jsonPath("$.rsp").isArray()).andExpect(jsonPath("$.rsp").isEmpty());
         mvc.perform(post("/kangping/test/dataEntry").contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isOk());
         mvc.perform(post("/kangping/test/encryptMockEnvelope").contentType(MediaType.APPLICATION_JSON).content("{}"))
@@ -63,7 +69,7 @@ public class MainExamDevAccessTest {
         page.setPageSize(20);
         page.setPageTotal("1");
         page.setRows(Collections.singletonList(user));
-        ThirdApiResponse<UserDictRspVO> response = new ThirdApiResponse<>();
+        KangPingResponse<UserDictRspVO> response = new KangPingResponse<>();
         response.setCode(200);
         response.setMessage("操作成功");
         response.setRsp(page);
