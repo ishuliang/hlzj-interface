@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hjk.init.hems.hemsinterface.mapper.tr.shijitan.KpDictUserMapper">
+    <select id="selectSyncCandidates" resultType="com.hjk.init.hems.hemsinterface.domain.tr.shijitan.KpDictUser">
+        select * from DictUser
+        where thirdIdUser in
+        <foreach collection="userCodes" item="userCode" open="(" separator="," close=")">
+            #{userCode}
+        </foreach>
+        or LoginName in
+        <foreach collection="userCodes" item="userCode" open="(" separator="," close=")">
+            #{userCode}
+        </foreach>
+    </select>
+
+    <select id="findByFilters" resultType="com.hjk.init.hems.hemsinterface.domain.tr.shijitan.KpDictUser">
+        select * from DictUser
+        <where>
+            <if test="userCode != null and userCode != ''">
+                and thirdIdUser = #{userCode}
+            </if>
+            <if test="userName != null and userName != ''">
+                and UserName = #{userName}
+            </if>
+        </where>
+        order by ID_User
+    </select>
+
+    <insert id="batchInsert">
+        insert into DictUser
+        (UserName, LoginName, LoginPassword, ID_Role, IS_State, ID_Operate, OperateName,
+         OperateTime, Note, IS_Super, thirdIdUser, HospitalInitialized)
+        values
+        <foreach collection="users" item="user" separator=",">
+            (#{user.userName}, #{user.loginName}, #{user.loginPassword}, #{user.idRole},
+             #{user.state}, #{user.idOperate}, #{user.operateName}, #{user.operateTime},
+             #{user.note}, #{user.superUser}, #{user.thirdIdUser}, #{user.hospitalInitialized})
+        </foreach>
+    </insert>
+
+    <update id="batchUpdate">
+        update DictUser
+        set UserName = case ID_User
+            <foreach collection="users" item="user">
+                when #{user.idUser} then #{user.userName}
+            </foreach>
+            else UserName end,
+            IS_State = case ID_User
+            <foreach collection="users" item="user">
+                when #{user.idUser} then #{user.state}
+            </foreach>
+            else IS_State end,
+            HospitalInitialized = case ID_User
+            <foreach collection="users" item="user">
+                when #{user.idUser} then #{user.hospitalInitialized}
+            </foreach>
+            else HospitalInitialized end
+        where ID_User in
+        <foreach collection="users" item="user" open="(" separator="," close=")">
+            #{user.idUser}
+        </foreach>
+    </update>
+</mapper>

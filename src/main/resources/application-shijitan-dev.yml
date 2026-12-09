@@ -104,7 +104,7 @@ api-security:
   partners:
     # 主检系统
     mainExam:
-      operations: [mainExam.latestQuestionnaire, mainExam.queryReportNo, mainExam.queryPatientExamResult]
+      operations: [mainExam.latestQuestionnaire, mainExam.queryReportNo, mainExam.queryPatientExamResult, mainExam.queryUserInfo]
       # 主检调用本服务：用本段密钥解密请求，并加密返回对方的响应。
       inbound:
         crypto:
@@ -135,7 +135,7 @@ api-security:
           timestamp-validation-enabled: false
     # 体软系统
     thirdParty:
-      operations: [thirdParty.reportPreviewPatientId, thirdParty.queryReportNo, thirdParty.queryPatientExamResult]
+      operations: [thirdParty.reportPreviewPatientId, thirdParty.queryReportNo, thirdParty.queryPatientExamResult, thirdParty.queryUserInfo]
       # 对方调用本服务：用本段密钥解密请求，并加密返回对方的响应。
       inbound:
         crypto:
@@ -192,3 +192,7 @@ shijitan:
   report-pull:
     enabled: ${SHIJITAN_REPORT_PULL_ENABLED:false}
     delay-ms: ${SHIJITAN_REPORT_PULL_DELAY_MS:600000}
+  user-dict-sync:
+    enabled: ${SHIJITAN_USER_DICT_SYNC_ENABLED:false}
+    cron: ${SHIJITAN_USER_DICT_SYNC_CRON:0 0 2 * * ?}
+    batch-size: ${SHIJITAN_USER_DICT_SYNC_BATCH_SIZE:1000}

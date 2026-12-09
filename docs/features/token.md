@@ -13,7 +13,7 @@
 
 | 匹配链内的路由 | Token 开启时的处理 |
 |---|---|
-| `POST /api/auth/token`、`POST /HLOpenApi/Hjk`、`POST /HLOpenApi/OpenSms`、[世纪坛手工拉取方法](shijitan.md)（单号 GET/POST、范围 POST） | 固定放行。签发端点仍校验请求体中的客户端凭据。放行方法的 resolver 会忽略携带的 Bearer。 |
-| `POST /kangping/test/queryReportNo`、`POST /kangping/test/dataEntry` | `inbound.mainExam.required=false` 时免 Token，为 true 时需要 `hl`。 |
+| `POST /api/auth/token`、`POST /HLOpenApi/Hjk`、`POST /HLOpenApi/OpenSms` | 固定放行。签发端点仍校验请求体中的客户端凭据。放行方法的 resolver 会忽略携带的 Bearer。 |
+| `/shijitan/test/pullReport/**`、`/shijitan/test/userDict/**` 下已登记的方法，以及 `POST /kangping/test/queryReportNo`、`POST /kangping/test/dataEntry`、`POST /kangping/test/userInfo` | `inbound.mainExam.required=false` 时免 Token，为 true 时需要认证；带有方法权限注解的路由还会校验相应权限。 |
 | `POST /api/crypto/test/main-exam`、`POST /api/crypto/test/third-party` | 各自的 `required=false` 时免 Token。要求 Token 时，方法权限分别为 `mainExam.latestQuestionnaire`、`thirdParty.reportPreviewPatientId`。两个 YAML 里登记的账号权限集合是 `[hl, tr]` 和 `[tr]`，均未包含这两个操作名。[CryptoTestController](../../src/main/java/com/hjk/init/hems/hemsinterface/controller/debug/CryptoTestController.java) |
 | `POST /kangping/test/encryptMockEnvelope` 及其余匹配路径 | 生成 Mock 信封要求 `tr`。其余匹配路径要求认证，附加权限见各方法的 `@PreAuthorize`。 |

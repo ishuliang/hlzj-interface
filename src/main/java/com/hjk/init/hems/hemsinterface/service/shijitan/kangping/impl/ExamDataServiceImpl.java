@@ -13,6 +13,8 @@ import com.hjk.init.hems.hemsinterface.exceptions.KangpingBusinessFailure;
 import com.hjk.init.hems.hemsinterface.exceptions.SecurityFailure;
 import com.hjk.init.hems.hemsinterface.domain.bo.DeptInfoRequest;
 import com.hjk.init.hems.hemsinterface.domain.bo.ExamItemInfoRequest;
+import com.hjk.init.hems.hemsinterface.domain.bo.SyncUserDictRequestParam;
+import com.hjk.init.hems.hemsinterface.domain.vo.UserDictRspVO;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
@@ -50,6 +52,28 @@ public class ExamDataServiceImpl implements ExamDataService {
     @Override
     public PatientInfoDataResponse getPatientInfoRequestList(QueryPatientExamDataRequest request) {
         return queryPatientExamResult(request).getRsp();
+    }
+
+    @Override
+    public ThirdApiResponse<UserDictRspVO> queryUserInfo(SyncUserDictRequestParam request) {
+        try {
+            ThirdApiResponse<UserDictRspVO> response = client.queryUserInfo(request);
+            if (response == null || response.getCode() == null) {
+                throw new SecurityFailure(502, "KANGPING_QUERY_FAILED", "体软人员查询响应无效");
+            }
+            if (response.getCode() != 200) {
+                return response;
+            }
+            if (response.getRsp() == null) {
+                throw new SecurityFailure(502, "KANGPING_QUERY_FAILED", "体软人员查询响应无效");
+            }
+            return response;
+        } catch (SecurityFailure | KangpingBusinessFailure failure) {
+            throw failure;
+        } catch (Exception failure) {
+            log.warn("module=business operation=queryUserInfo exceptionType={}", failure.getClass().getSimpleName());
+            throw new SecurityFailure(502, "KANGPING_UPSTREAM_ERROR", "调用体软人员查询接口失败");
+        }
     }
 
     @Override

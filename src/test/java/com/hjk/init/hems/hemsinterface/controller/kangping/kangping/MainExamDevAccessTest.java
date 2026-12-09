@@ -3,6 +3,11 @@ package com.hjk.init.hems.hemsinterface.controller.kangping.kangping;
 import com.hjk.init.hems.hemsinterface.HemsInterfaceApplication;
 import com.hjk.init.hems.hemsinterface.config.integration.SecurityRegistry;
 import com.hjk.init.hems.hemsinterface.service.shijitan.kangping.ExamDataService;
+import com.hjk.init.hems.hemsinterface.domain.bo.SyncUserDictRequestParam;
+import com.hjk.init.hems.hemsinterface.domain.bo.ThirdApiResponse;
+import com.hjk.init.hems.hemsinterface.domain.vo.UserDictRspVO;
+import com.hjk.init.hems.hemsinterface.domain.vo.UserDictVO;
+import java.util.Collections;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,6 +19,9 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit4.SpringRunner;
 import org.springframework.test.web.servlet.MockMvc;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -41,5 +49,42 @@ public class MainExamDevAccessTest {
                 .andExpect(status().isUnauthorized());
         assertThat(registry.policy("thirdParty", false).isTokenEnabled()).isTrue();
         assertThat(registry.policy("thirdParty", false).isCryptoEnabled()).isTrue();
+    }
+
+    @Test
+    public void mainExamReadsPagedUserDictionary() throws Exception {
+        UserDictVO user = new UserDictVO();
+        user.setHospitalCode("H001");
+        user.setUserCode("U001");
+        user.setUserName("示例医生");
+        user.setState("1");
+        UserDictRspVO page = new UserDictRspVO();
+        page.setPageNum(1);
+        page.setPageSize(20);
+        page.setPageTotal("1");
+        page.setRows(Collections.singletonList(user));
+        ThirdApiResponse<UserDictRspVO> response = new ThirdApiResponse<>();
+        response.setCode(200);
+        response.setMessage("操作成功");
+        response.setRsp(page);
+        when(examData.queryUserInfo(any(SyncUserDictRequestParam.class))).thenReturn(response);
+
+        mvc.perform(post("/kangping/test/userInfo").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"pageNum\":1,\"pageSize\":20}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rsp.pageNum").value(1))
+                .andExpect(jsonPath("$.rsp.pageSize").value(20))
+                .andExpect(jsonPath("$.rsp.pageTotal").value("1"))
+                .andExpect(jsonPath("$.rsp.rows[0].hospitalCode").value("H001"))
+                .andExpect(jsonPath("$.rsp.rows[0].userCode").value("U001"))
+                .andExpect(jsonPath("$.rsp.rows[0].userName").value("示例医生"))
+                .andExpect(jsonPath("$.rsp.rows[0].state").value("1"));
+        org.mockito.ArgumentCaptor<SyncUserDictRequestParam> request =
+                org.mockito.ArgumentCaptor.forClass(SyncUserDictRequestParam.class);
+        verify(examData).queryUserInfo(request.capture());
+        assertThat(request.getValue().getPageNum()).isEqualTo(1);
+        assertThat(request.getValue().getPageSize()).isEqualTo(20);
+        registry.operation("mainExam", "mainExam.queryUserInfo");
+        registry.operation("thirdParty", "thirdParty.queryUserInfo");
     }
 }

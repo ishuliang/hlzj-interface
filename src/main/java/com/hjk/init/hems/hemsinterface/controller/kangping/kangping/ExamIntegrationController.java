@@ -7,6 +7,8 @@ import com.hjk.init.hems.hemsinterface.domain.bo.QueryPatientCodeRequest;
 import com.hjk.init.hems.hemsinterface.domain.bo.QueryPatientExamDataRequest;
 import com.hjk.init.hems.hemsinterface.domain.bo.PatientInfoDataResponse;
 import com.hjk.init.hems.hemsinterface.domain.bo.ThirdApiResponse;
+import com.hjk.init.hems.hemsinterface.domain.bo.SyncUserDictRequestParam;
+import com.hjk.init.hems.hemsinterface.domain.vo.UserDictRspVO;
 import com.hjk.init.hems.hemsinterface.service.shijitan.kangping.ExamDataService;
 import com.hjk.init.hems.hemsinterface.service.shijitan.kangping.MockCryptoService;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -24,6 +26,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import javax.validation.Valid;
 
 /**
  * 主检与体软之间的体检业务入口；保留历史 URL 兼容现有调用方。
@@ -58,6 +61,15 @@ public class ExamIntegrationController {
     @PreAuthorize("@globalTokenSecurityConfiguration.mainExamTokenOptional or hasAuthority('hl')")
     public ThirdApiResponse<PatientInfoDataResponse> importExamData(@RequestBody QueryPatientExamDataRequest request) {
         return examDataService.queryPatientExamResult(request);
+    }
+
+    @Operation(summary = "查询体软人员信息", description = "主检调用，按分页读取体软用户字典；启用主检入站加密时，请求和响应均使用 SM4-GCM 信封。")
+    @IntegrationInbound(partner = "mainExam", operation = "mainExam.queryUserInfo")
+    @Sm4Envelope
+    @PostMapping("/userInfo")
+    @PreAuthorize("@globalTokenSecurityConfiguration.mainExamTokenOptional or hasAuthority('hl')")
+    public ThirdApiResponse<UserDictRspVO> queryUserInfo(@Valid @RequestBody SyncUserDictRequestParam request) {
+        return examDataService.queryUserInfo(request);
     }
 
     @Operation(summary = "生成 Mock 加密信封", description = "请求体为业务明文 JSON；partner 默认 mainExam。"

@@ -19,7 +19,7 @@ public class KangpingReportTask {
         this.service = service;
     }
 
-//    @Scheduled(fixedDelayString = "${shijitan.report-pull.delay-ms:600000}")
+    @Scheduled(fixedDelayString = "${shijitan.report-pull.delay-ms:600000}")
     public void pullReport() {
         service.pull(LocalDate.now());
     }

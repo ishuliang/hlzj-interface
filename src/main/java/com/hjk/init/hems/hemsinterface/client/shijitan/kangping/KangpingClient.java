@@ -9,6 +9,8 @@ import com.hjk.init.hems.hemsinterface.domain.bo.QueryPatientCodeRequest;
 import com.hjk.init.hems.hemsinterface.domain.bo.ThirdApiResponse;
 import com.hjk.init.hems.hemsinterface.domain.bo.PatientInfoDataResponse;
 import com.hjk.init.hems.hemsinterface.domain.bo.PatientExamResultRequestParam;
+import com.hjk.init.hems.hemsinterface.domain.bo.SyncUserDictRequestParam;
+import com.hjk.init.hems.hemsinterface.domain.vo.UserDictRspVO;
 import com.hjk.init.hems.hemsinterface.config.integration.SecurityRegistry;
 import com.hjk.init.hems.hemsinterface.client.integration.PartnerTransport;
 import com.hjk.init.hems.hemsinterface.exceptions.SecurityFailure;
@@ -106,6 +108,11 @@ public class KangpingClient {
     public ThirdApiResponse<PatientInfoDataResponse> getPatientInfoRequestList(PatientExamResultRequestParam request) {
         return post("thirdParty.queryPatientExamResult", "/open/patient/exam/result/query", request,
                 new ParameterizedTypeReference<ThirdApiResponse<PatientInfoDataResponse>>() { });
+    }
+
+    public ThirdApiResponse<UserDictRspVO> queryUserInfo(SyncUserDictRequestParam request) {
+        return post("thirdParty.queryUserInfo", "/open/dict/user", request,
+                new ParameterizedTypeReference<ThirdApiResponse<UserDictRspVO>>() { });
     }
 
     private <T> T post(String operation, String path, Object request, ParameterizedTypeReference<T> responseType) {

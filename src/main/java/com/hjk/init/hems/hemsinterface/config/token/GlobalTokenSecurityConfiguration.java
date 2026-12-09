@@ -55,16 +55,20 @@ public class GlobalTokenSecurityConfiguration extends WebSecurityConfigurerAdapt
             return;
         }
         RequestMatcher tokenOptionalEndpoints = new OrRequestMatcher(
-                new AntPathRequestMatcher("/shijitan/test/pullReport/byPatientCode", "POST"),
-                new AntPathRequestMatcher("/shijitan/test/pullReport/byPatientCode", "GET"),
-                new AntPathRequestMatcher("/shijitan/test/pullReport/byTimeRange", "POST"),
                 new AntPathRequestMatcher(Constants.TOKEN_ENDPOINT, "POST"),
                 new AntPathRequestMatcher(Constants.HJK, "POST"),
                 new AntPathRequestMatcher(Constants.OPEN_SMS, "POST"));
         if (isMainExamTokenOptional()) {
             tokenOptionalEndpoints = new OrRequestMatcher(tokenOptionalEndpoints,
+                    new AntPathRequestMatcher("/shijitan/test/pullReport/byPatientCode", "POST"),
+                    new AntPathRequestMatcher("/shijitan/test/pullReport/byPatientCode", "GET"),
+                    new AntPathRequestMatcher("/shijitan/test/pullReport/byTimeRange", "POST"),
+                    new AntPathRequestMatcher("/shijitan/test/userDict/sync", "POST"),
+                    new AntPathRequestMatcher("/shijitan/test/userDict/query", "POST"),
+                    new AntPathRequestMatcher("/shijitan/test/userDict/syncMatched", "POST"),
                     new AntPathRequestMatcher("/kangping/test/queryReportNo", "POST"),
                     new AntPathRequestMatcher("/kangping/test/dataEntry", "POST"),
+                    new AntPathRequestMatcher("/kangping/test/userInfo", "POST"),
                     new AntPathRequestMatcher("/api/crypto/test/main-exam", "POST"));
         }
         if (isThirdPartyTokenOptional()) {

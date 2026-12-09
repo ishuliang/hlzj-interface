@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hjk.init.hems.hemsinterface.mapper.tr.shijitan.KpDictUserHospitalMapper">
+    <delete id="deleteByUserIds">
+        delete from DictUserHospital where ID_User in
+        <foreach collection="userIds" item="userId" open="(" separator="," close=")">
+            #{userId}
+        </foreach>
+    </delete>
+
+    <insert id="insertBatch">
+        insert into DictUserHospital (ID_User, HospitalCode, ID_Operate, OperateName, OperateTime)
+        values
+        <foreach collection="relations" item="relation" separator=",">
+            (#{relation.idUser}, #{relation.hospitalCode}, #{relation.idOperate},
+             #{relation.operateName}, #{relation.operateTime})
+        </foreach>
+    </insert>
+</mapper>

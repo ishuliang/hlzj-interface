@@ -7,10 +7,15 @@ import com.hjk.init.hems.hemsinterface.controller.kangping.kangping.ExamIntegrat
 import com.hjk.init.hems.hemsinterface.service.shijitan.kangping.ExamDataService;
 import com.hjk.init.hems.hemsinterface.service.shijitan.kangping.MockCryptoService;
 import com.hjk.init.hems.hemsinterface.service.crypto.EnvelopeService;
+import com.hjk.init.hems.hemsinterface.domain.bo.SyncUserDictRequestParam;
+import com.hjk.init.hems.hemsinterface.domain.bo.ThirdApiResponse;
+import com.hjk.init.hems.hemsinterface.domain.vo.UserDictRspVO;
+import com.hjk.init.hems.hemsinterface.domain.vo.UserDictVO;
 import com.hjk.init.hems.hemsinterface.repository.crypto.RoutingSecurityStateStore;
 import com.hjk.init.hems.hemsinterface.util.crypto.Sm4GcmCipher;
 import java.time.Clock;
 import java.util.Collections;
+import java.util.Arrays;
 import org.junit.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -29,7 +34,8 @@ public class EncryptedReportResponseTest {
         IntegrationSecurityProperties config = new IntegrationSecurityProperties();
         config.setEnvironment("test");
         IntegrationSecurityProperties.Partner partner = new IntegrationSecurityProperties.Partner();
-        partner.setOperations(java.util.Arrays.asList("mainExam.queryReportNo", "mainExam.queryPatientExamResult"));
+        partner.setOperations(Arrays.asList("mainExam.queryReportNo", "mainExam.queryPatientExamResult",
+                "mainExam.queryUserInfo"));
         partner.getOutbound().setBaseUrl("http://localhost");
         for (IntegrationSecurityProperties.Direction direction : new IntegrationSecurityProperties.Direction[] {
                 partner.getInbound(), partner.getOutbound() }) {
@@ -43,6 +49,21 @@ public class EncryptedReportResponseTest {
                 new RoutingSecurityStateStore(null), Clock.systemUTC());
         ExamDataService service = mock(ExamDataService.class);
         when(service.queryReportNo(any())).thenReturn(Collections.emptyList());
+        UserDictVO user = new UserDictVO();
+        user.setHospitalCode("H001");
+        user.setUserCode("U001");
+        user.setUserName("示例医生");
+        user.setState("1");
+        UserDictRspVO page = new UserDictRspVO();
+        page.setPageNum(1);
+        page.setPageSize(20);
+        page.setPageTotal("1");
+        page.setRows(Collections.singletonList(user));
+        ThirdApiResponse<UserDictRspVO> userResponse = new ThirdApiResponse<>();
+        userResponse.setCode(200);
+        userResponse.setMessage("操作成功");
+        userResponse.setRsp(page);
+        when(service.queryUserInfo(any(SyncUserDictRequestParam.class))).thenReturn(userResponse);
         ExamIntegrationController controller = new ExamIntegrationController(service, mock(MockCryptoService.class));
         MockMvc initial = MockMvcBuilders.standaloneSetup(controller).build();
         WebApplicationContext context = initial.getDispatcherServlet().getWebApplicationContext();
@@ -59,5 +80,15 @@ public class EncryptedReportResponseTest {
         assertThat(new String(envelopes.decrypt(registry.policy("mainExam", false), response), "UTF-8"))
                 .isEqualTo("[]");
         verify(service).queryReportNo(any());
+
+        byte[] encryptedUserRequest = envelopes.encryptMockRequest(registry.policy("mainExam", true),
+                "{\"pageNum\":1,\"pageSize\":20}".getBytes("UTF-8"));
+        byte[] encryptedUserResponse = mvc.perform(post("/kangping/test/userInfo")
+                        .contentType(MediaType.APPLICATION_JSON).content(encryptedUserRequest))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.ciphertext").exists())
+                .andReturn().getResponse().getContentAsByteArray();
+        String userBody = new String(envelopes.decrypt(registry.policy("mainExam", false), encryptedUserResponse), "UTF-8");
+        assertThat(userBody).contains("\"pageTotal\":\"1\"").contains("\"userCode\":\"U001\"");
+        verify(service).queryUserInfo(any(SyncUserDictRequestParam.class));
     }
 }
