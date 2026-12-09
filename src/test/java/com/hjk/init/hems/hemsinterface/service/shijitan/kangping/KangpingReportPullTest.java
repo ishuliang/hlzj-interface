@@ -16,6 +16,7 @@ public class KangpingReportPullTest {
         when(api.queryReportNo(any())).thenAnswer(call -> {
             QueryPatientCodeRequest q = call.getArgument(0);
             days.add(q.getStartDate());
+            assertThat(q.getState()).isEqualTo(0);
             assertThat(q.getEndDate()).endsWith("23:59:59");
             if (!q.getStartDate().equals("2026-12-02 00:00:00")) return Collections.emptyList();
             List<PatientCodeResponse> values = new ArrayList<>();
@@ -29,6 +30,7 @@ public class KangpingReportPullTest {
         List<String> requested = new ArrayList<>();
         when(api.getPatientInfoRequestList(any())).thenAnswer(call -> {
             QueryPatientExamDataRequest q = call.getArgument(0);
+            assertThat(q.getState()).isEqualTo(0);
             assertThat(q.getPatientCodes()).hasSize(1);
             String code = q.getPatientCodes().get(0);
             requested.add(code);
@@ -49,7 +51,7 @@ public class KangpingReportPullTest {
     public void timeRangeKeepsExactBoundaryTimesAcrossDays() {
         ExamDataService api = mock(ExamDataService.class);
         KangpingReportPullService service = new KangpingReportPullService(api, mock(KangpingReportWriter.class));
-        service.pull("2026-12-01 08:15:00", "2026-12-02 17:45:00");
+        service.pull("2026-12-01 08:15:00", "2026-12-02 17:45:00", -1);
         org.mockito.ArgumentCaptor<QueryPatientCodeRequest> captor =
                 org.mockito.ArgumentCaptor.forClass(QueryPatientCodeRequest.class);
         verify(api, times(2)).queryReportNo(captor.capture());
@@ -57,6 +59,29 @@ public class KangpingReportPullTest {
                 .containsExactly("2026-12-02 00:00:00", "2026-12-01 08:15:00");
         assertThat(captor.getAllValues()).extracting(QueryPatientCodeRequest::getEndDate)
                 .containsExactly("2026-12-02 17:45:00", "2026-12-01 23:59:59");
+        assertThat(captor.getAllValues()).extracting(QueryPatientCodeRequest::getState)
+                .containsExactly(-1, -1);
+    }
+
+    @Test
+    public void timeRangeWithStateStillPullsAndSavesMatchingReport() {
+        ExamDataService api = mock(ExamDataService.class);
+        KangpingReportWriter writer = mock(KangpingReportWriter.class);
+        PatientCodeResponse code = new PatientCodeResponse();
+        code.setPatientCode("P001");
+        when(api.queryReportNo(any())).thenReturn(Collections.singletonList(code));
+        PatientInfoRequest patient = new PatientInfoRequest();
+        patient.setPatientCode("P001");
+        PatientInfoDataResponse response = new PatientInfoDataResponse();
+        response.setRows(Collections.singletonList(patient));
+        when(api.getPatientInfoRequestList(any())).thenReturn(response);
+
+        new KangpingReportPullService(api, writer).pull("2020-01-01", "2020-01-01", 2);
+
+        verify(api).queryReportNo(argThat(request -> Integer.valueOf(2).equals(request.getState())));
+        verify(api).getPatientInfoRequestList(argThat(request ->
+                Integer.valueOf(0).equals(request.getState()) && request.getPatientCodes().equals(Collections.singletonList("P001"))));
+        verify(writer).save(patient);
     }
 
 }

@@ -17,6 +17,8 @@ import java.util.*;
 @Profile({"shijitan", "shijitan-dev"})
 @Slf4j
 public class KangpingReportPullService {
+    private static final int DEFAULT_STATE = 0;
+    private static final int DEFAULT_TIME_RANGE_STATE = 3;
     private final ExamDataService api;
     private final KangpingReportWriter writer;
 
@@ -29,17 +31,18 @@ public class KangpingReportPullService {
         pull(today.minusDays(20), today);
     }
 
-    public synchronized void pull(String startTime, String endTime) {
+    public synchronized void pull(String startTime, String endTime, Integer state) {
         LocalDateTime start = parseDateTime(startTime, false);
         LocalDateTime end = parseDateTime(endTime, true);
         Assert.isTrue(!end.isBefore(start), "结束时间不能早于开始时间");
         Assert.isTrue(!end.isAfter(LocalDateTime.now()), "结束时间不能晚于当前时间");
+        int queryState = state == null ? DEFAULT_TIME_RANGE_STATE : state;
         Set<String> attempted = new HashSet<>();
         for (LocalDate day = end.toLocalDate(); !day.isBefore(start.toLocalDate()); day = day.minusDays(1)) {
             LocalDateTime dayStart = day.equals(start.toLocalDate()) ? start : day.atStartOfDay();
             LocalDateTime dayEnd = day.equals(end.toLocalDate()) ? end : day.atTime(LocalTime.MAX).withNano(0);
             try {
-                pullRange(dayStart, dayEnd, attempted);
+                pullRange(dayStart, dayEnd, attempted, queryState);
             } catch (RuntimeException e) {
                 log.warn("康平体检号查询失败 day={} error={}", day, e.getClass().getSimpleName());
             }
@@ -79,14 +82,14 @@ public class KangpingReportPullService {
     }
 
     private void pullDay(LocalDate day, Set<String> attempted) {
-        pullRange(day.atStartOfDay(), day.atTime(23, 59, 59), attempted);
+        pullRange(day.atStartOfDay(), day.atTime(23, 59, 59), attempted, DEFAULT_STATE);
     }
 
-    private void pullRange(LocalDateTime start, LocalDateTime end, Set<String> attempted) {
+    private void pullRange(LocalDateTime start, LocalDateTime end, Set<String> attempted, int state) {
         QueryPatientCodeRequest request = new QueryPatientCodeRequest();
         request.setStartDate(start.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
         request.setEndDate(end.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
-        request.setState(0);
+        request.setState(state);
         List<PatientCodeResponse> rows = api.queryReportNo(request);
         if (rows == null) {
             throw new IllegalStateException("体检号响应列表为空");

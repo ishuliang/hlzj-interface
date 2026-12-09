@@ -27,7 +27,7 @@ public class TestController {
 
     @PostMapping("/pullReport/byTimeRange")
     public ApiResponse pullByTimeRange(@Valid @RequestBody KangpingReportRangeRequest request) {
-        reports.pull(request.getStartTime(), request.getEndTime());
+        reports.pull(request.getStartTime(), request.getEndTime(), request.getState());
         return ApiResponse.ok("指定时间范围的报告同步已完成");
     }
 }

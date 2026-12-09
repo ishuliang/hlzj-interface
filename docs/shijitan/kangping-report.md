@@ -4,7 +4,7 @@
 
 手工接口不依赖定时开关。注意：当前 [`KangpingReportTask`](../../src/main/java/com/hjk/init/hems/hemsinterface/task/shijitan/KangpingReportTask.java) 的 `@Scheduled(fixedDelayString = "${shijitan.report-pull.delay-ms:600000}")` 处于注释状态；设置 `SHIJITAN_REPORT_PULL_ENABLED=true` 只会创建 task bean，不会启动周期拉取。`SHIJITAN_REPORT_PULL_DELAY_MS` 的 600000 毫秒（10 分钟）配置目前未被活动调度读取；自动拉取是否要恢复及其间隔待确认。
 
-每轮查询当天及前 20 天，按天向康平查询 `state=0` 的体检号，再以 `patientCodes=[单个体检号]`、`pageNum=1`、`pageSize=1` 逐个请求明细。明细只能在返回一条且体检号一致时写入。时间范围手工调用支持 `yyyy-MM-dd` 和 `yyyy-MM-dd HH:mm:ss`。
+任务入口每轮查询当天及前 20 天，按天向康平查询 `state=0` 的体检号。时间范围手工调用支持 `yyyy-MM-dd` 和 `yyyy-MM-dd HH:mm:ss`，可通过 JSON 整数 `state` 指定体检号查询状态；缺失或为 `null` 时使用 `3`。查到体检号后，以 `state=0`、`patientCodes=[单个体检号]`、`pageNum=1`、`pageSize=1` 逐个请求明细。明细只能在返回一条且体检号一致时写入。
 
 入库映射：患者基础资料写入 `VocaPatient`；科室小结写入 `VocaPatientDepart`；收费项写入 `VocaPatientFeeItem`；检查结果、范围、单位、所见、小结、操作/检查医生信息写入 `VocaPatientExamItem`；结论与建议写入 `VocaPatientConclusion`。科室/收费项/检查项字典按现有第三方编码列匹配，不存在时创建对应字典项。
 

@@ -166,7 +166,8 @@
                     <useNativeGit>true</useNativeGit>
                     <evaluateOnCommit>${dsh.git.commit}</evaluateOnCommit>
                     <generateGitPropertiesFile>true</generateGitPropertiesFile>
-                    <generateGitPropertiesFilename>${project.build.outputDirectory}/git.properties</generateGitPropertiesFilename>
+                    <generateGitPropertiesFilename>${project.build.outputDirectory}/git.properties
+                    </generateGitPropertiesFilename>
                     <failOnNoGitDirectory>false</failOnNoGitDirectory>
                     <failOnUnableToExtractRepoInfo>false</failOnUnableToExtractRepoInfo>
                     <includeOnlyProperties>
@@ -199,7 +200,8 @@
                         </goals>
                         <configuration>
                             <skip>${dsh.source.skip}</skip>
-                            <outputDirectory>${project.build.outputDirectory}/META-INF/dsh-source/src/main/java</outputDirectory>
+                            <outputDirectory>${project.build.outputDirectory}/META-INF/dsh-source/src/main/java
+                            </outputDirectory>
                             <resources>
                                 <resource>
                                     <directory>${project.basedir}/src/main/java</directory>
@@ -219,7 +221,8 @@
                         </goals>
                         <configuration>
                             <skip>${dsh.source.skip}</skip>
-                            <outputDirectory>${project.build.outputDirectory}/META-INF/dsh-source/src/main/resources</outputDirectory>
+                            <outputDirectory>${project.build.outputDirectory}/META-INF/dsh-source/src/main/resources
+                            </outputDirectory>
                             <resources>
                                 <resource>
                                     <directory>${project.basedir}/src/main/resources</directory>
