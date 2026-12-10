@@ -61,7 +61,13 @@ public class KangpingReportPullService {
                 , request.getStartDate(), request.getEndDate(), rows.size(), JSONUtil.toJsonStr(rows));
         for (PatientCodeResponse row : rows) {
             if (row != null && StringUtils.hasText(row.getPatientCode())) {
-                pullOne(row.getPatientCode(), patientState);
+                String patientCode = row.getPatientCode();
+                try {
+                    pullOne(patientCode, patientState);
+                } catch (Exception failure) {
+                    log.error("体检号{}报告同步失败，继续处理后续体检号，异常类型={}，原因={}",
+                            patientCode, failure.getClass().getSimpleName(), failure.getMessage(), failure);
+                }
             }
         }
     }
