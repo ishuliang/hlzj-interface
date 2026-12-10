@@ -14,6 +14,20 @@ server:
 spring:
   hospital: kangping
   datasource:
+    sqlserver:
+      enabled: true
+      db-type: sqlserver
+      driver-class-name: com.p6spy.engine.spy.P6SpyDriver
+      url: jdbc:p6spy:sqlserver://127.0.0.1:1433;DatabaseName=KPHMIS_BRANCH;encrypt=false;trustServerCertificate=false
+      username: HL
+      password: HL@123456
+      type: com.alibaba.druid.pool.DruidDataSource
+      druid:
+        initial-size: 1
+        min-idle: 1
+        max-active: 8
+        max-wait: 60000
+        connection-timeout: 30000
     tr:
       driver-class-name: com.p6spy.engine.spy.P6SpyDriver
       db-type: mysql

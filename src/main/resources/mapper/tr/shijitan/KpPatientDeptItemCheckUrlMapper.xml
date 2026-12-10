@@ -1,9 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hjk.init.hems.hemsinterface.mapper.tr.shijitan.KpPatientDeptItemCheckUrlMapper">
-    <delete id="deleteDepartmentAttachments">
-        delete from PatientDeptItemCheckUrl where ID_PatientDepart = #{patientDepartId}
-    </delete>
+    <select id="findDepartmentAttachments" resultType="com.hjk.init.hems.hemsinterface.domain.tr.PatientDeptItemCheckUrl">
+        select ID_PatientDeptItemCheckUrl as idPatientDeptItemCheckUrl,
+               ID_PatientDepart as idPatientDepart,
+               DeptCheckFileUrl as deptCheckFileUrl,
+               DeptCheckFileType as deptCheckFileType,
+               DeptCheckFileName as deptCheckFileName
+        from PatientDeptItemCheckUrl
+        where ID_PatientDepart = #{patientDepartId}
+        order by ID_PatientDeptItemCheckUrl
+    </select>
+
+    <update id="updateDepartmentAttachment">
+        update PatientDeptItemCheckUrl
+        set DeptCheckFileUrl = #{attachment.deptCheckFileUrl},
+            DeptCheckFileType = #{attachment.deptCheckFileType},
+            DeptCheckFileName = #{attachment.deptCheckFileName}
+        where ID_PatientDeptItemCheckUrl = #{attachment.idPatientDeptItemCheckUrl}
+          and ID_PatientDepart = #{attachment.idPatientDepart}
+    </update>
 
     <insert id="insertDepartmentAttachments">
         insert into PatientDeptItemCheckUrl (ID_PatientDepart, DeptCheckFileUrl, DeptCheckFileType, DeptCheckFileName)

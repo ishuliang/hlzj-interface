@@ -31,7 +31,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(classes = HemsInterfaceApplication.class, properties = {
         "api-security.crypto-test-enabled=true", "api-token.inbound.thirdParty.required=true",
         "api-security.partners.thirdParty.outbound.crypto.enabled=true",
-        "spring.datasource.tr.url=jdbc:h2:mem:shijitanDev", "spring.datasource.tr.driver-class-name=org.h2.Driver"})
+        "spring.datasource.tr.url=${TR_TEST_DB_URL}", "spring.datasource.tr.username=${TR_TEST_DB_USERNAME}",
+        "spring.datasource.tr.password=${TR_TEST_DB_PASSWORD}",
+        "spring.datasource.tr.driver-class-name=com.p6spy.engine.spy.P6SpyDriver"})
 @AutoConfigureMockMvc
 public class MainExamDevAccessTest {
     @Autowired private MockMvc mvc;

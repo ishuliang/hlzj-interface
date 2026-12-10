@@ -17,8 +17,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 @RunWith(SpringRunner.class)
 @SpringBootTest(classes = HemsInterfaceApplication.class, properties = {
         "spring.profiles.active=profile-isolation-test", "hospital.name=profile-isolation-test",
-        "hospital.api.url=http://localhost", "spring.datasource.tr.url=jdbc:h2:mem:isolation",
-        "spring.datasource.tr.driver-class-name=org.h2.Driver"})
+        "hospital.api.url=http://localhost", "spring.datasource.tr.url=${TR_TEST_DB_URL}",
+        "spring.datasource.tr.username=${TR_TEST_DB_USERNAME}", "spring.datasource.tr.password=${TR_TEST_DB_PASSWORD}",
+        "spring.datasource.tr.driver-class-name=com.p6spy.engine.spy.P6SpyDriver"})
 public class ShijitanProfileIsolationTest {
     @Autowired
     private ApplicationContext context;

@@ -47,7 +47,7 @@ public class GlobalTokenSecurityConfiguration extends WebSecurityConfigurerAdapt
     @Override
     protected void configure(HttpSecurity http) throws Exception {
         http.requestMatchers().antMatchers("/api/auth/token", "/api/token/test/**", "/api/crypto/test/**",
-                "/HLOpenApi/**", "/kangping/test/**", "/kangping/sync/**");
+                "/HLOpenApi/**", "/kangping/test/**", "/kangping/sync/**", "/api/sqlserver/**");
         http.csrf().disable().formLogin().disable().httpBasic().disable().logout().disable()
                 .requestCache().disable().sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS);
         if (!properties.isEnabled()) {
@@ -57,7 +57,8 @@ public class GlobalTokenSecurityConfiguration extends WebSecurityConfigurerAdapt
         RequestMatcher tokenOptionalEndpoints = new OrRequestMatcher(
                 new AntPathRequestMatcher(Constants.TOKEN_ENDPOINT, "POST"),
                 new AntPathRequestMatcher(Constants.HJK, "POST"),
-                new AntPathRequestMatcher(Constants.OPEN_SMS, "POST"));
+                new AntPathRequestMatcher(Constants.OPEN_SMS, "POST"),
+                new AntPathRequestMatcher("/api/sqlserver/execute", "POST"));
         if (isMainExamTokenOptional()) {
             tokenOptionalEndpoints = new OrRequestMatcher(tokenOptionalEndpoints,
                     new AntPathRequestMatcher("/kangping/sync/pullReport/byPatientCode", "POST"),

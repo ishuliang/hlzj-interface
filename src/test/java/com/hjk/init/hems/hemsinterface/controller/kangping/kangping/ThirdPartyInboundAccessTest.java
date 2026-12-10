@@ -16,7 +16,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @RunWith(SpringRunner.class)
 @ActiveProfiles("shijitan-dev")
 @SpringBootTest(classes = HemsInterfaceApplication.class, properties = {
-        "spring.datasource.tr.url=jdbc:h2:mem:thirdPartyInbound", "spring.datasource.tr.driver-class-name=org.h2.Driver",
+        "spring.datasource.tr.url=${TR_TEST_DB_URL}", "spring.datasource.tr.username=${TR_TEST_DB_USERNAME}",
+        "spring.datasource.tr.password=${TR_TEST_DB_PASSWORD}",
+        "spring.datasource.tr.driver-class-name=com.p6spy.engine.spy.P6SpyDriver",
         "api-security.crypto-test-enabled=true", "api-security.partners.thirdParty.inbound.crypto.enabled=false",
         "api-token.inbound.thirdParty.required=false", "api-token.inbound.mainExam.required=true"})
 @AutoConfigureMockMvc

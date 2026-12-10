@@ -39,7 +39,11 @@ mvn spring-boot:run
 | [application-shijitan-dev.yml](../src/main/resources/application-shijitan-dev.yml) | `shijitan-dev`。继承 HTTP 10004，体软出站明文且优先使用固定 Token。 |
 | [spy.properties](../src/main/resources/spy.properties)、[logback-spring.xml](../src/main/resources/logback-spring.xml) | P6Spy 的 SQL 日志和 Logback 的输出、轮转及保留上限。两个世纪坛 profile 均写文件，细节见第 6 节。 |
 
+数据库集成测试使用真实 MySQL 测试库，通过 `TR_TEST_DB_URL`、`TR_TEST_DB_USERNAME`、`TR_TEST_DB_PASSWORD` 注入连接。`KangpingReportWriterTest` 会在该库创建并写入报告测试表，必须使用专用隔离测试库，不要指向含业务数据的库。运行测试前在 PowerShell 设置这三个变量，URL 使用 `jdbc:p6spy:mysql:` 格式。
+
 ## 3. 世纪坛数据库与对端地址
+
+`shijitan-dev` 还装配独立 SQL Server 数据源 `sqlServerDataSource`，使用 Druid 连接池和 P6Spy SQL 日志。缺省 URL 指向本机 `interface_agent_suizhou`，账号缺省为 `sa`，密码缺省为空。通过 `SQLSERVER_DATASOURCE_URL`、`SQLSERVER_DATASOURCE_USERNAME`、`SQLSERVER_DATASOURCE_PASSWORD` 设置本地连接凭据，覆盖 URL 时保留 `jdbc:p6spy:sqlserver:` 前缀。SQL 执行接口见 [SQL Server 功能页](features/sqlserver.md)。
 
 | 配置 | `shijitan` | `shijitan-dev` | 用途与覆盖 |
 |---|---|---|---|

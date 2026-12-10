@@ -8,7 +8,7 @@ import com.hjk.init.hems.hemsinterface.domain.bo.FeeItemInfoRequest;
 import com.hjk.init.hems.hemsinterface.domain.bo.HealthGuidance;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.UUID;
+import java.util.function.IntConsumer;
 import org.junit.Before;
 import org.springframework.core.io.FileSystemResource;
 import com.hjk.init.hems.hemsinterface.domain.bo.PatientInfoRequest;
@@ -37,11 +37,14 @@ import static org.assertj.core.api.Assertions.*;
 public class KangpingReportWriterTest {
     private PatientInfoRequest patient;
     private Runnable save;
+    private IntConsumer saveWithPatientState;
     private JdbcTemplate jdbc;
 
     @Before
     public void setUp() throws Exception {
-        DriverManagerDataSource ds = new DriverManagerDataSource("jdbc:h2:mem:" + UUID.randomUUID() + ";MODE=MySQL;DB_CLOSE_DELAY=-1", "sa", "");
+        DriverManagerDataSource ds = new DriverManagerDataSource(
+                System.getenv("TR_TEST_DB_URL"), System.getenv("TR_TEST_DB_USERNAME"), System.getenv("TR_TEST_DB_PASSWORD"));
+        ds.setDriverClassName("com.p6spy.engine.spy.P6SpyDriver");
         new ResourceDatabasePopulator(new ClassPathResource("shijitan/kangping-tr-base.sql"),
                 new FileSystemResource("docs/shijitan/kangping-department-attachments-mysql.sql")).execute(ds);
         SqlSessionFactoryBean factory = new SqlSessionFactoryBean();
@@ -64,6 +67,7 @@ public class KangpingReportWriterTest {
                 session.getMapper(KpVocaPatientExamItemMapper.class),
                 session.getMapper(KpVocaPatientConclusionMapper.class));
         save = () -> tx.execute(s -> { writer.save(patient); return null; });
+        saveWithPatientState = state -> tx.execute(s -> { writer.save(patient, state); return null; });
         jdbc = new JdbcTemplate(ds);
     }
 
@@ -110,6 +114,15 @@ public class KangpingReportWriterTest {
         String sql = "select PatientName, Phone, Age, RegisterTime from VocaPatient "
                 + "where PatientCode=? and patientThirdCode=? and IS_State='5'";
         jdbc.queryForMap(sql, "KP-001", "KP-001").forEach((column, value) -> assertThat(value).as(column).isNull());
+    }
+
+    @Test
+    public void writesMappedPatientStateOnInsertAndUpdate() {
+        saveWithPatientState.accept(8);
+        assertThat(jdbc.queryForObject("select IS_State from VocaPatient", Integer.class)).isEqualTo(8);
+
+        saveWithPatientState.accept(3);
+        assertThat(jdbc.queryForObject("select IS_State from VocaPatient", Integer.class)).isEqualTo(3);
     }
 
     @Test
@@ -248,7 +261,7 @@ public class KangpingReportWriterTest {
     }
 
     @Test
-    public void replacesAttachmentsOnlyForTheReportedPatientDepartment() {
+    public void updatesAttachmentsWithoutDeletingExistingRows() {
         DeptInfoRequest dept = patient.getDeptInfos().get(0);
         DeptInfoRequest other = new DeptInfoRequest();
         other.setDeptCode("OTHER");
@@ -271,18 +284,23 @@ public class KangpingReportWriterTest {
                 .containsExactlyInAnyOrder("/updated.pdf", "/second.pdf");
         assertThat(jdbc.queryForObject("select DeptCheckFileName from PatientDeptItemCheckUrl "
                 + "where DeptCheckFileUrl='/updated.pdf' and DeptCheckFileType='2'", String.class)).isEqualTo("科室报告");
+        assertThat(jdbc.queryForObject("select count(*) from PatientDeptItemCheckUrl where ID_PatientDepart = "
+                + "(select ID_PatientDepart from VocaPatientDepart where thirdIdDepart='" + dept.getDeptCode() + "')", Integer.class))
+                .isEqualTo(2);
         dept.setDeptItemCheckUrls(Collections.singletonList(new DeptItemCheckUrl()));
         assertThatThrownBy(save::run).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("科室附件链接");
         assertThat(jdbc.queryForList(urls, String.class, dept.getDeptCode()))
                 .containsExactlyInAnyOrder("/updated.pdf", "/second.pdf");
         dept.setDeptItemCheckUrls(Collections.emptyList());
         save.run();
-        assertThat(jdbc.queryForList(urls, String.class, dept.getDeptCode())).isEmpty();
+        assertThat(jdbc.queryForList(urls, String.class, dept.getDeptCode()))
+                .containsExactlyInAnyOrder("/updated.pdf", "/second.pdf");
         dept.setDeptItemCheckUrls(Collections.singletonList(first));
         save.run();
         dept.setDeptItemCheckUrls(null);
         save.run();
-        assertThat(jdbc.queryForList(urls, String.class, dept.getDeptCode())).isEmpty();
+        assertThat(jdbc.queryForList(urls, String.class, dept.getDeptCode()))
+                .containsExactlyInAnyOrder("/updated.pdf", "/second.pdf");
         assertThat(jdbc.queryForList(urls, String.class, "OTHER")).containsExactly("/dept.pdf");
     }
 }

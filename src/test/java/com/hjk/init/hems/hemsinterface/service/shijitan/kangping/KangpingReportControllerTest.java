@@ -64,7 +64,7 @@ public class KangpingReportControllerTest {
         ArgumentCaptor<QueryPatientCodeRequest> captor = ArgumentCaptor.forClass(QueryPatientCodeRequest.class);
         verify(api, times(6)).queryReportNo(captor.capture());
         assertThat(captor.getAllValues()).extracting(QueryPatientCodeRequest::getState)
-                .containsExactly(2, 2, 3, 3, 3, 3);
+                .containsExactly(2, 2, 1, 1, 1, 1);
     }
 
     private KangPingResponse<java.util.List<com.hjk.init.hems.hemsinterface.domain.bo.PatientCodeResponse>> response(

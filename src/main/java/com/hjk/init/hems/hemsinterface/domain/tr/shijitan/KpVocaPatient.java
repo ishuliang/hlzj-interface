@@ -78,4 +78,7 @@ public class KpVocaPatient {
 
     @Column(name = "fianlExamTime")
     private String fianlExamTime;
+
+    @Column(name = "IS_State")
+    private Integer isState;
 }

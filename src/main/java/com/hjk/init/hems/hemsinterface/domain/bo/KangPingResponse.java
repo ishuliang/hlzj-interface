@@ -23,4 +23,10 @@ public class KangPingResponse<T> implements Serializable {
         response.setRsp(rsp);
         return response;
     }
+    public static <T> KangPingResponse<T> fail(String message) {
+        KangPingResponse<T> response = new KangPingResponse<>();
+        response.setCode(-1);
+        response.setMessage(message);
+        return response;
+    }
 }

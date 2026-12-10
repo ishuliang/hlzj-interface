@@ -6,7 +6,9 @@ import org.apache.ibatis.annotations.Param;
 import java.util.List;
 
 public interface KpPatientDeptItemCheckUrlMapper {
-    int deleteDepartmentAttachments(@Param("patientDepartId") int patientDepartId);
+    List<PatientDeptItemCheckUrl> findDepartmentAttachments(@Param("patientDepartId") int patientDepartId);
+
+    int updateDepartmentAttachment(@Param("attachment") PatientDeptItemCheckUrl attachment);
 
     int insertDepartmentAttachments(@Param("attachments") List<PatientDeptItemCheckUrl> attachments);
 }

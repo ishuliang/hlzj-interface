@@ -12,7 +12,7 @@
         values (#{row.patientCode}, #{row.patientThirdCode}, #{row.patientName}, #{row.sex}, #{row.age}, #{row.marriage},
             #{row.phone}, #{row.identityCard}, #{row.groupName}, #{row.registerName}, #{row.registerTime},
             #{row.orgName}, #{row.taskName},
-            #{row.startExamTime}, #{row.finalExamTime}, #{row.department}, #{row.unitDepartName}, #{row.firstExamCode}, #{row.firstExamlTime}, #{row.finalExamCode}, #{row.fianlExamTime}, '5')
+            #{row.startExamTime}, #{row.finalExamTime}, #{row.department}, #{row.unitDepartName}, #{row.firstExamCode}, #{row.firstExamlTime}, #{row.finalExamCode}, #{row.fianlExamTime}, #{row.isState})
     </insert>
 
     <update id="updateKangpingPatient">
@@ -22,7 +22,7 @@
             TaskName=#{row.taskName}, StartExamTime=#{row.startExamTime},
             FinalExamTime=#{row.finalExamTime}, DepartMent=#{row.department},
             UnitDepartName=#{row.unitDepartName}, FirstExamCode=#{row.firstExamCode}, firstExamlTime=#{row.firstExamlTime},
-            FinalExamCode=#{row.finalExamCode}, fianlExamTime=#{row.fianlExamTime}
+            FinalExamCode=#{row.finalExamCode}, fianlExamTime=#{row.fianlExamTime}, IS_State=#{row.isState}
         where ID_Patient=#{row.idPatient}
     </update>
 </mapper>

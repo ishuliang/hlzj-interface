@@ -33,9 +33,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @RunWith(SpringRunner.class)
 @ActiveProfiles("shijitan")
 @SpringBootTest(classes = HemsInterfaceApplication.class, properties = {
-        "spring.datasource.tr.url=jdbc:h2:mem:shijitan",
+        "spring.datasource.tr.url=${TR_TEST_DB_URL}",
+        "spring.datasource.tr.username=${TR_TEST_DB_USERNAME}", "spring.datasource.tr.password=${TR_TEST_DB_PASSWORD}",
         "api-token.inbound.mainExam.required=true",
-        "spring.datasource.tr.driver-class-name=org.h2.Driver",
+        "spring.datasource.tr.driver-class-name=com.p6spy.engine.spy.P6SpyDriver",
         "api-security.partners.thirdParty.outbound.base-url=http://third-party.test/prefix",
         "sms.signature=腾飞科技",
         "SHIJITAN_JWT_SIGNING_KEY=01234567890123456789012345678901",

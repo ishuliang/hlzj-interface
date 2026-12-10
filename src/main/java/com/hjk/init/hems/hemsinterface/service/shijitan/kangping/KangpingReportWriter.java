@@ -59,9 +59,14 @@ public class KangpingReportWriter {
 
     @Transactional(transactionManager = "trTransactionManager", rollbackFor = Exception.class)
     public void save(PatientInfoRequest report) {
+        save(report, 5);
+    }
+
+    @Transactional(transactionManager = "trTransactionManager", rollbackFor = Exception.class)
+    public void save(PatientInfoRequest report, int patientState) {
         Assert.hasText(report.getPatientCode(), "体检号不能为空");
         log.info("开始处理体检人信息：{}", report.getPatientCode());
-        int patientId = savePatient(report);
+        int patientId = savePatient(report, patientState);
         for (DeptInfoRequest department : list(report.getDeptInfos())) {
             log.info("开始处理科室信息：{},{}", report.getPatientCode(), department.getDepartCode());
             saveDepartment(patientId, department);
@@ -98,9 +103,15 @@ public class KangpingReportWriter {
             row.setDeptCheckFileName(blankToNull(attachment.getDeptCheckFileName()));
             rows.add(row);
         }
-        attachmentMapper.deleteDepartmentAttachments(patientDepartId);
-        if (!rows.isEmpty()) {
-            attachmentMapper.insertDepartmentAttachments(rows);
+        List<PatientDeptItemCheckUrl> existingRows = attachmentMapper.findDepartmentAttachments(patientDepartId);
+        int updateCount = Math.min(existingRows.size(), rows.size());
+        for (int index = 0; index < updateCount; index++) {
+            PatientDeptItemCheckUrl row = rows.get(index);
+            row.setIdPatientDeptItemCheckUrl(existingRows.get(index).getIdPatientDeptItemCheckUrl());
+            attachmentMapper.updateDepartmentAttachment(row);
+        }
+        if (rows.size() > existingRows.size()) {
+            attachmentMapper.insertDepartmentAttachments(rows.subList(existingRows.size(), rows.size()));
         }
     }
 
@@ -124,7 +135,7 @@ public class KangpingReportWriter {
      * @param report
      * @return
      */
-    private int savePatient(PatientInfoRequest report) {
+    private int savePatient(PatientInfoRequest report, int patientState) {
         Integer id = patientMapper.findKangpingPatientId(report.getPatientCode());
         KpVocaPatient row = new KpVocaPatient();
         row.setPatientCode(report.getPatientCode());
@@ -147,6 +158,7 @@ public class KangpingReportWriter {
         row.setFinalExamCode(blankToNull(report.getFinalExamCode()));
         row.setFianlExamTime(blankToNull(report.getFianlExamTime()));
         row.setPatientThirdCode(report.getPatientCode());
+        row.setIsState(patientState);
         row.setFinalExamTime(StringUtils.hasText(report.getFinalExamTime()) ? report.getFinalExamTime() : row.getFianlExamTime());
         if (id == null) {
             log.info("{}需要新增", report.getPatientCode());
