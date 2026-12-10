@@ -1,6 +1,7 @@
 package com.hjk.init.hems.hemsinterface.controller.kangping;
 
 import com.hjk.init.hems.hemsinterface.domain.bo.KangPingResponse;
+import com.hjk.init.hems.hemsinterface.domain.bo.QueryPatientCodeRequest;
 import com.hjk.init.hems.hemsinterface.exceptions.KangpingException;
 import com.hjk.init.hems.hemsinterface.domain.bo.KangpingUserDictFilterRequest;
 import com.hjk.init.hems.hemsinterface.service.shijitan.kangping.KangpingReportPullService;
@@ -38,15 +39,15 @@ public class KangPingSyncController {
         this(reports, null, null);
     }
 
-    @RequestMapping(value = "/pullReport/byPatientCode", method = {RequestMethod.GET, RequestMethod.POST})
-    public KangPingResponse<String> pullByPatientCode(@RequestParam("patientCode") String patientCode) {
-        reports.pullByPatientCode(patientCode);
-        return KangPingResponse.ok("已处理单个体检号", patientCode);
-    }
+//    @RequestMapping(value = "/pullReport/byPatientCode", method = {RequestMethod.GET, RequestMethod.POST})
+//    public KangPingResponse<String> pullByPatientCode(@RequestParam("patientCode") String patientCode) {
+//        reports.pullByPatientCode(patientCode);
+//        return KangPingResponse.ok("已处理单个体检号", patientCode);
+//    }
 
     @PostMapping("/pullReport/byTimeRange")
-    public KangPingResponse<Void> pullByTimeRange(@Valid @RequestBody KangpingReportRangeRequest request) {
-        reports.pull(request.getStartTime(), request.getEndTime(), request.getState());
+    public KangPingResponse<Void> pullByTimeRange(@RequestBody QueryPatientCodeRequest request) {
+        reports.pullRange(request);
         return KangPingResponse.ok("指定时间范围的报告同步已完成");
     }
 

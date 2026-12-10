@@ -81,4 +81,13 @@ public class KpVocaPatient {
 
     @Column(name = "IS_State")
     private Integer isState;
+
+    @Column(name = "canPushReport")
+    private Integer canPushReport;
+
+    @Column(name = "isRunning")
+    private Integer isRunning;
+
+    @Column(name = "ThirdReportMd5")
+    private String thirdReportMd5;
 }

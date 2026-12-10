@@ -23,4 +23,8 @@
         update vocapatientconclusion set Conclusion_Name=#{row.conclusionName}, Suggest=#{row.suggest}, DisplayOrder=#{row.displayOrder},
             healthProblemType=#{row.healthProblemType}, <!-- analysis=#{row.analysis,jdbcType=VARCHAR}, --> Deleted=0 where ID_PatientConclusion=#{row.idPatientConclusion}
     </update>
+
+    <delete id="deleteKangpingConclusions">
+        delete from vocapatientconclusion where ID_Patient = #{patient}
+    </delete>
 </mapper>

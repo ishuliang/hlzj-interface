@@ -23,6 +23,7 @@ import com.hjk.init.hems.hemsinterface.domain.token.AccessToken;
 import com.hjk.init.hems.hemsinterface.service.crypto.EnvelopeService;
 import com.hjk.init.hems.hemsinterface.service.token.OutboundTokenProvider;
 import com.hjk.init.hems.hemsinterface.util.integration.BoundedBody;
+
 import java.io.IOException;
 import java.net.URI;
 import java.nio.charset.Charset;
@@ -30,6 +31,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.PreDestroy;
+
 import org.apache.http.client.config.RequestConfig;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpPost;
@@ -61,10 +63,12 @@ public class KangpingClient {
     // The partner accepts only the fields defined by its JSON contract.
     @com.fasterxml.jackson.annotation.JsonIgnoreProperties({"startTime", "endTime", "pageNum", "pageSize", "patientCode",
             "patientCodes", "patientId", "visitId", "orgId", "orgVisitId"})
-    private interface ReportNumberFields { }
+    private interface ReportNumberFields {
+    }
 
     @com.fasterxml.jackson.annotation.JsonIgnoreProperties({"patientId", "visitId", "idOrg", "orgVisitId"})
-    private interface ExamResultFields { }
+    private interface ExamResultFields {
+    }
 
     private static final String QUERY_REPORT_NO_PATH = "/open/patient/exam/id";
     private final Direction outbound;
@@ -106,17 +110,20 @@ public class KangpingClient {
 
     public KangPingResponse<List<PatientCodeResponse>> queryReportNo(QueryPatientCodeRequest request) {
         return post("thirdParty.queryReportNo", QUERY_REPORT_NO_PATH, request,
-                new ParameterizedTypeReference<KangPingResponse<List<PatientCodeResponse>>>() { });
+                new ParameterizedTypeReference<KangPingResponse<List<PatientCodeResponse>>>() {
+                });
     }
 
     public KangPingResponse<PatientInfoDataResponse> getPatientInfoRequestList(PatientExamResultRequestParam request) {
         return post("thirdParty.queryPatientExamResult", "/open/patient/exam/result/query", request,
-                new ParameterizedTypeReference<KangPingResponse<PatientInfoDataResponse>>() { });
+                new ParameterizedTypeReference<KangPingResponse<PatientInfoDataResponse>>() {
+                });
     }
 
     public KangPingResponse<UserDictRspVO> queryUserInfo(SyncUserDictRequestParam request) {
         return post("thirdParty.queryUserInfo", "/open/dict/user", request,
-                new ParameterizedTypeReference<KangPingResponse<UserDictRspVO>>() { });
+                new ParameterizedTypeReference<KangPingResponse<UserDictRspVO>>() {
+                });
     }
 
     public KangPingResponse<Object> postReportOperation(String path, Object request) {
@@ -124,7 +131,8 @@ public class KangpingClient {
         String json = JSON.toJSONString(request, SerializerFeature.WriteMapNullValue,
                 SerializerFeature.WriteNullStringAsEmpty);
         return post("thirdParty.generalReport", path, json.getBytes(StandardCharsets.UTF_8),
-                new ParameterizedTypeReference<KangPingResponse<Object>>() { });
+                new ParameterizedTypeReference<KangPingResponse<Object>>() {
+                });
     }
 
     private <T> T post(String operation, String path, Object request, ParameterizedTypeReference<T> responseType) {
@@ -149,8 +157,8 @@ public class KangpingClient {
         if (traceId == null) {
             traceId = java.util.UUID.randomUUID().toString();
         }
-        log.info("traceId={} 接口={} 阶段=调用三方请求明文 请求地址={} ",
-                traceId, operation, baseUrl + path);
+        log.info("traceId={} 接口={} 阶段=调用三方请求明文 请求地址={} 明文body={}",
+                traceId, operation, baseUrl + path, body);
         DirectionPolicy policy = securityPolicy(operation, baseUrl);
         EnvelopeService envelopes = null;
         if (policy != null && policy.isCryptoEnabled()) {
@@ -239,9 +247,11 @@ public class KangpingClient {
         return policy;
     }
 
-    /** Token 请求使用原始 JSON，不加 SM4 或业务 Token，沿用康平的 SSL/超时配置。 */
+    /**
+     * Token 请求使用原始 JSON，不加 SM4 或业务 Token，沿用康平的 SSL/超时配置。
+     */
     private PartnerTransport.Reply postToken(URI uri, Map<String, String> headers, byte[] body,
-                                            int maxResponseBytes, DirectionPolicy policy) {
+                                             int maxResponseBytes, DirectionPolicy policy) {
         HttpPost request = new HttpPost(uri);
         request.setEntity(new ByteArrayEntity(body, ContentType.APPLICATION_JSON));
         headers.forEach(request::setHeader);

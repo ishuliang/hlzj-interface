@@ -28,4 +28,9 @@
             (#{file.idPatientDepart}, #{file.deptCheckFileUrl}, #{file.deptCheckFileType}, #{file.deptCheckFileName})
         </foreach>
     </insert>
+
+    <delete id="deleteDepartmentAttachmentsForPatient">
+        delete from PatientDeptItemCheckUrl
+        where ID_PatientDepart in (select ID_PatientDepart from VocaPatientDepart where ID_Patient = #{patient})
+    </delete>
 </mapper>

@@ -9,4 +9,6 @@ public interface KpVocaPatientDepartMapper {
     int insertKangpingPatientDepart(@Param("row") VocaPatientDepart row);
 
     int updateKangpingPatientDepart(@Param("row") VocaPatientDepart row);
+
+    int deleteKangpingPatientDeparts(@Param("patient") int patient);
 }

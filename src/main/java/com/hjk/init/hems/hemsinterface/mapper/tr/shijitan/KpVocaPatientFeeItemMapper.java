@@ -10,4 +10,6 @@ public interface KpVocaPatientFeeItemMapper {
     int insertKangpingPatientFee(@Param("row") VocaPatientFeeItem row);
 
     int updateKangpingPatientFee(@Param("row") VocaPatientFeeItem row);
+
+    int deleteKangpingPatientFees(@Param("patient") int patient);
 }

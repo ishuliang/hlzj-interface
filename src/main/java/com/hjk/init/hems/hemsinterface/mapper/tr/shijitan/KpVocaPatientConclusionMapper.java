@@ -10,4 +10,6 @@ public interface KpVocaPatientConclusionMapper {
     int insertKangpingConclusion(@Param("row") KpVocaPatientConclusion row);
 
     int updateKangpingConclusion(@Param("row") KpVocaPatientConclusion row);
+
+    int deleteKangpingConclusions(@Param("patient") int patient);
 }

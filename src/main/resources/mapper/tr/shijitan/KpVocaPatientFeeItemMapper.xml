@@ -15,4 +15,8 @@
         update vocapatientfeeitem set FeeItemName=#{row.feeItemName}, Note=#{row.note}, ExamineTime=#{row.examineTime}
         where ID_PatientFeeItem=#{row.idPatientFeeItem}
     </update>
+
+    <delete id="deleteKangpingPatientFees">
+        delete from vocapatientfeeitem where ID_Patient = #{patient}
+    </delete>
 </mapper>

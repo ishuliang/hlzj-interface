@@ -15,4 +15,8 @@
             SummaryTime=#{row.summaryTime}, Note=#{row.note}, thirdIdDepart=#{row.thirdIdDepart}
         where ID_PatientDepart=#{row.idPatientDepart}
     </update>
+
+    <delete id="deleteKangpingPatientDeparts">
+        delete from vocapatientdepart where ID_Patient = #{patient}
+    </delete>
 </mapper>

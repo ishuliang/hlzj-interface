@@ -24,4 +24,8 @@
             OperateTime=#{row.operateTime}, CheckDoctorName=#{row.checkDoctorName},
             ReviewDoctorName=#{row.reviewDoctorName}, CheckDate=#{row.checkDate} where ID_PatientExamItem=#{row.idPatientExamItem}
     </update>
+
+    <delete id="deleteKangpingPatientExams">
+        delete from vocapatientexamitem where ID_Patient = #{patient}
+    </delete>
 </mapper>

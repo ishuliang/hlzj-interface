@@ -124,7 +124,7 @@ api-security:
         crypto:
           # 此方向的 32 位十六进制 SM4 密钥；同一系统两个方向可填写相同值。
           key-hex: 7D22422FEBB2EB3CB637C756EE86397E
-          enabled: true
+          enabled: false
           # 每次加密生成 12 字节随机 nonce；不使用实例编号或持久化计数器。
           random-nonce: true
           # 拒绝接收重复 nonce：inbound 检查请求，outbound 检查响应；记录在内存。

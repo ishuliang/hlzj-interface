@@ -1383,10 +1383,10 @@ public class KpGeneralExamDataService {
 
     public KpPatientInfoDataResponse getPatientInfoRequestList(QueryPatientCodeRequest queryPatientCodeRequest) {
         KpPatientExamResultRequestParam patientExamResultRequestParam = new KpPatientExamResultRequestParam();
-        patientExamResultRequestParam.setPageSize(queryPatientCodeRequest.getPageSize());
-        patientExamResultRequestParam.setPageNum(queryPatientCodeRequest.getPageNum());
-        patientExamResultRequestParam.setStartDate(queryPatientCodeRequest.getStartTime());
-        patientExamResultRequestParam.setEndDate(queryPatientCodeRequest.getEndTime());
+//        patientExamResultRequestParam.setPageSize(queryPatientCodeRequest.getPageSize());
+//        patientExamResultRequestParam.setPageNum(queryPatientCodeRequest.getPageNum());
+//        patientExamResultRequestParam.setStartDate(queryPatientCodeRequest.getStartTime());
+//        patientExamResultRequestParam.setEndDate(queryPatientCodeRequest.getEndTime());
         patientExamResultRequestParam.setState(queryPatientCodeRequest.getState() != null ? String.valueOf(queryPatientCodeRequest.getState()) : "");
         patientExamResultRequestParam.setPatientCodes(queryPatientCodeRequest.getPatientCodes());
         try {
@@ -1415,12 +1415,12 @@ public class KpGeneralExamDataService {
     private void doSyncGeneralReport(String patientCode) throws Exception {
         // 根据体检编号 查询 体检人数据
         QueryPatientCodeRequest queryPatientCodeRequest = new QueryPatientCodeRequest();
-        queryPatientCodeRequest.setPageNum(1);
-        queryPatientCodeRequest.setPageSize(10);
-        queryPatientCodeRequest.setStartTime("");
-        queryPatientCodeRequest.setEndTime("");
+//        queryPatientCodeRequest.setPageNum(1);
+//        queryPatientCodeRequest.setPageSize(10);
+//        queryPatientCodeRequest.setStartTime("");
+//        queryPatientCodeRequest.setEndTime("");
         queryPatientCodeRequest.setState(null);
-        queryPatientCodeRequest.setPatientCodes(Arrays.asList(patientCode));
+        queryPatientCodeRequest.setPatientCodes(Collections.singletonList(patientCode));
         KpPatientInfoDataResponse patientInfoDataResponse = getPatientInfoRequestList(queryPatientCodeRequest);
 
         if(patientInfoDataResponse == null || patientInfoDataResponse.getRows() == null){

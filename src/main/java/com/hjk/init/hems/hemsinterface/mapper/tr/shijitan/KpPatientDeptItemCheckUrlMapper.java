@@ -11,4 +11,6 @@ public interface KpPatientDeptItemCheckUrlMapper {
     int updateDepartmentAttachment(@Param("attachment") PatientDeptItemCheckUrl attachment);
 
     int insertDepartmentAttachments(@Param("attachments") List<PatientDeptItemCheckUrl> attachments);
+
+    int deleteDepartmentAttachmentsForPatient(@Param("patient") int patient);
 }

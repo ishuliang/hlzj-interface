@@ -5,14 +5,32 @@
         select ID_Patient from vocapatient where patientThirdCode = #{code}
     </select>
 
+    <select id="findKangpingPatientForSync" resultType="com.hjk.init.hems.hemsinterface.domain.tr.shijitan.KpVocaPatient">
+        select ID_Patient as idPatient, patientThirdCode as patientThirdCode, IS_State as isState,
+            canPushReport as canPushReport, isRunning as isRunning, ThirdReportMd5 as thirdReportMd5
+        from vocapatient where patientThirdCode = #{code}
+    </select>
+
+    <update id="updateKangpingPatientThirdReportMd5">
+        update vocapatient set ThirdReportMd5 = #{md5} where ID_Patient = #{patientId}
+    </update>
+
+    <delete id="deleteKangpingPatient">
+        delete from vocapatient where ID_Patient = #{patientId}
+    </delete>
+
+    <delete id="deleteKangpingPatientExamItemSigns">
+        delete from VocaPatientExamItemSign where ID_Patient = #{patientId}
+    </delete>
+
     <insert id="insertKangpingPatient" useGeneratedKeys="true" keyProperty="row.idPatient" keyColumn="ID_Patient">
         insert into vocapatient (PatientCode, patientThirdCode, PatientName, Sex, Age, Marriage, Phone,
             IdentityCard, GroupName, RegisterName, RegisterTime, OrgName, TaskName,
-            StartExamTime, FinalExamTime, DepartMent, UnitDepartName, FirstExamCode, firstExamlTime, FinalExamCode, fianlExamTime, IS_State)
+            StartExamTime, FinalExamTime, DepartMent, UnitDepartName, FirstExamCode, firstExamlTime, FinalExamCode, fianlExamTime, IS_State, ThirdReportMd5)
         values (#{row.patientCode}, #{row.patientThirdCode}, #{row.patientName}, #{row.sex}, #{row.age}, #{row.marriage},
             #{row.phone}, #{row.identityCard}, #{row.groupName}, #{row.registerName}, #{row.registerTime},
             #{row.orgName}, #{row.taskName},
-            #{row.startExamTime}, #{row.finalExamTime}, #{row.department}, #{row.unitDepartName}, #{row.firstExamCode}, #{row.firstExamlTime}, #{row.finalExamCode}, #{row.fianlExamTime}, #{row.isState})
+            #{row.startExamTime}, #{row.finalExamTime}, #{row.department}, #{row.unitDepartName}, #{row.firstExamCode}, #{row.firstExamlTime}, #{row.finalExamCode}, #{row.fianlExamTime}, #{row.isState}, #{row.thirdReportMd5})
     </insert>
 
     <update id="updateKangpingPatient">
@@ -22,7 +40,7 @@
             TaskName=#{row.taskName}, StartExamTime=#{row.startExamTime},
             FinalExamTime=#{row.finalExamTime}, DepartMent=#{row.department},
             UnitDepartName=#{row.unitDepartName}, FirstExamCode=#{row.firstExamCode}, firstExamlTime=#{row.firstExamlTime},
-            FinalExamCode=#{row.finalExamCode}, fianlExamTime=#{row.fianlExamTime}, IS_State=#{row.isState}
+            FinalExamCode=#{row.finalExamCode}, fianlExamTime=#{row.fianlExamTime}, IS_State=#{row.isState}, ThirdReportMd5=#{row.thirdReportMd5}
         where ID_Patient=#{row.idPatient}
     </update>
 </mapper>

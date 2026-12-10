@@ -1,5 +1,6 @@
 package com.hjk.init.hems.hemsinterface.service.shijitan.kangping;
 
+import com.alibaba.fastjson.JSON;
 import cn.hutool.core.util.NumberUtil;
 import com.hjk.init.hems.hemsinterface.domain.bo.ConclusionAndSuggest;
 import com.hjk.init.hems.hemsinterface.domain.bo.DeptInfoRequest;
@@ -27,6 +28,7 @@ import com.hjk.init.hems.hemsinterface.mapper.tr.shijitan.KpVocaPatientExamItemM
 import com.hjk.init.hems.hemsinterface.mapper.tr.shijitan.KpVocaPatientFeeItemMapper;
 import com.hjk.init.hems.hemsinterface.mapper.tr.shijitan.KpVocaPatientMapper;
 import com.hjk.init.hems.hemsinterface.util.DateUtil8;
+import com.hjk.init.hems.hemsinterface.util.KpMD5Util;
 import com.hjk.init.hems.hemsinterface.util.Py;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -64,9 +66,14 @@ public class KangpingReportWriter {
 
     @Transactional(transactionManager = "trTransactionManager", rollbackFor = Exception.class)
     public void save(PatientInfoRequest report, int patientState) {
-        Assert.hasText(report.getPatientCode(), "体检号不能为空");
+
+        String reportMd5 = KpMD5Util.getMD5(JSON.toJSONString(report.getDeptInfos()));
+        KpVocaPatient existingPatient = patientMapper.findKangpingPatientForSync(report.getPatientCode());
+        if (!shouldImport(report.getPatientCode(), existingPatient, reportMd5)) {
+            return;
+        }
         log.info("开始处理体检人信息：{}", report.getPatientCode());
-        int patientId = savePatient(report, patientState);
+        int patientId = savePatient(report, patientState, reportMd5);
         
         for (DeptInfoRequest department : list(report.getDeptInfos())) {
             log.info("开始处理科室信息：{},{}", report.getPatientCode(), department.getDepartCode());
@@ -81,6 +88,42 @@ public class KangpingReportWriter {
         for (ConclusionAndSuggest conclusion : list(report.getConclusionAndSuggest())) {
             saveConclusion(patientId, conclusion, guidanceByDisease.get(conclusion.getConclusionName()));
         }
+    }
+
+    private boolean shouldImport(String patientCode, KpVocaPatient existingPatient, String reportMd5) {
+        if (existingPatient == null) {
+            return true;
+        }
+
+        Integer state = existingPatient.getIsState();
+        if (state != null && state >= 6) {
+            return false;
+        }
+        if (!StringUtils.hasText(existingPatient.getThirdReportMd5())) {
+            patientMapper.updateKangpingPatientThirdReportMd5(existingPatient.getIdPatient(), reportMd5);
+            return false;
+        }
+        if (state != null && state == 5 && !reportMd5.equals(existingPatient.getThirdReportMd5())) {
+            log.info("体检号{}，分科数据MD5变化，重置后重新导入", patientCode);
+            resetPatientData(existingPatient.getIdPatient());
+            return true;
+        }
+        if (state != null && state < 5) {
+            log.info("体检号{}，状态已打回分科，重置后重新导入", patientCode);
+            resetPatientData(existingPatient.getIdPatient());
+            return true;
+        }
+        return false;
+    }
+
+    private void resetPatientData(int patientId) {
+        attachmentMapper.deleteDepartmentAttachmentsForPatient(patientId);
+        patientExamMapper.deleteKangpingPatientExams(patientId);
+        patientMapper.deleteKangpingPatientExamItemSigns(patientId);
+        patientFeeMapper.deleteKangpingPatientFees(patientId);
+        conclusionMapper.deleteKangpingConclusions(patientId);
+        patientDepartMapper.deleteKangpingPatientDeparts(patientId);
+        patientMapper.deleteKangpingPatient(patientId);
     }
 
     private void saveDepartment(int patient, DeptInfoRequest item) {
@@ -136,7 +179,7 @@ public class KangpingReportWriter {
      * @param report
      * @return
      */
-    private int savePatient(PatientInfoRequest report, int patientState) {
+    private int savePatient(PatientInfoRequest report, int patientState, String reportMd5) {
         Integer id = patientMapper.findKangpingPatientId(report.getPatientCode());
         KpVocaPatient row = new KpVocaPatient();
         row.setPatientCode(report.getPatientCode());
@@ -160,6 +203,7 @@ public class KangpingReportWriter {
         row.setFianlExamTime(blankToNull(report.getFianlExamTime()));
         row.setPatientThirdCode(report.getPatientCode());
         row.setIsState(patientState);
+        row.setThirdReportMd5(reportMd5);
         row.setFinalExamTime(StringUtils.hasText(report.getFinalExamTime()) ? report.getFinalExamTime() : row.getFianlExamTime());
         if (id == null) {
             log.info("{}需要新增", report.getPatientCode());
