@@ -1,11 +1,13 @@
 package com.hjk.init.hems.hemsinterface.service.shijitan.kangping;
 
+import cn.hutool.json.JSONUtil;
 import com.hjk.init.hems.hemsinterface.domain.bo.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import org.springframework.util.Assert;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -21,6 +23,7 @@ public class KangpingReportPullService {
     private static final int DEFAULT_PATIENT_STATE = 5;
     // 体检号查询使用业务状态，数据库 IS_State 使用报告状态。
     private static final Map<Integer, Integer> PATIENT_STATES;
+
     static {
         Map<Integer, Integer> states = new HashMap<>();
         states.put(1, 5);
@@ -29,6 +32,7 @@ public class KangpingReportPullService {
         states.put(5, 3);
         PATIENT_STATES = Collections.unmodifiableMap(states);
     }
+
     private final ExamDataService api;
     private final KangpingReportWriter writer;
 
@@ -112,6 +116,7 @@ public class KangpingReportPullService {
         if (rows == null) {
             throw new IllegalStateException("体检号响应列表为空");
         }
+        log.info("开始同步体检人数据，本次体检号数量为{}个：{}", rows.size(), JSONUtil.toJsonStr(rows));
         for (PatientCodeResponse row : rows) {
             if (row != null && StringUtils.hasText(row.getPatientCode()) && attempted.add(row.getPatientCode())) {
                 try {
@@ -128,14 +133,15 @@ public class KangpingReportPullService {
         request.setPatientCodes(Collections.singletonList(code));
         request.setPageNum(1);
         request.setPageSize(1);
-        request.setState(DEFAULT_STATE);
+//        request.setState(DEFAULT_STATE);
         PatientInfoDataResponse result = api.getPatientInfoRequestList(request);
-            List<PatientInfoRequest> rows = result.getRows();
-            // 体检号是报告唯一键。对方忽略筛选或返回多条时，整份留待重试。
-            if (Boolean.TRUE.equals(result.getHasMore()) || rows == null || rows.size() != 1
-                    || rows.get(0) == null || !code.equals(rows.get(0).getPatientCode())) {
-                throw new IllegalStateException("体检明细与请求编号不匹配");
-            }
+        log.info("拉取报告:{}",JSONUtil.toJsonStr(result));
+        List<PatientInfoRequest> rows = result.getRows();
+        // 体检号是报告唯一键。对方忽略筛选或返回多条时，整份留待重试。
+        if (Boolean.TRUE.equals(result.getHasMore()) || rows == null || rows.size() != 1
+                || rows.get(0) == null || !code.equals(rows.get(0).getPatientCode())) {
+            throw new IllegalStateException("体检明细与请求编号不匹配");
+        }
         writer.save(rows.get(0), state);
     }
 }

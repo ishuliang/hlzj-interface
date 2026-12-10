@@ -47,7 +47,7 @@ public class GlobalTokenSecurityConfiguration extends WebSecurityConfigurerAdapt
     @Override
     protected void configure(HttpSecurity http) throws Exception {
         http.requestMatchers().antMatchers("/api/auth/token", "/api/token/test/**", "/api/crypto/test/**",
-                "/HLOpenApi/**", "/kangping/test/**", "/kangping/sync/**", "/api/sqlserver/**");
+                "/HLOpenApi/**", "/kangping/test/**", "/kangping/sync/**", "/api/sqlserver/**", "/weining/general/**");
         http.csrf().disable().formLogin().disable().httpBasic().disable().logout().disable()
                 .requestCache().disable().sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS);
         if (!properties.isEnabled()) {
@@ -79,7 +79,9 @@ public class GlobalTokenSecurityConfiguration extends WebSecurityConfigurerAdapt
         final RequestMatcher optional = tokenOptionalEndpoints;
         TokenSecurityErrorHandler errors = new TokenSecurityErrorHandler();
         http.exceptionHandling().authenticationEntryPoint(errors).accessDeniedHandler(errors);
-        http.authorizeRequests().requestMatchers(optional).permitAll().anyRequest().authenticated();
+        http.authorizeRequests().requestMatchers(optional).permitAll()
+                .antMatchers("/weining/general/**").hasAuthority("hl")
+                .anyRequest().authenticated();
         http.oauth2ResourceServer().authenticationEntryPoint(errors).accessDeniedHandler(errors)
                 .bearerTokenResolver(request -> optional.matches(request) ? null : resolve(request))
                 .jwt().decoder(codecs.getObject())

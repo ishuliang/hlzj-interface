@@ -83,9 +83,6 @@ public class ExamDataServiceImpl implements ExamDataService {
         PatientExamResultRequestParam param = new PatientExamResultRequestParam();
         param.setPageSize(1);
         param.setPageNum(1);
-//        param.setStartDate(request.getStartDate() == null ? "" : request.getStartDate());
-//        param.setEndDate(request.getEndDate() == null ? "" : request.getEndDate());
-//        param.setState(request.getState() == null ? "" : String.valueOf(request.getState()));
         param.setPatientCodes(request.getPatientCodes());
         KangPingResponse<PatientInfoDataResponse> response = client.getPatientInfoRequestList(param);
         requireSuccessfulQuery(response, "查询体检人列表失败");

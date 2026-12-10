@@ -17,10 +17,28 @@
 | 用户字典定时同步 | `shijitan.user-dict-sync.enabled=true` 后，每天按配置 cron（默认 02:00）分页读取体软 `POST /open/dict/user`，根据 `pageNum` 和 `pageTotal` 拉取到最后一页。按 `userCode` 汇总多院区记录，插入或更新 `DictUser`，登录名使用人员编码，新用户沿用参考实现中的角色和初始密码策略；新用户及未初始化用户的院区关系按拉取院区初始化。每批最多处理 `batch-size` 个去重用户（默认 1000），独立事务提交。 | [KangpingUserDictTask](../../src/main/java/com/hjk/init/hems/hemsinterface/task/shijitan/KangpingUserDictTask.java) → [同步服务](../../src/main/java/com/hjk/init/hems/hemsinterface/service/shijitan/kangping/KangpingUserDictSyncService.java) → [用户 Mapper XML](../../src/main/resources/mapper/tr/shijitan/KpDictUserMapper.xml)、[院区 Mapper XML](../../src/main/resources/mapper/tr/shijitan/KpDictUserHospitalMapper.xml) → `tr` |
 | 用户字典测试接口 | `POST /kangping/sync/userDict/sync` 手工触发全量同步，不依赖定时开关；`POST /kangping/sync/userDict/query` 按 `userCode`、`userName` 中至少一个条件查询体软并将结果放入 `rsp`；`POST /kangping/sync/userDict/syncMatched` 用相同条件查询体软，并将匹配人员插入或更新到本地用户表，匹配结果放入 `rsp`。同步接口也统一返回 `KangPingResponse` 的 `code/message/rsp`。体软接口只提供分页查询，单人筛选仍会遍历所有页。 | [KangpingSyncController](../../src/main/java/com/hjk/init/hems/hemsinterface/controller/kangping/KangpingSyncController.java)、[KangPingResponse](../../src/main/java/com/hjk/init/hems/hemsinterface/domain/bo/KangPingResponse.java)、[KangpingUserDictSyncService](../../src/main/java/com/hjk/init/hems/hemsinterface/service/shijitan/kangping/KangpingUserDictSyncService.java) |
 | 发送短信 | `POST /HLOpenApi/Hjk`，JSON `BusinessMethod=Message`，从 `data.phone`、`data.content` 取号码与正文。校验短信正文末尾的报备签名后向网关 POST UTF-8 表单，解析受理结果。平台拒收映射 HTTP 502。 | `sms.*` 提供凭据、用户号与签名，网关地址为客户端内的 `SEND_URL` 常量。[HjkController](../../src/main/java/com/hjk/init/hems/hemsinterface/controller/kangping/hjk/HjkController.java)、[SmsService](../../src/main/java/com/hjk/init/hems/hemsinterface/service/shijitan/sms/SmsService.java)、[SmsClient](../../src/main/java/com/hjk/init/hems/hemsinterface/client/shijitan/sms/SmsClient.java)、[短信异常映射](../../src/main/java/com/hjk/init/hems/hemsinterface/controller/kangping/hjk/HjkExceptionHandler.java) |
+| 康平通用主检接口 | `/weining/general` 提供危急值、审核、报告推送和同步。POST 接口使用 Bearer Token 与 SM4-GCM。 | [Controller](../../src/main/java/com/hjk/init/hems/hemsinterface/controller/kangping/KpGeneralController.java)、[通用主检接口](#通用主检接口) |
 | 短信送达回执 | 网关 `POST /HLOpenApi/OpenSms` 推送含 `statusbox` 的 XML。逐条记录状态与脱敏号码，`10` 记成功，其余记异常。接收或解析失败也返回纯文本 `1`。 | 依赖 HTTP 回调和日志，方法没有数据库写入。[OpenSmsController](../../src/main/java/com/hjk/init/hems/hemsinterface/controller/kangping/hjk/OpenSmsController.java) |
 
 **报告写入边界。** 时间范围拉取时，体检号查询使用传入的业务状态，单份明细请求使用 `state=0`；写入患者主表时将业务状态映射到 `IS_State`。按号手工拉取和定时任务沿用 `IS_State=5`，并以 `patientCodes=[体检号]`、`pageNum=1`、`pageSize=1` 请求明细。只有 `hasMore` 非 true、恰有一行且体检号一致才进入 `save()`。每份报告用一个 `trTransactionManager` 事务写患者、科室、收费项、检查项和结论，并按外部编码匹配或创建字典项。患者主表按体检号匹配。患者和各明细表的可选文本（含时间）缺失或为空白时写入 SQL NULL，再次同步会清空匹配行的对应旧值。新建字典项也遵循此规则。科室附件按 `ID_PatientDepart` 查询并按附件主键升序逐项更新，新增附件追加；空列表保留旧附件，多余旧附件也不删除。结论类型 `type` 缺失或为空白时，新增和更新均将 `healthProblemType` 写为 `2`。结论 `analysis` 的写入目前在 XML 中注释，已有分析内容保留。字段与数据库准备见[康平报告说明](../shijitan/kangping-report.md)、[患者扩展列 SQL](../shijitan/kangping-patient-extra-columns-mysql.sql)、[附件表 SQL](../shijitan/kangping-department-attachments-mysql.sql)、[实际 Mapper XML](../../src/main/resources/mapper/tr/shijitan)、[写入与回滚测试](../../src/test/java/com/hjk/init/hems/hemsinterface/service/shijitan/kangping/KangpingReportWriterTest.java)。
 
 短信正文由请求的 `data.content` 提供，签名和校验逻辑在短信服务中。仓库没有独立短信模板文件。[短信服务](../../src/main/java/com/hjk/init/hems/hemsinterface/service/shijitan/sms/SmsService.java)
+
+### 通用主检接口
+
+以下路径均相对于 `/weining/general`。访问需要携带具有 `hl` 权限的 Bearer Token。所有 POST 的请求和响应使用 `mainExam` 入站 SM4-GCM 信封，各路由以 `mainExam.<operation>` 独立登记，解密后的响应沿用 `ApiResponse` 的 `code/message/data`。审核和报告推送经 `KangpingClient` 调用体软，使用 `thirdParty.generalReport` 出站策略。
+
+| 请求 | 业务与体软接口 |
+| --- | --- |
+| `POST /getDangerValue` | 按本地 `patientId` 取得体检号，调用 `/open/danger/value`，返回查询结果并同步危急值。 |
+| `POST /rejectInitialInspection` | 按 `idPatient` 查体检号，按 `operateId` 查医生的 `thirdIdUser`。沿用中科协议，通过 `KangpingClient` 向 `/open/report/status` 发送 `status="1"` 与 `auditInfo.rejectInfos`，其中 `rejectReson` 取自 `refuseReason`。 |
+| `POST /cancelFirstInspection`、`POST /cancelFinalInspection` | 校验体检号并匹配医生编码，分别转发 `/open/Initial/inspection/cancel`、`/open/final/inspection/cancel`。 |
+| `POST /pushInitialReport`、`POST /pushReport` | 按 `idPatient` 查本地结论，按显示顺序组装推送数据到 `/open/sync/general/conclusions`，分别使用 `state=2` 和 `state=3`。 |
+| `POST /open/final/inspection/reject` | 沿用参考接口的成功响应，业务占位。 |
+| `POST /dangerValue/sync`、`POST /dangerValue/cancel`、`POST /dangerValue/query` | 原 JSON 分别转发 `/open/danger/value/sync`、`/open/danger/value/cancel`、`/open/danger/value/query`。 |
+| `POST /initial/review/pass` | 原 JSON 转发 `/open/initial/review/pass`。 |
+| `POST /sync/report`、`GET /sync/report?patientCode=...` | POST 的信封明文为 `{"patientCode":"P001"}`。兼容 GET 使用 Token 和明文查询参数及响应。按体检号加 Redis 锁，调用 `/open/patient/exam/result/query`（`pageSize=10`）。已有患者且未重跑、未排队、科室内容已变化时，使用参考项目的分科合并和更新逻辑，再保存 `ThirdReportMd5`。 |
+
+危急值查询按原版每 30 条批量写入，既有记录的处理遵循参考实现。报告同步走原版检查项、签名和图片处理，依赖 `tr` 库的对应业务表、Redis 与可选 SMB 配置，现场结构和对端待验证。[危急值服务](../../src/main/java/com/hjk/init/hems/hemsinterface/service/shijitan/kangping/KpDangerValueService.java)、[报告服务](../../src/main/java/com/hjk/init/hems/hemsinterface/service/shijitan/kangping/KpReportDataService.java)、[同步服务](../../src/main/java/com/hjk/init/hems/hemsinterface/service/shijitan/kangping/KpGeneralExamDataService.java)、[配置](../CONFIGURATION.md#6-短信报告日志与其他业务开关)
 
 历史脚本涉及报告写入的 `DiagnosticResult` 等列，同时修改其他业务表。它对本站点的适用范围待 DBA 确认，保留作参考。[主检字段加长 SQL](../sql/主检字段加长.sql)

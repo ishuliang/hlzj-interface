@@ -67,6 +67,7 @@ public class KangpingReportWriter {
         Assert.hasText(report.getPatientCode(), "体检号不能为空");
         log.info("开始处理体检人信息：{}", report.getPatientCode());
         int patientId = savePatient(report, patientState);
+        
         for (DeptInfoRequest department : list(report.getDeptInfos())) {
             log.info("开始处理科室信息：{},{}", report.getPatientCode(), department.getDepartCode());
             saveDepartment(patientId, department);

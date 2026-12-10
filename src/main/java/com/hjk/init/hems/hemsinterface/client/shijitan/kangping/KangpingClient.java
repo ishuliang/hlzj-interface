@@ -1,5 +1,7 @@
 package com.hjk.init.hems.hemsinterface.client.shijitan.kangping;
 
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.hjk.init.hems.hemsinterface.config.integration.IntegrationSecurityProperties.Direction;
@@ -117,26 +119,38 @@ public class KangpingClient {
                 new ParameterizedTypeReference<KangPingResponse<UserDictRspVO>>() { });
     }
 
+    public KangPingResponse<Object> postReportOperation(String path, Object request) {
+        // 保留通用主检接口对空字符串字段和 null 字段的序列化约定。
+        String json = JSON.toJSONString(request, SerializerFeature.WriteMapNullValue,
+                SerializerFeature.WriteNullStringAsEmpty);
+        return post("thirdParty.generalReport", path, json.getBytes(StandardCharsets.UTF_8),
+                new ParameterizedTypeReference<KangPingResponse<Object>>() { });
+    }
+
     private <T> T post(String operation, String path, Object request, ParameterizedTypeReference<T> responseType) {
-        if (!StringUtils.hasText(outbound.getBaseUrl())) {
-            throw new KangpingException(503, 503, "未配置 api-security.partners.thirdParty.outbound.base-url");
-        }
-        String baseUrl = outbound.getBaseUrl().replaceAll("/+$", "");
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(new MediaType("application", "json", StandardCharsets.UTF_8));
         byte[] requestBody;
         try {
             requestBody = objectMapper.writeValueAsBytes(request);
         } catch (IOException failure) {
             throw new KangpingException(500, 500, "体软请求 JSON 序列化失败");
         }
+        return post(operation, path, requestBody, responseType);
+    }
+
+    private <T> T post(String operation, String path, byte[] requestBody, ParameterizedTypeReference<T> responseType) {
+        if (!StringUtils.hasText(outbound.getBaseUrl())) {
+            throw new KangpingException(503, 503, "未配置 api-security.partners.thirdParty.outbound.base-url");
+        }
+        String baseUrl = outbound.getBaseUrl().replaceAll("/+$", "");
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(new MediaType("application", "json", StandardCharsets.UTF_8));
         String body = new String(requestBody, StandardCharsets.UTF_8);
         String traceId = MDC.get("integrationTraceId");
         if (traceId == null) {
             traceId = java.util.UUID.randomUUID().toString();
         }
-        log.info("traceId={} 接口={} 阶段=调用三方请求明文 请求地址={} 明文={}",
-                traceId, operation, baseUrl + path, body);
+        log.info("traceId={} 接口={} 阶段=调用三方请求明文 请求地址={} ",
+                traceId, operation, baseUrl + path);
         DirectionPolicy policy = securityPolicy(operation, baseUrl);
         EnvelopeService envelopes = null;
         if (policy != null && policy.isCryptoEnabled()) {
@@ -145,8 +159,8 @@ public class KangpingClient {
                 throw new KangpingException(503, 503, "启用三方 SM4 必须配置并开启 api-security");
             }
             requestBody = envelopes.encrypt(policy, requestBody);
-            log.info("traceId={} 接口={} 阶段=调用三方请求密文 请求地址={} 密文={}",
-                    traceId, operation, baseUrl + path, new String(requestBody, StandardCharsets.UTF_8));
+            log.info("traceId={} 接口={} 阶段=调用三方请求密文 请求地址={} ",
+                    traceId, operation, baseUrl + path);
         }
         OutboundTokenProvider tokens = null;
         AccessToken access = null;
@@ -172,18 +186,14 @@ public class KangpingClient {
             }
             throw failure;
         }
-        log.info("traceId={} 接口={} 阶段={} 状态码={} 报文={}", traceId, operation,
-                envelopes != null ? "收到三方响应密文" : "收到三方响应明文",
-                response.getStatusCodeValue(), response.getBody() == null ? null
-                        : new String(response.getBody(), StandardCharsets.UTF_8));
         if (envelopes != null) {
             try {
                 if (response.getBody() == null) {
                     throw SecurityFailure.crypto();
                 }
                 byte[] plaintext = envelopes.decrypt(policy, response.getBody());
-                log.info("traceId={} 接口={} 阶段=三方响应解密完成 明文={}",
-                        traceId, operation, new String(plaintext, StandardCharsets.UTF_8));
+                log.info("traceId={} 接口={} 阶段=三方响应解密完成 ",
+                        traceId, operation);
                 return readResponse(new String(plaintext, StandardCharsets.UTF_8), responseType);
             } catch (SecurityFailure failure) {
                 log.warn("traceId={} 接口={} 阶段=三方响应解密失败 错误={}",

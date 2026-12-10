@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hjk.init.hems.hemsinterface.mapper.tr.shijitan.KpVocaPatientExamItemPictureConvertMapper">
+    <insert id="batchInsert" keyColumn="ID_ExamItemPictureConvert" keyProperty="idExamItemPictureConvert" parameterType="com.hjk.init.hems.hemsinterface.domain.tr.shijitan.KpVocaPatientExamItemPictureConvert" useGeneratedKeys="true">
+    <!--@mbg.generated-->
+    insert into VocaPatientExamItemPictureConvert (ID_ExamItemPicture, ID_Depart, ID_Patient,
+      PictureCode, PictureUrl, ID_PatientExamItem,
+      CollectionTime, ID_Collection, CollectionName,
+      ID_Operate, OperateName, OperateTime,
+      IS_State, FileType, FileFrom
+      )
+    values
+    <foreach collection="list" item="vrm" separator=",">
+    (#{vrm.idExamItemPicture,jdbcType=INTEGER}, #{vrm.idDepart,jdbcType=INTEGER}, #{vrm.idPatient,jdbcType=INTEGER},
+      #{vrm.pictureCode,jdbcType=VARCHAR}, #{vrm.pictureUrl,jdbcType=VARCHAR}, #{vrm.idPatientExamItem,jdbcType=INTEGER},
+      #{vrm.collectionTime,jdbcType=VARCHAR}, #{vrm.idCollection,jdbcType=INTEGER}, #{vrm.collectionName,jdbcType=VARCHAR},
+      #{vrm.idOperate,jdbcType=INTEGER}, #{vrm.operateName,jdbcType=VARCHAR}, #{vrm.operateTime,jdbcType=VARCHAR},
+      #{vrm.isState,jdbcType=INTEGER}, #{vrm.fileType,jdbcType=INTEGER}, #{vrm.fileFrom,jdbcType=INTEGER}
+      )
+    </foreach>
+  </insert>
+</mapper>

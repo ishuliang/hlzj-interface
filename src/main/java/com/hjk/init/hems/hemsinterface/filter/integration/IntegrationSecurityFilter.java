@@ -75,12 +75,11 @@ public final class IntegrationSecurityFilter extends OncePerRequestFilter {
         }
         DirectionPolicy policy = binding.getPolicy();
         byte[] encrypted = BoundedBody.read(request.getInputStream(), policy.maxEnvelopeBytes());
-        log.info("traceId={} 接口={} 阶段=收到入参密文 请求路径={} 报文={}",
-                MDC.get("integrationTraceId"), binding.getOperation(), request.getRequestURI(),
-                new String(encrypted, StandardCharsets.UTF_8));
+        log.info("traceId={} 接口={} 阶段=收到入参密文 请求路径={}",
+                MDC.get("integrationTraceId"), binding.getOperation(), request.getRequestURI());
         byte[] plaintext = envelopes.decrypt(policy, encrypted);
-        log.info("traceId={} 接口={} 阶段=入参解密完成 明文={}",
-                MDC.get("integrationTraceId"), binding.getOperation(), new String(plaintext, StandardCharsets.UTF_8));
+        log.info("traceId={} 接口={} 阶段=入参解密完成 ",
+                MDC.get("integrationTraceId"), binding.getOperation());
         JsonResponse buffered = new JsonResponse(response, policy.getMaxPlaintextBytes());
         try {
             chain.doFilter(new JsonRequest(request, plaintext), buffered);
@@ -105,13 +104,12 @@ public final class IntegrationSecurityFilter extends OncePerRequestFilter {
         if (buffered.getContentType() == null || !buffered.getContentType().contains("json")) {
             throw SecurityFailure.unavailable();
         }
-        log.info("traceId={} 接口={} 阶段=接口最终响应明文 状态码={} 明文={}",
-                MDC.get("integrationTraceId"), binding.getOperation(), buffered.getStatus(),
-                new String(body, StandardCharsets.UTF_8));
+        log.info("traceId={} 接口={} 阶段=接口最终响应明文 状态码={} ",
+                MDC.get("integrationTraceId"), binding.getOperation(), buffered.getStatus()
+                );
         byte[] responseEnvelope = envelopes.encrypt(policy, body);
-        log.info("traceId={} 接口={} 阶段=接口实际返回密文 状态码={} 密文={}",
-                MDC.get("integrationTraceId"), binding.getOperation(), buffered.getStatus(),
-                new String(responseEnvelope, StandardCharsets.UTF_8));
+        log.info("traceId={} 接口={} 阶段=接口实际返回密文 状态码={} ",
+                MDC.get("integrationTraceId"), binding.getOperation(), buffered.getStatus());
         write(response, buffered.getStatus(), responseEnvelope);
     }
 

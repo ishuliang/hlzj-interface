@@ -15,7 +15,7 @@ spring:
   hospital: kangping
   datasource:
     sqlserver:
-      enabled: true
+      enabled: false
       db-type: sqlserver
       driver-class-name: com.p6spy.engine.spy.P6SpyDriver
       url: jdbc:p6spy:sqlserver://127.0.0.1:1433;DatabaseName=KPHMIS_BRANCH;encrypt=false;trustServerCertificate=false
@@ -106,7 +106,7 @@ api-security:
   # 安全状态的环境标识，用于隔离内存防重放记录，不是 Spring Profile。
   # 最长 60 字符，使用小写字母、数字及单个连字符分隔，例如 dev、test、prod。
   environment: shijitan
-  # 联调默认策略：四个方向均开启 SM4-GCM，第三方出站使用独立密钥。
+  # 各对接方的加密开关与密钥在下方按方向配置。
   # 使用随机 nonce；关闭防重放和时间检查，方便重复使用 Mock 信封。
   crypto-defaults:
     # 接收报文允许的时间偏差（秒），仅开启时间校验时生效。
@@ -124,13 +124,13 @@ api-security:
   partners:
     # 主检系统
     mainExam:
-      operations: [mainExam.latestQuestionnaire, mainExam.queryReportNo, mainExam.queryPatientExamResult, mainExam.queryUserInfo]
+      operations: [mainExam.latestQuestionnaire, mainExam.queryReportNo, mainExam.queryPatientExamResult, mainExam.queryUserInfo, mainExam.getDangerValue, mainExam.rejectInitialInspection, mainExam.cancelFirstInspection, mainExam.cancelFinalInspection, mainExam.pushInitialReport, mainExam.pushReport, mainExam.rejectFinalInspection, mainExam.syncDangerValue, mainExam.cancelDangerValue, mainExam.queryDangerValue, mainExam.initialReviewPass, mainExam.syncReport]
       # 对方调用本服务：用本段密钥解密请求，并加密返回对方的响应。
       inbound:
         crypto:
           # 此方向的 32 位十六进制 SM4 密钥；同一系统两个方向可填写相同值。
           key-hex: ${local-mock.sm4-key}
-          enabled: false
+          enabled: true
           # 每次加密生成 12 字节随机 nonce；不使用实例编号或持久化计数器。
           random-nonce: true
           # 拒绝接收重复 nonce：inbound 检查请求，outbound 检查响应；记录在内存。
@@ -155,7 +155,7 @@ api-security:
           timestamp-validation-enabled: false
     # 体软系统
     thirdParty:
-      operations: [thirdParty.reportPreviewPatientId, thirdParty.queryReportNo, thirdParty.queryPatientExamResult, thirdParty.queryUserInfo]
+      operations: [thirdParty.reportPreviewPatientId, thirdParty.queryReportNo, thirdParty.queryPatientExamResult, thirdParty.queryUserInfo, thirdParty.generalReport]
       # 对方调用本服务：用本段密钥解密请求，并加密返回对方的响应。
       inbound:
         crypto:
@@ -209,6 +209,13 @@ logging:
 
 # Enable after applying the Kangping report schema to tr.
 shijitan:
+  general:
+    api-host: ${KP_GENERAL_API_HOST:}
+    file-host: ${KP_GENERAL_FILE_HOST:}
+    ignore-ssl-verify: ${KP_GENERAL_IGNORE_SSL_VERIFY:false}
+    smb-domain: ${KP_GENERAL_SMB_DOMAIN:}
+    smb-user-name: ${KP_GENERAL_SMB_USER_NAME:}
+    smb-pass-word: ${KP_GENERAL_SMB_PASSWORD:}
   report-pull:
     enabled: ${SHIJITAN_REPORT_PULL_ENABLED:false}
     delay-ms: ${SHIJITAN_REPORT_PULL_DELAY_MS:600000}
