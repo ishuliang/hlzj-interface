@@ -1,0 +1,9 @@
+{
+  "name": "kangping-postman",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {"build": "vue-tsc -b && vite build", "test": "vitest run"},
+  "dependencies": {"sm-crypto": "0.3.13", "vue": "3.5.13"},
+  "devDependencies": {"@types/node": "22.10.2", "@vitejs/plugin-vue": "5.2.1", "typescript": "5.7.2", "vite": "6.0.7", "vitest": "2.1.8", "vue-tsc": "2.2.0"}
+}

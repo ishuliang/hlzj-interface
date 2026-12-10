@@ -127,4 +127,12 @@ $env:SPRING_APPLICATION_JSON = '{"spring":{"datasource":{"tr":{"max-active":12}}
 
 ## 8. 部署侧待验证
 
+## 9. 康平 Vue 联调台
+
+页面源码位于 `kangping-postman/`。在项目根目录执行 `mvn -Pkangping-postman clean package` 会安装 Node、运行 `npm ci` 与 Vite 构建，并将离线静态资源打入 jar 的 `static/kangping-postman/`。不启用该 Maven profile 时，常规 Java 构建不包含联调页面。
+
+`shijitan-dev` 的 `shijitan.kangping-postman.enabled` 默认关闭，可通过 `SHIJITAN_KANGPING_POSTMAN_ENABLED=true` 显式启用 `/kangping-postman/` 静态入口。配置类还限定 `shijitan-dev` profile。`shijitan` 及其他 profile 不注册此资源入口。首次构建需从 npm registry 获取前端依赖，后续使用锁文件复现。页面所有 API 使用当前配置的同源服务地址。
+
+当前前端 SM4-GCM 实现尚未接入，页面会在加密/解密时失败关闭，不能用于业务联调。不要启用为可用联调客户端，直到通过 Java 向量互验的 GCM 实现及测试加入。
+
 部署前核对实际 profile、数据库和康平地址、令牌服务、SM4 各方向密钥、短信网关回调及日志留存范围。仓库的 H2 基础表供测试使用，现场 MySQL 约束、nonce 状态表结构与初始化方式须由部署方确认。[康平数据表说明](shijitan/kangping-report.md)

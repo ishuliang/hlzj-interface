@@ -14,3 +14,5 @@
 | 联调 | `POST /api/crypto/test/main-exam` 与 `/third-party`（同前缀）回显业务 JSON，需 `api-security.enabled` 与 `crypto-test-enabled` 同为 true。`POST /kangping/test/encryptMockEnvelope` 接业务 JSON，`partner` 缺省 `mainExam`，`direction=request`（缺省）使用入站策略，`response` 使用出站策略。所选方向须开启加密且使用随机 nonce。两个世纪坛 YAML 的 `mainExam.inbound.crypto.enabled` 均为 true，主检查询与通用主检共用该策略和密钥。通用主检 POST 可用 `partner=mainExam&direction=request` 生成请求信封。该生成接口由世纪坛 profile 注册。[CryptoTestController](../../src/main/java/com/hjk/init/hems/hemsinterface/controller/debug/CryptoTestController.java)、[KangPingController](../../src/main/java/com/hjk/init/hems/hemsinterface/controller/kangping/KangPingController.java)、[MockCryptoServiceImpl](../../src/main/java/com/hjk/init/hems/hemsinterface/service/shijitan/kangping/impl/MockCryptoServiceImpl.java) |
 
 `crypto.key-hex` 以 `<32_HEX_CHAR_SM4_KEY>` 表示。GCM 的 IV 就是每个信封的 `nonce`，接收端从信封解码。发送端按方向的 `random-nonce` 或计数器配置生成，配置模型没有固定 IV 字段。[配置项与方向](../CONFIGURATION.md#5-sm4-gcm-的-partner-与方向)
+
+Vue 康平联调台源码位于 `kangping-postman/`，页面静态装配只在 `shijitan-dev` 且显式打开 `shijitan.kangping-postman.enabled` 时注册。当前浏览器端 GCM 实现尚未接入，前端加解密入口失败关闭。

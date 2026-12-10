@@ -299,4 +299,31 @@
 
         </plugins>
     </build>
+    <profiles>
+        <profile>
+            <id>kangping-postman</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>com.github.eirslett</groupId>
+                        <artifactId>frontend-maven-plugin</artifactId>
+                        <version>1.15.1</version>
+                        <configuration>
+                            <workingDirectory>${project.basedir}/kangping-postman</workingDirectory>
+                            <installDirectory>${project.build.directory}/node</installDirectory>
+                        </configuration>
+                        <executions>
+                            <execution><id>install-node</id><goals><goal>install-node-and-npm</goal></goals><configuration><nodeVersion>v20.18.1</nodeVersion><npmVersion>10.8.2</npmVersion></configuration></execution>
+                            <execution><id>npm-build</id><goals><goal>npm</goal></goals><configuration><arguments>ci</arguments></configuration></execution>
+                            <execution><id>vite-build</id><goals><goal>npm</goal></goals><configuration><arguments>run build</arguments></configuration></execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId><artifactId>maven-resources-plugin</artifactId>
+                        <executions><execution><id>kangping-postman-assets</id><phase>process-resources</phase><goals><goal>copy-resources</goal></goals><configuration><outputDirectory>${project.build.outputDirectory}/static/kangping-postman</outputDirectory><resources><resource><directory>${project.basedir}/kangping-postman/dist</directory><filtering>false</filtering></resource></resources></configuration></execution></executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>
