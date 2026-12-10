@@ -119,6 +119,11 @@ public class KangpingReportWriter {
         savePatientExam(patient, depart, patientFee, exam, code, item);
     }
 
+    /**
+     * 这个方法已经默认是保存分科审核完的数据了
+     * @param report
+     * @return
+     */
     private int savePatient(PatientInfoRequest report) {
         Integer id = patientMapper.findKangpingPatientId(report.getPatientCode());
         KpVocaPatient row = new KpVocaPatient();

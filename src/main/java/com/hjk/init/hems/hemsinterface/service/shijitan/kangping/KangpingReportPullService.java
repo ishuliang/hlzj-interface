@@ -18,7 +18,8 @@ import java.util.*;
 @Slf4j
 public class KangpingReportPullService {
     private static final int DEFAULT_STATE = 0;
-    private static final int DEFAULT_TIME_RANGE_STATE = 3;
+    // 默认拉分科审核完的数据
+    private static final int DEFAULT_TIME_RANGE_STATE = 1;
     private final ExamDataService api;
     private final KangpingReportWriter writer;
 
