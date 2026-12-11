@@ -21,11 +21,11 @@ import com.hjk.init.hems.hemsinterface.util.KpHttpRequestUtil;
 
 import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.TypeReference;
-import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 import tk.mybatis.mapper.entity.Example;
 import javax.annotation.Resource;
 import java.util.*;
@@ -57,13 +57,25 @@ public class KpDangerValueService {
 
     public ApiResponse getDangerValueByPatientId(KpDangerValueRequestVO requestVO) {
         String patientId = requestVO.getPatientId();
-        KpGeneralVocaPatient vocaPatient = vocapatientMapper.selectByPrimaryKey(patientId);
+        if (!StringUtils.hasText(patientId)) {
+            return ApiResponse.fail("体检编号不能为空");
+        }
+        return queryDangerValues(vocapatientMapper.selectByPrimaryKey(patientId), requestVO);
+    }
+
+    public ApiResponse getDangerValueByPatientCode(String patientCode) {
+        if (!StringUtils.hasText(patientCode)) {
+            return ApiResponse.fail("patientCode 必须为非空字符串");
+        }
+        Example example = new Example(KpGeneralVocaPatient.class);
+        example.createCriteria().andEqualTo("patientCode", patientCode);
+        return queryDangerValues(vocapatientMapper.selectOneByExample(example), new KpDangerValueRequestVO());
+    }
+
+    private ApiResponse queryDangerValues(KpGeneralVocaPatient vocaPatient, KpDangerValueRequestVO requestVO) {
         if (vocaPatient == null){
             log.info("体检人为空");
             return ApiResponse.fail("体检人为空");
-        }
-        if (Strings.isNullOrEmpty(patientId)) {
-            return ApiResponse.fail("体检编号不能为空");
         }
         KpThirdApiResponse<KpDangerValueRspVO> response = null;
         try {
@@ -115,7 +127,7 @@ public class KpDangerValueService {
             String examItemName = dictExamItem != null ? dictExamItem.getExamItemName() : dangerValue.getExamItemId();
 
             dtos.add(KpVocaPatientDangerValueDTO.builder()
-                    .idPatient(Integer.parseInt(patientId))
+                    .idPatient(vocaPatient.getIdPatient())
                     .departName(departName)
                     .examItemName(examItemName)
                     .dangerDescription(dangerValue.getValue())

@@ -44,10 +44,6 @@ hospital:
     url: ${api-security.partners.thirdParty.outbound.base-url}
   operateName: ${KANGPING_OPERATE_NAME:主检系统}
 
-shijitan:
-  kangping-postman:
-    enabled: ${SHIJITAN_KANGPING_POSTMAN_ENABLED:false}
-
 api-token:
   inbound:
     mainExam:
@@ -207,6 +203,7 @@ logging:
 
 # Enable after applying the Kangping report schema to tr.
 shijitan:
+  enable: false
   general:
     api-host: ${KP_GENERAL_API_HOST:}
     file-host: ${KP_GENERAL_FILE_HOST:}

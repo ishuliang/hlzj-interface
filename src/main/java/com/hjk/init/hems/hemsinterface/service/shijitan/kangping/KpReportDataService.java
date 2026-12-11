@@ -13,18 +13,10 @@ import com.hjk.init.hems.hemsinterface.domain.bo.zhongke.KpRejectInfo;
 import com.hjk.init.hems.hemsinterface.domain.dto.common.KpCancelInspectionDTO;
 import com.hjk.init.hems.hemsinterface.domain.dto.common.KpReportPushDTO;
 import com.hjk.init.hems.hemsinterface.domain.dto.common.RejectInitialInspectionDTO;
-import com.hjk.init.hems.hemsinterface.domain.tr.shijitan.KpDictUser;
-import com.hjk.init.hems.hemsinterface.domain.tr.shijitan.KpGeneralDictDepart;
-import com.hjk.init.hems.hemsinterface.domain.tr.shijitan.KpGeneralVocaPatient;
-import com.hjk.init.hems.hemsinterface.domain.tr.shijitan.KpGeneralVocaPatientDepart;
-import com.hjk.init.hems.hemsinterface.domain.tr.shijitan.KpGeneralVocapatientconclusion;
+import com.hjk.init.hems.hemsinterface.domain.tr.shijitan.*;
 import com.hjk.init.hems.hemsinterface.domain.vo.KpRejectInspectionRequestVO;
 import com.hjk.init.hems.hemsinterface.exceptions.MyBusinessException;
-import com.hjk.init.hems.hemsinterface.mapper.tr.shijitan.KpDictUserMapper;
-import com.hjk.init.hems.hemsinterface.mapper.tr.shijitan.KpGeneralDictDepartMapper;
-import com.hjk.init.hems.hemsinterface.mapper.tr.shijitan.KpGeneralVocaPatientDepartMapper;
-import com.hjk.init.hems.hemsinterface.mapper.tr.shijitan.KpGeneralVocaPatientMapper;
-import com.hjk.init.hems.hemsinterface.mapper.tr.shijitan.KpGeneralVocapatientconclusionMapper;
+import com.hjk.init.hems.hemsinterface.mapper.tr.shijitan.*;
 import com.hjk.init.hems.hemsinterface.util.KpThreadLocalUtil;
 
 import cn.hutool.core.collection.CollUtil;
@@ -54,7 +46,7 @@ public class KpReportDataService {
     private static final String API_INITIAL_INSPECTION_REJECT = "/open/report/status";
 
     @Resource
-    private KpGeneralVocaPatientMapper vocapatientMapper;
+    private KpVocaPatientMapper vocapatientMapper;
 
     @Resource
     private KpGeneralVocapatientconclusionMapper vocapatientconclusionMapper;
@@ -71,43 +63,42 @@ public class KpReportDataService {
     @Resource
     private KangpingClient kangpingClient;
 
-    public ApiResponse rejectInitialInspection(RejectInitialInspectionDTO requestVO) {
+    public KangPingResponse rejectInitialInspection(RejectInitialInspectionDTO requestVO) {
         try {
-            KpGeneralVocaPatient vocaPatient = vocapatientMapper.selectByPrimaryKey(requestVO.getIdPatient());
+            Integer idPatient = requestVO.getIdPatient();
+            Integer operateId = requestVO.getOperateId();
+            String refuseReason = requestVO.getRefuseReason();
+            KpVocaPatient vocaPatient = vocapatientMapper.selectByPrimaryKey(idPatient);
             if (vocaPatient == null) {
-                return ApiResponse.fail("体检人不存在: " + requestVO.getIdPatient());
+                return KangPingResponse.fail("体检人不存在: " + idPatient);
             }
             KpPatientAuditInfo patientAuditInfo = new KpPatientAuditInfo();
             KpAuditDetail auditDetail = new KpAuditDetail();
-
             patientAuditInfo.setPatientCode(vocaPatient.getPatientCode());
             patientAuditInfo.setStatus("1");
             patientAuditInfo.setAuditInfo(auditDetail);
             List<KpRejectInfo> list = Lists.newArrayList();
             KpRejectInfo rejectInfo = new KpRejectInfo();
-            KpDictUser dictUser = dictUserMapper.selectByPrimaryKey(requestVO.getOperateId());
+            KpDictUser dictUser = dictUserMapper.selectByPrimaryKey(operateId);
             if (dictUser == null) {
-                return ApiResponse.fail("操作医生信息不存在: " + requestVO.getOperateId());
+                return KangPingResponse.fail("操作医生信息不存在: " + operateId);
             }
             rejectInfo.setRejectOperateId(dictUser.getThirdIdUser());
             rejectInfo.setRejectTime(DateUtil.now());
-            rejectInfo.setRejectReson(requestVO.getRefuseReason());
+            rejectInfo.setRejectReson(refuseReason);
             list.add(rejectInfo);
             auditDetail.setRejectInfos(list);
-
-            KpThreadLocalUtil.setMsg(vocaPatient.getPatientCode());
             KangPingResponse<Object> response = kangpingClient.postReportOperation(
                     API_INITIAL_INSPECTION_REJECT, patientAuditInfo);
             if (response.getCode() == 200) {
-                return ApiResponse.ok("打回初审成功");
+                log.info("打回初审成功");
             } else {
-                return ApiResponse.fail("打回初审失败: " + response.getMessage());
+                log.info("打回初审失败: {}", response.getMessage());
             }
+            return response;
         } catch (Exception e) {
             log.error("打回初审异常", e);
-            return ApiResponse.fail("打回初审异常");
-        } finally {
-            KpThreadLocalUtil.removeMsg();
+            return KangPingResponse.fail("打回初审异常");
         }
     }
 

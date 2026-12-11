@@ -4,6 +4,7 @@ import cn.hutool.json.JSONUtil;
 import com.hjk.init.hems.hemsinterface.annotation.crypto.Sm4Envelope;
 import com.hjk.init.hems.hemsinterface.annotation.integration.IntegrationInbound;
 import com.hjk.init.hems.hemsinterface.domain.bo.ApiResponse;
+import com.hjk.init.hems.hemsinterface.domain.bo.KangPingResponse;
 import com.hjk.init.hems.hemsinterface.domain.dto.common.KpCancelInspectionDTO;
 import com.hjk.init.hems.hemsinterface.domain.dto.common.KpReportPushDTO;
 import com.hjk.init.hems.hemsinterface.domain.dto.common.RejectInitialInspectionDTO;
@@ -59,14 +60,14 @@ public class KpGeneralController {
     }
 
     /**
-     * 体软初检打回分科
+     * 体软初检打回分科-同步主检状态
      * @param requestVO
      * @return
      */
     @IntegrationInbound(partner = "mainExam", operation = "mainExam.rejectInitialInspection")
     @Sm4Envelope
     @PostMapping("/rejectInitialInspection")
-    public ApiResponse rejectInitialInspection(@RequestBody RejectInitialInspectionDTO requestVO) {
+    public KangPingResponse rejectInitialInspection(@RequestBody RejectInitialInspectionDTO requestVO) {
         log.info("体软初检打回分科请求：" + JSON.toJSONString(requestVO));
         return reportDataService.rejectInitialInspection(requestVO);
     }
